@@ -1,3 +1,23 @@
+@php
+    $fromSections = request('from') === 'sections';
+    $ppidTab = request('ppid_tab');
+
+    if (! $fromSections) {
+        $ref = (string) request()->headers->get('referer', '');
+        if ($ref !== '' && (str_contains($ref, 'tab=sections') || str_contains($ref, '/admin/page-sections') || str_contains($ref, '/admin/ppid-documents'))) {
+            $fromSections = true;
+            if (! $ppidTab && str_contains($ref, 'ppid_tab=')) {
+                parse_str((string) parse_url($ref, PHP_URL_QUERY), $refQuery);
+                $ppidTab = $refQuery['ppid_tab'] ?? null;
+            }
+        }
+    }
+
+    $backToListUrl = $fromSections
+        ? route('admin.pages.index', array_filter(['tab' => 'sections', 'ppid_tab' => $ppidTab]))
+        : route('admin.pages.index');
+    $backToListLabel = $fromSections ? '← Kembali ke Kelola Informasi Publik' : '← Kembali ke Daftar';
+@endphp
 <x-layouts.admin title="Edit Konten Halaman">
 
     <div class="space-y-6">
@@ -27,8 +47,38 @@
             <div class="flex shrink-0 flex-nowrap items-center gap-2.5">
 
                 @if ($page->slug)
+                    @php
+                        $publicPageUrl = match($page->slug) {
+                            'profil-ppid' => route('ppid.profile'),
+                            'sk-tim-ppid' => route('ppid.profile.team'),
+                            'struktur-ppid' => route('ppid.profile.structure'),
+                            'tugas-fungsi-ppid' => route('ppid.profile.duties'),
+                            'maklumat-pelayanan-informasi' => route('ppid.profile.statement'),
+                            'informasi-berkala' => route('ppid.information.periodic'),
+                            'informasi-serta-merta' => route('ppid.information.immediate'),
+                            'informasi-setiap-saat' => route('ppid.information.anytime'),
+                            'informasi-dikecualikan' => route('ppid.information.excluded'),
+                            'permintaan-informasi' => route('ppid.request.information'),
+                            'pengajuan-keberatan' => route('ppid.request.objection'),
+                            'lacak-permohonan' => route('ppid.request.track'),
+                            'statistik-permohonan-informasi' => route('ppid.request.statistics'),
+                            'rujukan-gawat-darurat' => route('information.emergency-referral'),
+                            'alur-pendaftaran' => route('information.registration-flow'),
+                            'tata-tertib-jam-berkunjung' => route('information.visiting-rules'),
+                            'faq' => route('information.faq'),
+                            'diklat' => route('information.training'),
+                            'pendidikan-pelatihan' => route('information.education'),
+                            'fasilitas' => route('information.facilities'),
+                            'akreditasi' => route('information.accreditation'),
+                            'dokumentasi' => route('information.documentation'),
+                            'pengaduan-online-pasien' => route('aduan.pengaduan.online.pasien'),
+                            'lapor-benturan-kepentingan' => route('aduan.lapor.benturan.kepentingan'),
+                            'whistle-blowing-system' => route('aduan.whistle.blowing.system'),
+                            default => url($page->slug),
+                        };
+                    @endphp
                     <a
-                        href="{{ url('/ppid/' . $page->slug) }}"
+                        href="{{ $publicPageUrl }}"
                         target="_blank"
                         class="inline-flex items-center gap-2 rounded-xl border border-[#7bd9dc] bg-white px-4 py-3 text-[13px] font-semibold text-[#078f99] transition hover:bg-[#f0fdfd]"
                     >
@@ -37,10 +87,10 @@
                 @endif
 
                 <a
-                    href="{{ route('admin.pages.index') }}"
+                    href="{{ $backToListUrl }}"
                     class="inline-flex items-center gap-2 rounded-xl border border-[#dce3ea] bg-white px-4 py-3 text-[13px] font-semibold text-[#526174] shadow-sm transition hover:border-[#b9c6d4] hover:bg-[#fbfcfd]"
                 >
-                    ← Kembali ke Daftar
+                    {{ $backToListLabel }}
                 </a>
 
             </div>
@@ -58,6 +108,12 @@
                     method="POST"
                     enctype="multipart/form-data"
                 >
+                    @if($fromSections)
+                        <input type="hidden" name="from" value="sections">
+                        @if($ppidTab)
+                            <input type="hidden" name="ppid_tab" value="{{ $ppidTab }}">
+                        @endif
+                    @endif
                     @csrf
                     @method('PUT')
 
@@ -66,18 +122,50 @@
                     {{-- ================================================= --}}
                     {{-- INFORMASI DASAR --}}
                     {{-- ================================================= --}}
-                    <div>
+                    <div x-data="{ infoHalamanTerbuka: {{ ($errors->has('title') || $errors->has('category') || $errors->has('slug') || $errors->has('description')) ? 'true' : 'false' }} }">
 
-                        <div class="mb-5">
-                            <h2 class="text-[16px] font-semibold text-[#172033] dark:text-white">
-                                Informasi Halaman
-                            </h2>
+                        <div>
+                            <button
+                                type="button"
+                                @click="infoHalamanTerbuka = !infoHalamanTerbuka"
+                                class="flex w-full items-center justify-between gap-3 text-left cursor-pointer group"
+                                :aria-expanded="infoHalamanTerbuka.toString()"
+                            >
+                                <span class="flex items-center gap-3">
+                                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f0f5f8] text-[#526174] group-hover:text-[#007b83] transition">
+                                        <svg
+                                            class="h-4 w-4 transition-transform duration-200"
+                                            :class="{ 'rotate-180': infoHalamanTerbuka }"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                        >
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" />
+                                        </svg>
+                                    </span>
 
-                            <p class="mt-1 text-[12px] text-[#7b8999]">
-                                Atur identitas halaman PPID yang akan digunakan pada website.
-                            </p>
+                                    <span>
+                                        <span class="flex flex-wrap items-center gap-2">
+                                            <span class="text-[16px] font-semibold text-[#172033] dark:text-white group-hover:text-[#007b83] transition">
+                                                Informasi Halaman
+                                            </span>
+                                            <span class="rounded-full bg-[#f0f5f8] px-2.5 py-0.5 text-[11px] font-semibold text-[#526174]">
+                                                {{ $page->title }}
+                                            </span>
+                                        </span>
+                                        <span class="mt-0.5 block text-[12px] text-[#7b8999]">
+                                            Atur identitas halaman PPID yang akan digunakan pada website.
+                                        </span>
+                                    </span>
+                                </span>
+
+                                <span class="shrink-0 text-[11px] font-semibold text-[#526174] group-hover:text-[#007b83]" x-text="infoHalamanTerbuka ? 'Sembunyikan' : 'Tampilkan'"></span>
+                            </button>
                         </div>
 
+                        <div x-show="infoHalamanTerbuka" x-cloak class="mt-5">
 
                         {{-- JUDUL --}}
                         <div>
@@ -203,32 +291,60 @@
 
                         </div>
 
-                    </div>
-  
-                    {{-- CONTENT EDITOR --}}
-                    <div class="border-t border-[#edf0f3] pt-7">
-                        <div class="mb-4">
-                            <h2 class="text-[16px] font-semibold text-[#172033] dark:text-white">
-                                Isi Konten Halaman
-                            </h2>
-
-                            <p class="mt-1 text-[12px] text-[#7b8999]">
-                                Tulis dan format isi halaman menggunakan editor visual.
-                            </p>
                         </div>
 
-                        <textarea
-                            id="content"
-                            name="content"
-                            required
-                        >{{ old('content', $page->content) }}</textarea>
-
-                        @error('content')
-                            <p class="mt-1.5 text-[11px] text-red-500">
-                                {{ $message }}
-                            </p>
-                        @enderror
                     </div>
+  
+                    {{-- CONTENT EDITOR (Hanya tampil untuk halaman custom; halaman dengan modul khusus disembunyikan agar rapi) --}}
+                    @php
+                        $hideVisualEditor = in_array($page->slug, [
+                            'sk-tim-ppid',
+                            'maklumat-pelayanan-informasi',
+                            'informasi-berkala',
+                            'informasi-serta-merta',
+                            'informasi-setiap-saat',
+                            'informasi-dikecualikan',
+                            'akreditasi',
+                            'pendidikan-pelatihan',
+                            'dokumentasi',
+                            'fasilitas',
+                            'alur-pendaftaran',
+                        ], true);
+                    @endphp
+                    @if ($hideVisualEditor)
+                        <input type="hidden" name="content" value="{{ old('content', $page->content) }}">
+                    @else
+                        <div class="border-t border-[#edf0f3] pt-7">
+                            <div class="mb-4">
+                                <h2 class="text-[16px] font-semibold text-[#172033] dark:text-white">
+                                    Isi Konten Halaman
+                                </h2>
+
+                                <p class="mt-1 text-[12px] text-[#7b8999]">
+                                    Tulis dan format isi halaman menggunakan editor visual.
+                                </p>
+                            </div>
+
+                            <textarea
+                                id="content"
+                                name="content"
+                                required
+                            >{{ old('content', $page->content) }}</textarea>
+
+                            @error('content')
+                                <p class="mt-1.5 text-[11px] text-red-500">
+                                    {{ $message }}
+                                </p>
+                            @enderror
+                        </div>
+                    @endif
+
+                    {{-- ================================================= --}}
+                    {{-- ALUR PENDAFTARAN (CMS TERSTRUKTUR)                --}}
+                    {{-- ================================================= --}}
+                    @if ($page->slug === 'alur-pendaftaran')
+                        @include('admin.content.pages.partials.alur-pendaftaran-cms', ['rfData' => $registrationFlowData ?? \App\Modules\Content\Services\RegistrationFlowDataService::get()])
+                    @endif
 
                     {{-- ================================================= --}}
                     {{-- DOKUMEN SK --}}
@@ -443,7 +559,7 @@
 
                         <div
                                 class="border-t border-[#edf0f3] pt-7"
-                                x-data="{ strukturTerbuka: false, formStrukturAktif: '' }"
+                                x-data="{ strukturTerbuka: true, formStrukturAktif: '', cmsYearFilter: 'all' }"
                             >
 
                             <div class="mb-5">
@@ -602,8 +718,12 @@
 
                                     <button
                                         type="submit"
+                                        name="_method"
+                                        value="POST"
                                         formaction="{{ route('admin.pages.sections.store', $page) }}"
                                         formmethod="POST"
+                                        formnovalidate
+                                        onclick="const m = this.form?.querySelector('input[name=_method]'); if (m) m.disabled = true;"
                                         class="h-[40px] rounded-xl bg-[#70ccd3] px-4 text-[12px] font-semibold text-white"
                                     >
                                         Simpan Induk
@@ -690,77 +810,106 @@
                                             onchange="toggleInformationType()"
                                             class="mt-1 w-full rounded-lg border border-[#dce3ea] bg-white px-3 py-2.5 text-[12px] text-[#263246] outline-none focus:border-[#2f80ed]"
                                         >
-                                            <option value="file">Dokumen PDF</option>
-                                            <option value="page">Halaman Website</option>
-                                            <option value="link">Link Dokumen</option>
+                                            <option value="link">Link Eksternal / Google Drive</option>
+                                            <option value="page">Halaman Website Ini</option>
+                                            <option value="file">Upload Dokumen PDF</option>
                                         </select>
                                     </div>
 
+                                    @if ($page->slug === 'informasi-setiap-saat')
+                                        {{-- TAHUN DOKUMEN (KHUSUS INFORMASI SETIAP SAAT) --}}
+                                        <div class="md:col-span-2">
+                                            <label
+                                                for="new_information_year"
+                                                class="mb-2 block text-[11px] font-bold uppercase tracking-[0.04em] text-[#526174]"
+                                            >
+                                                Tahun Informasi
+                                            </label>
+                                            <select
+                                                id="new_information_year"
+                                                name="new_information[year]"
+                                                class="h-[46px] w-full sm:w-56 rounded-xl border border-[#dce3ea] bg-white px-4 text-[13px] font-medium text-[#263246] outline-none transition focus:border-[#70ccd3] focus:ring-2 focus:ring-[#70ccd3]/10"
+                                            >
+                                                @foreach (range((int) date('Y'), (int) date('Y') - 4) as $yr)
+                                                    <option value="{{ $yr }}">Tahun {{ $yr }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endif
+
                                 </div>
 
-                                {{-- FILE DOKUMEN --}}
-                                <div id="informationTypeFile" class="mt-5">
+                                {{-- 1. LINK EKSTERNAL / GOOGLE DRIVE --}}
+                                <div id="informationTypeLink" class="mt-5">
+                                    <label
+                                        for="new_information_url"
+                                        class="mb-2 block text-[11px] font-bold uppercase tracking-[0.04em] text-[#526174]"
+                                    >
+                                        Link Eksternal / Google Drive
+                                    </label>
+
+                                    <input
+                                        id="new_information_url"
+                                        type="url"
+                                        name="new_information[url]"
+                                        placeholder="https://drive.google.com/file/d/..."
+                                        class="h-[46px] w-full rounded-xl border border-[#dce3ea] bg-white px-4 text-[13px] font-medium text-[#263246] outline-none transition focus:border-[#70ccd3] focus:ring-2 focus:ring-[#70ccd3]/10"
+                                    >
+
+                                    <p class="mt-1.5 text-[11px] text-[#8b97a5]">
+                                        Tempel tautan eksternal seperti Google Drive, Dropbox, atau dokumen dari website luar (diawali <code>https://</code>).
+                                    </p>
+                                </div>
+
+                                {{-- 2. HALAMAN WEBSITE INI --}}
+                                <div id="informationTypePage" class="mt-5 hidden">
+                                    <label
+                                        for="new_information_internal_url"
+                                        class="mb-2 block text-[11px] font-bold uppercase tracking-[0.04em] text-[#526174]"
+                                    >
+                                        Pilih Halaman / Bagian Website Ini
+                                    </label>
+
+                                    <select
+                                        id="new_information_internal_url"
+                                        name="new_information[internal_url]"
+                                        class="h-[46px] w-full rounded-xl border border-[#dce3ea] bg-white px-4 text-[13px] font-medium text-[#263246] outline-none transition focus:border-[#70ccd3] focus:ring-2 focus:ring-[#70ccd3]/10"
+                                    >
+                                        <option value="">— Pilih Halaman atau Bagian Website —</option>
+                                        @foreach ($quickLinkGroups ?? [] as $groupLabel => $groupItems)
+                                            <optgroup label="{{ $groupLabel }}">
+                                                @foreach ($groupItems as $preset)
+                                                    <option value="{{ $preset['url'] }}">
+                                                        {{ $preset['label'] }} ({{ $preset['url'] }})
+                                                    </option>
+                                                @endforeach
+                                            </optgroup>
+                                        @endforeach
+                                    </select>
+
+                                    <p class="mt-1.5 text-[11px] text-[#8b97a5]">
+                                        Mengambil daftar otomatis dari profil RSUD, menu navbar, dan halaman aktif website ini.
+                                    </p>
+                                </div>
+
+                                {{-- 3. UPLOAD DOKUMEN PDF --}}
+                                <div id="informationTypeFile" class="mt-5 hidden">
                                     <label
                                         class="mb-2 block text-[11px] font-bold uppercase tracking-[0.04em] text-[#526174]"
                                     >
-                                        File Dokumen
+                                        Upload File Dokumen PDF
                                     </label>
 
                                     <input
                                         type="file"
                                         name="new_information[file]"
-                                        accept=".pdf,.doc,.docx"
+                                        accept=".pdf"
                                         class="block w-full rounded-xl border border-[#dce3ea] bg-white px-4 py-3 text-[12px] text-[#526174]"
                                     >
 
                                     <p class="mt-1.5 text-[11px] text-[#8b97a5]">
-                                        Format yang didukung: PDF, DOC, DOCX.
+                                        Unggah file dokumen langsung dari komputer (format PDF, maks. 10 MB).
                                     </p>
-                                </div>
-
-                                {{-- HALAMAN WEBSITE --}}
-                                <div id="informationTypePage" class="mt-5 hidden">
-                                    <label
-                                        class="mb-2 block text-[11px] font-bold uppercase tracking-[0.04em] text-[#526174]"
-                                    >
-                                        Halaman Website
-                                    </label>
-
-                                    <select
-                                        name="new_information[page_id]"
-                                        class="h-[46px] w-full rounded-xl border border-[#dce3ea] bg-white px-4 text-[13px] font-medium text-[#263246] outline-none"
-                                    >
-                                        <option value="">
-                                            — Pilih Halaman Website —
-                                        </option>
-
-                                        @foreach ($pages ?? [] as $websitePage)
-                                            <option value="{{ $websitePage->id }}">
-                                                {{ $websitePage->title }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-
-                                    <p class="mt-1.5 text-[11px] text-[#8b97a5]">
-                                        Pilih halaman yang sudah tersedia di website.
-                                    </p>
-                                </div>
-
-
-                                {{-- LINK DOKUMEN --}}
-                                <div id="informationTypeLink" class="mt-5 hidden">
-                                    <label
-                                        class="mb-2 block text-[11px] font-bold uppercase tracking-[0.04em] text-[#526174]"
-                                    >
-                                        Link Dokumen
-                                    </label>
-
-                                    <input
-                                        type="url"
-                                        name="new_information[url]"
-                                        placeholder="https://drive.google.com/..."
-                                        class="h-[46px] w-full rounded-xl border border-[#dce3ea] bg-white px-4 text-[13px] font-medium text-[#263246] outline-none transition focus:border-[#70ccd3] focus:ring-2 focus:ring-[#70ccd3]/10"
-                                    >
                                 </div>
 
                                 {{-- ACTION --}}
@@ -776,8 +925,12 @@
 
                                     <button
                                         type="submit"
+                                        name="_method"
+                                        value="POST"
                                         formaction="{{ route('admin.pages.information.store', $page) }}"
                                         formmethod="POST"
+                                        formnovalidate
+                                        onclick="const m = this.form?.querySelector('input[name=_method]'); if (m) m.disabled = true;"
                                         class="h-[40px] rounded-xl bg-[#172033] px-4 text-[12px] font-semibold text-white"
                                     >
                                         Simpan Informasi
@@ -793,54 +946,265 @@
                             {{-- DAFTAR STRUKTUR --}}
                             {{-- ================================================= --}}
 
+                            @php
+                                $focusedSectionId = (int) request()->query('section', 0);
+                            @endphp
+
+                            @if ($page->slug === 'informasi-setiap-saat')
+                                {{-- FILTER TAHUN 5 TAHUN TERAKHIR (KHUSUS INFORMASI SETIAP SAAT) --}}
+                                <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dce3ea] bg-[#fbfcfd] px-4 py-2.5">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#526174]">
+                                        Filter Tahun (5 Tahun Terakhir):
+                                    </span>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button
+                                            type="button"
+                                            @click="cmsYearFilter = 'all'"
+                                            :class="cmsYearFilter === 'all' ? 'bg-[#007b83] text-white font-bold shadow-2xs' : 'bg-white text-[#526174] border border-[#dce3ea] hover:border-[#007b83] hover:text-[#007b83] font-semibold'"
+                                            class="rounded-lg px-2.5 py-1 text-[11px] transition cursor-pointer"
+                                        >
+                                            Semua Tahun
+                                        </button>
+                                        @foreach (range((int) date('Y'), (int) date('Y') - 4) as $yr)
+                                            <button
+                                                type="button"
+                                                @click="cmsYearFilter = '{{ $yr }}'"
+                                                :class="cmsYearFilter === '{{ $yr }}' ? 'bg-[#007b83] text-white font-bold shadow-2xs' : 'bg-white text-[#526174] border border-[#dce3ea] hover:border-[#007b83] hover:text-[#007b83] font-semibold'"
+                                                class="rounded-lg px-2.5 py-1 text-[11px] transition cursor-pointer"
+                                            >
+                                                {{ $yr }}
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
                             <div
                                 id="section-list"
                                 class="rounded-xl border border-[#dce3ea] bg-white"
                                 data-page-id="{{ $page->id }}"
+                                data-reorder-url="{{ route('admin.page-sections.reorder') }}"
                             >
 
                                 @forelse ($sections->where('level', 1) as $section)
+                                    @php
+                                        $sectionDocs = $section->placements->map(fn ($pl) => $pl->document)->filter()->values();
+                                        $isFocusedSection = $focusedSectionId === (int) $section->id;
+                                    @endphp
 
                                     <div
-                                        class="section-item border-b border-[#edf0f3] last:border-b-0"
+                                        id="section-{{ $section->id }}"
+                                        draggable="true"
+                                        class="section-item scroll-mt-24 border-b border-[#edf0f3] last:border-b-0 {{ $isFocusedSection ? 'ring-2 ring-inset ring-[#007b83]/30' : '' }}"
                                         data-section-id="{{ $section->id }}"
+                                        x-data="{
+                                            openDocs: false,
+                                            editingSection: false,
+                                            editTitle: @js($section->title),
+                                            editOrder: @js((int) $section->sort_order),
+                                            editActive: {{ $section->is_active ? 'true' : 'false' }}
+                                        }"
                                     >
 
-                                        {{-- LEVEL 1 --}}
-                                        <div class="flex items-center justify-between gap-4 px-5 py-4">
+                                        {{-- LEVEL 1 HEADER --}}
+                                        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 hover:bg-[#fafcfd] transition">
 
-                                            <div class="flex min-w-0 items-center gap-3">
+                                            <div class="flex min-w-0 flex-1 items-center gap-3">
 
                                                 {{-- DRAG HANDLE --}}
                                                 <button
                                                     type="button"
-                                                    class="drag-handle cursor-grab text-[#9aa5b2] hover:text-[#526174] active:cursor-grabbing"
+                                                    class="drag-handle cursor-grab text-[#9aa5b2] hover:text-[#526174] active:cursor-grabbing shrink-0"
                                                     title="Geser untuk mengubah urutan"
                                                 >
                                                     ☰
                                                 </button>
 
-                                                <div class="min-w-0">
-
-                                                    <p class="text-[13px] font-semibold text-[#263246]">
-                                                        {{ $section->title }}
+                                                <button
+                                                    type="button"
+                                                    @click="openDocs = !openDocs"
+                                                    class="min-w-0 flex-1 text-left cursor-pointer group"
+                                                >
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <p class="text-[13px] font-semibold text-[#263246] group-hover:text-[#007b83] transition">
+                                                            {{ $section->title }}
+                                                        </p>
+                                                        @if (! $section->is_active)
+                                                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">Nonaktif</span>
+                                                        @endif
+                                                    </div>
+                                                    <p class="mt-0.5 text-[11px] text-[#8b97a5]">
+                                                        Informasi utama · {{ $sectionDocs->count() }} informasi{{ $section->children->count() ? ' · ' . $section->children->count() . ' sub-induk' : '' }}
                                                     </p>
-
-                                                    <p class="mt-1 text-[11px] text-[#8b97a5]">
-                                                        Informasi utama
-                                                    </p>
-
-                                                </div>
+                                                </button>
 
                                             </div>
 
-                                            <a
-                                                href="{{ route('admin.page-sections.edit', $section) }}"
-                                                class="shrink-0 text-[11px] font-semibold text-[#526174] hover:text-[#172033]"
-                                            >
-                                                Edit
-                                            </a>
+                                            <div class="flex shrink-0 items-center gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    @click="openDocs = !openDocs"
+                                                    class="inline-flex items-center gap-1 rounded-lg border border-[#dce3ea] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#526174] hover:border-[#007b83] hover:text-[#007b83] transition cursor-pointer"
+                                                >
+                                                    <span>{{ $sectionDocs->count() }} Isi</span>
+                                                    <span class="text-[10px] transition-transform" :class="openDocs ? 'rotate-180' : ''">▾</span>
+                                                </button>
 
+                                                <button
+                                                    type="button"
+                                                    onclick="openAddInfoForSection({{ $section->id }})"
+                                                    class="inline-flex items-center rounded-lg bg-teal-50 border border-teal-200/80 px-2.5 py-1 text-[11px] font-semibold text-[#007b83] hover:bg-teal-100 transition cursor-pointer"
+                                                    title="Tambah informasi langsung ke induk ini"
+                                                >
+                                                    + Tambah
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    @click="editingSection = !editingSection"
+                                                    :class="editingSection ? 'bg-[#172033] text-white border-[#172033]' : 'bg-white text-[#526174] border-[#dce3ea] hover:text-[#172033]'"
+                                                    class="inline-flex items-center rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer"
+                                                >
+                                                    Edit Induk
+                                                </button>
+                                            </div>
+
+                                        </div>
+
+                                        {{-- FORM EDIT INDUK INLINE (LEVEL 1) --}}
+                                        <div x-show="editingSection" x-cloak class="border-t border-[#edf0f3] bg-[#f8fafc] px-5 py-4">
+                                            <div class="grid grid-cols-1 gap-3 md:grid-cols-12 items-end">
+                                                <div class="md:col-span-7">
+                                                    <label class="mb-1 block text-[10.5px] font-bold uppercase tracking-wider text-[#526174]">Judul Induk Informasi</label>
+                                                    <input
+                                                        type="text"
+                                                        x-model="editTitle"
+                                                        class="h-[38px] w-full rounded-lg border border-[#dce3ea] bg-white px-3 text-[12.5px] font-medium text-[#263246] outline-none focus:border-[#007b83]"
+                                                    >
+                                                </div>
+                                                <div class="md:col-span-2">
+                                                    <label class="mb-1 block text-[10.5px] font-bold uppercase tracking-wider text-[#526174]">Urutan</label>
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        x-model="editOrder"
+                                                        class="h-[38px] w-full rounded-lg border border-[#dce3ea] bg-white px-3 text-[12.5px] font-medium text-[#263246] outline-none focus:border-[#007b83]"
+                                                    >
+                                                </div>
+                                                <div class="md:col-span-3 flex items-center gap-2 h-[38px]">
+                                                    <label class="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#526174] cursor-pointer">
+                                                        <input type="checkbox" x-model="editActive" class="h-4 w-4 rounded border-[#cbd5df] text-[#007b83]">
+                                                        <span>Aktif</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#e5ecf2]">
+                                                <button
+                                                    type="button"
+                                                    @click="if (confirm('Hapus induk informasi ini beserta struktur di dalamnya?')) submitInlinePpidAction('{{ route('admin.page-sections.destroy', $section) }}', 'DELETE', {})"
+                                                    class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                                                >
+                                                    Hapus Induk
+                                                </button>
+                                                <div class="flex items-center gap-2">
+                                                    <button
+                                                        type="button"
+                                                        @click="editingSection = false"
+                                                        class="rounded-lg border border-[#dce3ea] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#526174] hover:bg-slate-50 cursor-pointer"
+                                                    >
+                                                        Batal
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        @click="submitInlinePpidAction('{{ route('admin.page-sections.update', $section) }}', 'PUT', {
+                                                            page_id: '{{ $section->page_id }}',
+                                                            level: '{{ $section->level }}',
+                                                            title: editTitle,
+                                                            sort_order: editOrder,
+                                                            is_active: editActive ? '1' : '0'
+                                                        })"
+                                                        class="rounded-lg bg-[#007b83] hover:bg-[#00636a] px-3.5 py-1.5 text-[11px] font-semibold text-white cursor-pointer"
+                                                    >
+                                                        Simpan Induk
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {{-- DAFTAR INFORMASI DI DALAM INDUK (LEVEL 1) --}}
+                                        <div
+                                            x-show="openDocs"
+                                            x-cloak
+                                            data-doc-sortable-list
+                                            data-reorder-url="{{ route('admin.page-sections.documents.reorder', $section) }}"
+                                            class="border-t border-[#edf0f3] bg-[#fcfdfe] px-5 py-3.5 pl-10 space-y-2"
+                                        >
+                                            @forelse ($sectionDocs as $doc)
+                                                <div
+                                                    draggable="true"
+                                                    data-doc-item
+                                                    data-doc-id="{{ $doc->id }}"
+                                                    @if ($page->slug === 'informasi-setiap-saat')
+                                                        x-show="cmsYearFilter === 'all' || cmsYearFilter === '{{ $doc->year }}'"
+                                                    @endif
+                                                    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6edf3] bg-white px-3.5 py-2.5 transition hover:border-[#b7d9dd]"
+                                                >
+                                                    <div class="flex min-w-0 flex-1 items-center gap-3">
+                                                        <span
+                                                            class="doc-drag-handle cursor-grab text-[#9aa5b2] hover:text-[#007b83] active:cursor-grabbing shrink-0 select-none"
+                                                            title="Tekan dan geser untuk mengubah urutan"
+                                                        >
+                                                            ☰
+                                                        </span>
+                                                        <div class="min-w-0 flex-1">
+                                                            <p class="truncate text-[12.5px] font-semibold text-[#263246]">
+                                                                {{ $doc->title }}
+                                                            </p>
+                                                            <div class="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#7b8999]">
+                                                                @if ($page->slug === 'informasi-setiap-saat' && $doc->year)
+                                                                    <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">Tahun {{ $doc->year }}</span>
+                                                                @endif
+                                                                @if ($doc->type === 'file')
+                                                                    <span class="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">Dokumen PDF</span>
+                                                                @elseif ($doc->type === 'page')
+                                                                    <span class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">Halaman Website</span>
+                                                                @elseif ($doc->type === 'link')
+                                                                    <span class="rounded bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#007b83]">Tautan / Link</span>
+                                                                    @if ($doc->url)
+                                                                        <span class="truncate max-w-xs font-mono text-[10.5px] text-slate-400">{{ $doc->url }}</span>
+                                                                    @endif
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex shrink-0 items-center gap-2.5">
+                                                        <a
+                                                            href="{{ route('admin.ppid-documents.edit', $doc) }}"
+                                                            class="text-[11px] font-semibold text-[#007b83] hover:text-[#005f66]"
+                                                        >
+                                                            Edit
+                                                        </a>
+                                                        <button
+                                                            type="button"
+                                                            @click="if (confirm('Apakah Anda yakin ingin menghapus informasi ini?')) submitInlinePpidAction('{{ route('admin.ppid-documents.destroy', $doc) }}', 'DELETE', {})"
+                                                            class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                                                        >
+                                                            Hapus
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            @empty
+                                                <div class="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#dce3ea] bg-white px-3.5 py-2.5 text-[11.5px] text-[#8b97a5]">
+                                                    <span>Belum ada informasi di dalam induk ini.</span>
+                                                    <button
+                                                        type="button"
+                                                        onclick="openAddInfoForSection({{ $section->id }})"
+                                                        class="font-semibold text-[#007b83] hover:underline cursor-pointer"
+                                                    >
+                                                        + Tambah Informasi
+                                                    </button>
+                                                </div>
+                                            @endforelse
                                         </div>
 
 
@@ -850,28 +1214,207 @@
                                             <div class="border-t border-[#edf0f3] bg-[#fbfcfd] px-5">
 
                                                 @foreach ($section->children as $child)
+                                                    @php
+                                                        $childDocs = $child->placements->map(fn ($pl) => $pl->document)->filter()->values();
+                                                        $isFocusedChild = $focusedSectionId === (int) $child->id;
+                                                    @endphp
 
-                                                    <div class="flex items-center justify-between gap-4 border-b border-[#edf0f3] py-3 last:border-b-0">
+                                                    <div
+                                                        id="section-{{ $child->id }}"
+                                                        class="scroll-mt-24 border-b border-[#edf0f3] last:border-b-0 {{ $isFocusedChild ? 'bg-teal-50/40' : '' }}"
+                                                        x-data="{
+                                                            openChildDocs: false,
+                                                            editingChild: false,
+                                                            editTitle: @js($child->title),
+                                                            editOrder: @js((int) $child->sort_order),
+                                                            editActive: {{ $child->is_active ? 'true' : 'false' }}
+                                                        }"
+                                                    >
+                                                        <div class="flex flex-wrap items-center justify-between gap-3 py-3">
 
-                                                        <div class="flex items-center gap-3 pl-5">
+                                                            <button
+                                                                type="button"
+                                                                @click="openChildDocs = !openChildDocs"
+                                                                class="flex min-w-0 flex-1 items-center gap-2.5 pl-5 text-left cursor-pointer group"
+                                                            >
+                                                                <span class="text-[#9aa5b2] shrink-0">↳</span>
+                                                                <div class="min-w-0">
+                                                                    <p class="text-[12px] font-medium text-[#526174] group-hover:text-[#007b83] transition">
+                                                                        {{ $child->title }}
+                                                                    </p>
+                                                                    <p class="text-[10.5px] text-[#8b97a5]">
+                                                                        {{ $childDocs->count() }} informasi
+                                                                    </p>
+                                                                </div>
+                                                            </button>
 
-                                                            <span class="text-[#9aa5b2]">
-                                                                ↳
-                                                            </span>
+                                                            <div class="flex shrink-0 items-center gap-1.5">
+                                                                <button
+                                                                    type="button"
+                                                                    @click="openChildDocs = !openChildDocs"
+                                                                    class="inline-flex items-center gap-1 rounded-lg border border-[#dce3ea] bg-white px-2 py-1 text-[10.5px] font-semibold text-[#526174] hover:border-[#007b83] hover:text-[#007b83] transition cursor-pointer"
+                                                                >
+                                                                    <span>{{ $childDocs->count() }} Isi</span>
+                                                                    <span class="text-[9.5px] transition-transform" :class="openChildDocs ? 'rotate-180' : ''">▾</span>
+                                                                </button>
 
-                                                            <p class="text-[12px] font-medium text-[#526174]">
-                                                                {{ $child->title }}
-                                                            </p>
+                                                                <button
+                                                                    type="button"
+                                                                    onclick="openAddInfoForSection({{ $child->id }})"
+                                                                    class="inline-flex items-center rounded-lg bg-teal-50 border border-teal-200/80 px-2 py-1 text-[10.5px] font-semibold text-[#007b83] hover:bg-teal-100 transition cursor-pointer"
+                                                                    title="Tambah informasi ke sub-induk ini"
+                                                                >
+                                                                    + Tambah
+                                                                </button>
+
+                                                                <button
+                                                                    type="button"
+                                                                    @click="editingChild = !editingChild"
+                                                                    :class="editingChild ? 'bg-[#172033] text-white border-[#172033]' : 'bg-white text-[#526174] border-[#dce3ea] hover:text-[#172033]'"
+                                                                    class="inline-flex items-center rounded-lg border px-2 py-1 text-[10.5px] font-semibold transition cursor-pointer"
+                                                                >
+                                                                    Edit
+                                                                </button>
+                                                            </div>
 
                                                         </div>
 
-                                                        <a
-                                                            href="{{ route('admin.page-sections.edit', $child) }}"
-                                                            class="shrink-0 text-[11px] font-semibold text-[#526174] hover:text-[#172033]"
-                                                        >
-                                                            Edit
-                                                        </a>
+                                                        {{-- FORM EDIT SUB-INDUK INLINE (LEVEL 2) --}}
+                                                        <div x-show="editingChild" x-cloak class="mb-3 ml-5 rounded-xl border border-[#e5ecf2] bg-white p-3.5">
+                                                            <div class="grid grid-cols-1 gap-3 md:grid-cols-12 items-end">
+                                                                <div class="md:col-span-7">
+                                                                    <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#526174]">Judul Sub-Induk</label>
+                                                                    <input
+                                                                        type="text"
+                                                                        x-model="editTitle"
+                                                                        class="h-[36px] w-full rounded-lg border border-[#dce3ea] bg-white px-3 text-[12px] font-medium text-[#263246] outline-none focus:border-[#007b83]"
+                                                                    >
+                                                                </div>
+                                                                <div class="md:col-span-2">
+                                                                    <label class="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#526174]">Urutan</label>
+                                                                    <input
+                                                                        type="number"
+                                                                        min="0"
+                                                                        x-model="editOrder"
+                                                                        class="h-[36px] w-full rounded-lg border border-[#dce3ea] bg-white px-3 text-[12px] font-medium text-[#263246] outline-none focus:border-[#007b83]"
+                                                                    >
+                                                                </div>
+                                                                <div class="md:col-span-3 flex items-center gap-2 h-[36px]">
+                                                                    <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#526174] cursor-pointer">
+                                                                        <input type="checkbox" x-model="editActive" class="h-4 w-4 rounded border-[#cbd5df] text-[#007b83]">
+                                                                        <span>Aktif</span>
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#edf0f3]">
+                                                                <button
+                                                                    type="button"
+                                                                    @click="if (confirm('Hapus sub-induk informasi ini?')) submitInlinePpidAction('{{ route('admin.page-sections.destroy', $child) }}', 'DELETE', {})"
+                                                                    class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                                                                >
+                                                                    Hapus Sub-Induk
+                                                                </button>
+                                                                <div class="flex items-center gap-2">
+                                                                    <button
+                                                                        type="button"
+                                                                        @click="editingChild = false"
+                                                                        class="rounded-lg border border-[#dce3ea] bg-white px-3 py-1 text-[11px] font-semibold text-[#526174] cursor-pointer"
+                                                                    >
+                                                                        Batal
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        @click="submitInlinePpidAction('{{ route('admin.page-sections.update', $child) }}', 'PUT', {
+                                                                            page_id: '{{ $child->page_id }}',
+                                                                            level: '{{ $child->level }}',
+                                                                            parent_id: '{{ $child->parent_id }}',
+                                                                            title: editTitle,
+                                                                            sort_order: editOrder,
+                                                                            is_active: editActive ? '1' : '0'
+                                                                        })"
+                                                                        class="rounded-lg bg-[#007b83] hover:bg-[#00636a] px-3 py-1 text-[11px] font-semibold text-white cursor-pointer"
+                                                                    >
+                                                                        Simpan
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
 
+                                                        {{-- DAFTAR INFORMASI DI DALAM SUB-INDUK (LEVEL 2) --}}
+                                                        <div
+                                                            x-show="openChildDocs"
+                                                            x-cloak
+                                                            data-doc-sortable-list
+                                                            data-reorder-url="{{ route('admin.page-sections.documents.reorder', $child) }}"
+                                                            class="mb-3 ml-8 space-y-2"
+                                                        >
+                                                            @forelse ($childDocs as $doc)
+                                                                <div
+                                                                    draggable="true"
+                                                                    data-doc-item
+                                                                    data-doc-id="{{ $doc->id }}"
+                                                                    @if ($page->slug === 'informasi-setiap-saat')
+                                                                        x-show="cmsYearFilter === 'all' || cmsYearFilter === '{{ $doc->year }}'"
+                                                                    @endif
+                                                                    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e6edf3] bg-white px-3.5 py-2.5 transition hover:border-[#b7d9dd]"
+                                                                >
+                                                                    <div class="flex min-w-0 flex-1 items-center gap-3">
+                                                                        <span
+                                                                            class="doc-drag-handle cursor-grab text-[#9aa5b2] hover:text-[#007b83] active:cursor-grabbing shrink-0 select-none"
+                                                                            title="Tekan dan geser untuk mengubah urutan"
+                                                                        >
+                                                                            ☰
+                                                                        </span>
+                                                                        <div class="min-w-0 flex-1">
+                                                                            <p class="truncate text-[12px] font-semibold text-[#263246]">
+                                                                                {{ $doc->title }}
+                                                                            </p>
+                                                                            <div class="mt-0.5 flex flex-wrap items-center gap-2 text-[10.5px] text-[#7b8999]">
+                                                                                @if ($page->slug === 'informasi-setiap-saat' && $doc->year)
+                                                                                    <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">Tahun {{ $doc->year }}</span>
+                                                                                @endif
+                                                                                @if ($doc->type === 'file')
+                                                                                    <span class="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">Dokumen PDF</span>
+                                                                                @elseif ($doc->type === 'page')
+                                                                                    <span class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">Halaman Website</span>
+                                                                                @elseif ($doc->type === 'link')
+                                                                                    <span class="rounded bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold text-[#007b83]">Tautan / Link</span>
+                                                                                    @if ($doc->url)
+                                                                                        <span class="truncate max-w-xs font-mono text-[10px] text-slate-400">{{ $doc->url }}</span>
+                                                                                    @endif
+                                                                                @endif
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="flex shrink-0 items-center gap-2.5">
+                                                                        <a
+                                                                            href="{{ route('admin.ppid-documents.edit', $doc) }}"
+                                                                            class="text-[11px] font-semibold text-[#007b83] hover:text-[#005f66]"
+                                                                        >
+                                                                            Edit
+                                                                        </a>
+                                                                        <button
+                                                                            type="button"
+                                                                            @click="if (confirm('Apakah Anda yakin ingin menghapus informasi ini?')) submitInlinePpidAction('{{ route('admin.ppid-documents.destroy', $doc) }}', 'DELETE', {})"
+                                                                            class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                                                                        >
+                                                                            Hapus
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            @empty
+                                                                <div class="flex items-center justify-between gap-3 rounded-xl border border-dashed border-[#dce3ea] bg-white px-3.5 py-2 text-[11px] text-[#8b97a5]">
+                                                                    <span>Belum ada informasi di dalam sub-induk ini.</span>
+                                                                    <button
+                                                                        type="button"
+                                                                        onclick="openAddInfoForSection({{ $child->id }})"
+                                                                        class="font-semibold text-[#007b83] hover:underline cursor-pointer"
+                                                                    >
+                                                                        + Tambah Informasi
+                                                                    </button>
+                                                                </div>
+                                                            @endforelse
+                                                        </div>
                                                     </div>
 
                                                 @endforeach
@@ -882,7 +1425,7 @@
 
                                     </div>
 
-                                                                @empty
+                                @empty
                                     <div class="px-5 py-8 text-center">
                                         <p class="text-[12px] text-[#7b8999]">
                                             Belum ada informasi.
@@ -1942,8 +2485,8 @@
                                                 : (isEdu ? 'Siswa SMA/SMK dan mahasiswa hingga jenjang S1 dari berbagai bidang institusi mitra.' : 'Tenaga Medis, Apoteker, Perawat, atau Tenaga Kesehatan Terkait');
 
                                             this.requirementsVal = isEdu
-                                                ? ('Sasaran: ' + targetText + '\nMahasiswa aktif dari institusi pendidikan yang telah memiliki Perjanjian Kerjasama (MoU) aktif dengan RSUD\nMelampirkan Surat Permohonan / Rekomendasi Resmi dari Dekan / Pimpinan Institusi Pendidikan asal\nMelampirkan daftar nama calon mahasiswa peserta stase beserta NIM dan Program Studi\nPas foto formal terbaru berlatar belakang warna dengan seragam almamater resmi')
-                                                : ('Sasaran: ' + targetText + '\nMembawa/mengunggah Surat Tugas atau Rekomendasi dari Pimpinan Instansi / Rumah Sakit asal (Opsional jika mandiri)');
+                                                ? (targetText + '\nMahasiswa aktif dari institusi pendidikan yang telah memiliki Perjanjian Kerjasama (MoU) aktif dengan RSUD\nMelampirkan Surat Permohonan / Rekomendasi Resmi dari Dekan / Pimpinan Institusi Pendidikan asal\nMelampirkan daftar nama calon mahasiswa peserta stase beserta NIM dan Program Studi\nPas foto formal terbaru berlatar belakang warna dengan seragam almamater resmi')
+                                                : (targetText + '\nMembawa/mengunggah Surat Tugas atau Rekomendasi dari Pimpinan Instansi / Rumah Sakit asal (Opsional jika mandiri)');
                                         } else if (field === 'facilities') {
                                             this.facilitiesVal = isEdu
                                                 ? 'Pembimbingan intensif oleh Clinical Instructor (CI) dan Dokter Pendidik Klinis (DPK) tersertifikasi\nAkses ruang diskusi, perpustakaan, dan fasilitas penunjang pembelajaran di Instalasi Diklat\nPembekalan orientasi keselamatan kerja dan perlindungan K3RS selama stase klinis\nVerifikasi logbook kompetensi dan Surat Keterangan / Sertifikat Selesai Praktik Resmi dari RSUD'
@@ -3327,8 +3870,8 @@
                                                                                         : (isEdu ? 'Siswa SMA/SMK dan mahasiswa hingga jenjang S1 dari berbagai bidang institusi mitra.' : 'Tenaga Medis, Apoteker, Perawat, atau Tenaga Kesehatan Terkait');
 
                                                                                     this.requirementsVal = isEdu
-                                                                                        ? ('Sasaran: ' + targetText + '\nMahasiswa aktif dari institusi pendidikan yang telah memiliki Perjanjian Kerjasama (MoU) aktif dengan RSUD\nMelampirkan Surat Permohonan / Rekomendasi Resmi dari Dekan / Pimpinan Institusi Pendidikan asal\nMelampirkan daftar nama calon mahasiswa peserta stase beserta NIM dan Program Studi\nPas foto formal terbaru berlatar belakang warna dengan seragam almamater resmi')
-                                                                                        : ('Sasaran: ' + targetText + '\nMembawa/mengunggah Surat Tugas atau Rekomendasi dari Pimpinan Instansi / Rumah Sakit asal (Opsional jika mandiri)');
+                                                                                        ? (targetText + '\nMahasiswa aktif dari institusi pendidikan yang telah memiliki Perjanjian Kerjasama (MoU) aktif dengan RSUD\nMelampirkan Surat Permohonan / Rekomendasi Resmi dari Dekan / Pimpinan Institusi Pendidikan asal\nMelampirkan daftar nama calon mahasiswa peserta stase beserta NIM dan Program Studi\nPas foto formal terbaru berlatar belakang warna dengan seragam almamater resmi')
+                                                                                        : (targetText + '\nMembawa/mengunggah Surat Tugas atau Rekomendasi dari Pimpinan Instansi / Rumah Sakit asal (Opsional jika mandiri)');
                                                                                 } else if (field === 'facilities') {
                                                                                     this.facilitiesVal = isEdu
                                                                                         ? 'Pembimbingan intensif oleh Clinical Instructor (CI) dan Dokter Pendidik Klinis (DPK) tersertifikasi\nAkses ruang diskusi, perpustakaan, dan fasilitas penunjang pembelajaran di Instalasi Diklat\nPembekalan orientasi keselamatan kerja dan perlindungan K3RS selama stase klinis\nVerifikasi logbook kompetensi dan Surat Keterangan / Sertifikat Selesai Praktik Resmi dari RSUD'
@@ -5767,25 +6310,6 @@
                                             
                                             <button
                                                 type="button"
-                                                @click="kategoriFasilitasAktif = (kategoriFasilitasAktif === {{ Js::from($kategori) }} ? null : {{ Js::from($kategori) }})"
-                                                class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-gray-50 dark:hover:bg-gray-800"
-                                            >
-                                                <span class="text-sm font-semibold text-gray-800 dark:text-white">
-                                                    {{ $kategori }}
-                                                </span>
-
-                                                <span class="flex shrink-0 items-center gap-3">
-                                                    <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-200">
-                                                        {{ $daftarFasilitas->count() }}
-                                                    </span>
-
-                                                    <svg
-                                                        class="h-4 w-4 text-gray-500 transition-transform"
-                                                        :class="kategoriFasilitasAktif === {{ Js::from($kategori) }} ? 'rotate-180' : ''"
-                                                        viewBox="0 0 20 20"
-                                                        fill="currentColor"
-                                                        aria-hidden="true"
-                                                    >
                                                         <path
                                                             fill-rule="evenodd"
                                                             d="M5.22 7.22a.75.75 0 011.06 0L10 10.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.28a.75.75 0 010-1.06z"
@@ -5824,6 +6348,7 @@
                                                                         Belum ada gambar
                                                                     </div>
                                                                 @endif
+
 
                                                                 <div class="flex min-w-0 flex-1 items-start justify-between gap-3">
                                                                     <div class="min-w-0 flex-1">
@@ -6277,7 +6802,7 @@
         {{-- FOOTER FORM UTAMA --}}
         <div class="mt-6 flex flex-col gap-3 border-t border-[#edf0f3] bg-[#fbfcfd] px-7 py-5 sm:flex-row sm:items-center sm:justify-end">
             <a
-                href="{{ route('admin.pages.index') }}"
+                href="{{ $backToListUrl }}"
                 class="inline-flex items-center justify-center rounded-xl border border-[#dce3ea] bg-white px-5 py-2.5 text-[12px] font-semibold text-[#526174] transition hover:bg-[#f8fafb]"
             >
                 Batal
@@ -6317,7 +6842,230 @@
 <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js"></script>
 
 <script>
+    window.toggleInformationType = function () {
+        const typeSelect = document.getElementById('new_information_type');
+        const fileBox = document.getElementById('informationTypeFile');
+        const pageBox = document.getElementById('informationTypePage');
+        const linkBox = document.getElementById('informationTypeLink');
+        if (!typeSelect) return;
+
+        const val = typeSelect.value;
+        if (fileBox) fileBox.classList.toggle('hidden', val !== 'file');
+        if (pageBox) pageBox.classList.toggle('hidden', val !== 'page');
+        if (linkBox) linkBox.classList.toggle('hidden', val !== 'link');
+    };
+
+    window.openAddInfoForSection = function (sectionId) {
+        const formBox = document.getElementById('formTambahInformasi');
+        const indukBox = document.getElementById('formTambahInduk');
+        if (indukBox) indukBox.classList.add('hidden');
+        if (formBox) {
+            formBox.classList.remove('hidden');
+            const select = formBox.querySelector('select[name="new_information[section_id]"]');
+            if (select) select.value = String(sectionId);
+            window.toggleInformationType();
+            formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const titleInput = formBox.querySelector('input[name="new_information[title]"]');
+            if (titleInput) setTimeout(() => titleInput.focus(), 250);
+        }
+    };
+
+    window.submitInlinePpidAction = function (actionUrl, method, fields = {}) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = actionUrl;
+        form.style.display = 'none';
+
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+            || document.querySelector('input[name="_token"]')?.value
+            || '';
+
+        const payload = {
+            _token: csrf,
+            _method: method,
+            redirect_back: '1',
+            ...fields,
+        };
+
+        Object.entries(payload).forEach(([key, val]) => {
+            if (val === undefined || val === null) return;
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = String(val);
+            form.appendChild(input);
+        });
+
+        document.body.appendChild(form);
+        form.submit();
+    };
+
     document.addEventListener('DOMContentLoaded', function () {
+        window.toggleInformationType();
+
+        // Drag-and-drop urutan Induk Informasi (#section-list) & Dokumen di dalamnya
+        (function initPpidDragAndDrop() {
+            const showReorderToast = (message, isError = false) => {
+                let toast = document.getElementById('ppid-reorder-toast');
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.id = 'ppid-reorder-toast';
+                    toast.className = 'fixed bottom-5 right-5 z-50 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition-opacity duration-300';
+                    document.body.appendChild(toast);
+                }
+                toast.style.backgroundColor = isError ? '#dc2626' : '#007b83';
+                toast.textContent = message;
+                toast.style.opacity = '1';
+                clearTimeout(toast._timer);
+                toast._timer = setTimeout(() => {
+                    toast.style.opacity = '0';
+                }, 2200);
+            };
+
+            const getCsrf = () =>
+                document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                || document.querySelector('input[name="_token"]')?.value
+                || '';
+
+            // 1. Drag-and-drop Induk Informasi (Level 1)
+            const sectionList = document.getElementById('section-list');
+            if (sectionList) {
+                let draggedSection = null;
+
+                sectionList.addEventListener('dragstart', (e) => {
+                    // Jangan bajak drag yang berasal dari item dokumen atau input teks
+                    if (e.target.closest('[data-doc-item], input, textarea, select')) return;
+                    const item = e.target.closest('.section-item');
+                    if (!item || item.parentElement !== sectionList) return;
+
+                    draggedSection = item;
+                    item.classList.add('opacity-50', 'ring-2', 'ring-inset', 'ring-[#007b83]/40');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', item.dataset.sectionId || '');
+                });
+
+                sectionList.addEventListener('dragover', (e) => {
+                    if (!draggedSection) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+
+                    const target = e.target.closest('.section-item');
+                    if (!target || target === draggedSection || target.parentElement !== sectionList) return;
+
+                    const rect = target.getBoundingClientRect();
+                    const insertAfter = (e.clientY - rect.top) > (rect.height / 2);
+                    if (insertAfter) {
+                        target.after(draggedSection);
+                    } else {
+                        target.before(draggedSection);
+                    }
+                });
+
+                sectionList.addEventListener('dragend', async () => {
+                    if (!draggedSection) return;
+                    draggedSection.classList.remove('opacity-50', 'ring-2', 'ring-inset', 'ring-[#007b83]/40');
+                    draggedSection = null;
+
+                    const reorderUrl = sectionList.dataset.reorderUrl;
+                    const pageId = Number(sectionList.dataset.pageId);
+                    if (!reorderUrl || !pageId) return;
+
+                    const sectionIds = Array.from(sectionList.querySelectorAll(':scope > .section-item'))
+                        .map((el) => Number(el.dataset.sectionId))
+                        .filter((id) => !Number.isNaN(id) && id > 0);
+
+                    if (!sectionIds.length) return;
+
+                    try {
+                        const res = await fetch(reorderUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': getCsrf(),
+                            },
+                            body: JSON.stringify({
+                                page_id: pageId,
+                                section_ids: sectionIds,
+                            }),
+                        });
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        showReorderToast('✓ Urutan induk informasi berhasil disimpan');
+                    } catch (err) {
+                        console.error('Gagal menyimpan urutan induk:', err);
+                        showReorderToast('Gagal menyimpan urutan induk informasi', true);
+                    }
+                });
+            }
+
+            // 2. Drag-and-drop Dokumen / Tautan di dalam setiap Induk & Sub-Induk
+            const lists = document.querySelectorAll('[data-doc-sortable-list]');
+            lists.forEach((list) => {
+                let draggedItem = null;
+
+                list.addEventListener('dragstart', (e) => {
+                    const item = e.target.closest('[data-doc-item]');
+                    if (!item || item.parentElement !== list) return;
+                    e.stopPropagation();
+                    draggedItem = item;
+                    item.classList.add('opacity-50', 'ring-2', 'ring-[#007b83]/40');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', item.dataset.docId || '');
+                });
+
+                list.addEventListener('dragover', (e) => {
+                    if (!draggedItem) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.dataTransfer.dropEffect = 'move';
+
+                    const target = e.target.closest('[data-doc-item]');
+                    if (!target || target === draggedItem || target.parentElement !== list) return;
+
+                    const rect = target.getBoundingClientRect();
+                    const insertAfter = (e.clientY - rect.top) > (rect.height / 2);
+                    if (insertAfter) {
+                        target.after(draggedItem);
+                    } else {
+                        target.before(draggedItem);
+                    }
+                });
+
+                list.addEventListener('dragend', async (e) => {
+                    if (!draggedItem) return;
+                    e.stopPropagation();
+                    draggedItem.classList.remove('opacity-50', 'ring-2', 'ring-[#007b83]/40');
+                    draggedItem = null;
+
+                    const reorderUrl = list.dataset.reorderUrl;
+                    if (!reorderUrl) return;
+
+                    const documentIds = Array.from(list.querySelectorAll(':scope > [data-doc-item]'))
+                        .map((el) => Number(el.dataset.docId))
+                        .filter((id) => !Number.isNaN(id) && id > 0);
+
+                    if (!documentIds.length) return;
+
+                    try {
+                        const res = await fetch(reorderUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': getCsrf(),
+                            },
+                            body: JSON.stringify({ document_ids: documentIds }),
+                        });
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        showReorderToast('✓ Urutan informasi berhasil disimpan');
+                    } catch (err) {
+                        console.error('Gagal menyimpan urutan informasi:', err);
+                        showReorderToast('Gagal menyimpan urutan informasi', true);
+                    }
+                });
+            });
+        })();
+
         if ($('#content').length) {
             $('#content').summernote({
                 height: 420,

@@ -61,14 +61,16 @@
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
                 {{-- Konten Summernote --}}
-                <div class="p-6 sm:p-8">
-                    {!! $page->content !!}
-                </div>
+                @if (filled(trim(strip_tags($page->content ?? ''))))
+                    <div class="p-6 sm:p-8 border-b border-slate-200">
+                        {!! $page->content !!}
+                    </div>
+                @endif
 
                 {{-- Dokumen SK --}}
                 @if ($driveFileId)
 
-                    <div class="border-t border-slate-200 px-4 pb-0 pt-6 sm:px-6">
+                    <div class="px-4 pb-0 pt-6 sm:px-6">
                         <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
                             <iframe
                                 src="https://drive.google.com/file/d/{{ $driveFileId }}/preview"

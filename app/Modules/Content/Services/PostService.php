@@ -42,7 +42,9 @@ class PostService
         }
 
         $this->postRepository->incrementViews($item);
-        $relatedNews = $this->postRepository->getRelatedPosts($item->id, $relatedLimit);
+        $isEducation = stripos((string) $item->category, 'Artikel') !== false
+            || stripos((string) $item->category, 'Edukasi') !== false;
+        $relatedNews = $this->postRepository->getRelatedPosts($item->id, $relatedLimit, $isEducation);
 
         return compact('item', 'relatedNews');
     }
@@ -59,6 +61,11 @@ class PostService
 
     public function createPost(array $data): Post
     {
+        $publishedAt = $data['published_at'] ?? null;
+        if ($publishedAt && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $publishedAt)) {
+            $publishedAt = $publishedAt . ' ' . now()->format('H:i:s');
+        }
+
         /** @var Post $post */
         $post = $this->postRepository->create([
             'title' => $data['title'],
@@ -67,7 +74,7 @@ class PostService
             'excerpt' => $data['excerpt'],
             'content' => $data['content'],
             'image' => $data['image'] ?: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80',
-            'published_at' => $data['published_at'] ?: now(),
+            'published_at' => $publishedAt ?: now(),
             'is_published' => $data['is_published'] ?? true,
         ]);
 
@@ -76,6 +83,12 @@ class PostService
 
     public function updatePost(Post $post, array $data): Post
     {
+        $publishedAt = $data['published_at'] ?? null;
+        if ($publishedAt && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $publishedAt)) {
+            $time = $post->published_at ? $post->published_at->format('H:i:s') : now()->format('H:i:s');
+            $publishedAt = $publishedAt . ' ' . $time;
+        }
+
         $post->update([
             'title' => $data['title'],
             'slug' => Str::slug($data['title']),
@@ -83,7 +96,7 @@ class PostService
             'excerpt' => $data['excerpt'],
             'content' => $data['content'],
             'image' => $data['image'] ?: $post->image,
-            'published_at' => $data['published_at'] ?: $post->published_at,
+            'published_at' => $publishedAt ?: $post->published_at,
             'is_published' => $data['is_published'] ?? false,
         ]);
 

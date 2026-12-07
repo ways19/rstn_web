@@ -17,26 +17,34 @@
 
             {{-- TABEL PENDAFTAR --}}
             @if ($registrations->count() > 0)
-                <div class="pendidikan-table-wrapper">
-                    <table class="w-full text-sm text-left pendidikan-table">
-                        <thead class="bg-gray-50 text-gray-600 uppercase text-xs tracking-wide">
+                <div class="pendidikan-table-wrapper" style="overflow-x: hidden;">
+                    <table class="w-full text-xs sm:text-sm text-left pendidikan-table" style="table-layout: fixed; width: 100%;">
+                        <colgroup>
+                            <col style="width: 21%;">
+                            <col style="width: 21%;">
+                            <col style="width: 23%;">
+                            <col style="width: 12%;">
+                            <col style="width: 13%;">
+                            <col style="width: 10%;">
+                        </colgroup>
+                        <thead class="bg-gray-50 text-gray-600 uppercase text-[11px] tracking-wide">
                             <tr>
-                                <th class="px-6 py-4 font-semibold whitespace-nowrap">
+                                <th class="pl-6 pr-3 py-3.5 font-semibold break-words">
                                     Nomor Pendaftaran
                                 </th>
-                                <th class="px-6 py-4 font-semibold">
+                                <th class="px-3 py-3.5 font-semibold break-words">
                                     Pemohon
                                 </th>
-                                <th class="px-6 py-4 font-semibold">
+                                <th class="px-3 py-3.5 font-semibold break-words">
                                     Program Pendidikan
                                 </th>
-                                <th class="px-6 py-4 font-semibold whitespace-nowrap">
+                                <th class="px-3 py-3.5 font-semibold">
                                     Status
                                 </th>
-                                <th class="px-6 py-4 font-semibold whitespace-nowrap">
+                                <th class="px-3 py-3.5 font-semibold">
                                     Tanggal
                                 </th>
-                                <th class="px-6 py-4 font-semibold text-center">
+                                <th class="pl-3 pr-6 py-3.5 font-semibold text-center">
                                     Aksi
                                 </th>
                             </tr>
@@ -47,31 +55,31 @@
                                 <tr class="hover:bg-gray-50 transition-colors">
 
                                     {{-- NOMOR PENDAFTARAN --}}
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="font-medium text-gray-800">
+                                    <td class="pl-6 pr-3 py-3.5 break-all">
+                                        <span class="font-medium text-gray-800 text-xs">
                                             {{ $item->registration_number ?? '-' }}
                                         </span>
                                     </td>
 
                                     {{-- PEMOHON --}}
-                                    <td class="px-6 py-4">
-                                        <div class="font-medium text-gray-800">
+                                    <td class="px-3 py-3.5 break-words">
+                                        <div class="font-medium text-gray-800 text-xs sm:text-sm">
                                             {{ $item->full_name ?? '-' }}
                                         </div>
-                                        <div class="text-gray-500 text-xs mt-1">
+                                        <div class="text-gray-500 text-xs mt-0.5 break-words">
                                             {{ $item->institution ?? '-' }}
                                         </div>
                                     </td>
 
                                     {{-- PROGRAM --}}
-                                    <td class="px-6 py-4">
-                                        <span class="text-gray-700">
+                                    <td class="px-3 py-3.5 break-words">
+                                        <span class="text-gray-700 text-xs sm:text-sm">
                                             {{ $item->program?->name ?? '-' }}
                                         </span>
                                     </td>
 
                                     {{-- STATUS --}}
-                                    <td class="px-6 py-4 whitespace-nowrap">
+                                    <td class="px-3 py-3.5">
                                         @php
                                             $status = strtolower($item->status ?? 'diajukan');
 
@@ -86,19 +94,19 @@
                                             };
                                         @endphp
 
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusClass }}">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $statusClass }}">
                                             {{ ucfirst($status) }}
                                         </span>
                                     </td>
 
                                     {{-- TANGGAL --}}
-                                    <td class="px-6 py-4 whitespace-nowrap text-gray-600">
+                                    <td class="px-3 py-3.5 text-gray-600 text-xs break-words">
                                         {{ $item->created_at?->format('d/m/Y H:i') ?? '-' }}
                                     </td>
                                     {{-- AKSI --}}
-                                    <td class="px-6 py-4 text-center whitespace-nowrap">
+                                    <td class="pl-3 pr-6 py-3.5 text-center">
                                         <a href="{{ route('admin.diklat.registrations.education.show', $item) }}"
-                                        class="inline-flex items-center px-3 py-1.5 rounded-lg
+                                        class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-lg
                                                 bg-blue-50 text-blue-600 text-xs font-semibold
                                                 hover:bg-blue-100 transition-colors">
                                             Detail

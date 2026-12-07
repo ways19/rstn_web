@@ -48,12 +48,43 @@
 
             <div class="space-y-6">
 
-                {{-- INTRO DARI CMS --}}
-                @if($page->content)
-                    <div class="prose max-w-none">
-                        {!! $page->content !!}
+                {{-- Info Bar Periode Informasi (Ringkas & Seimbang) --}}
+                @php
+                    $level1Sections = $sections->where('level', 1);
+                    $totalExcludedDocs = $sections->sum(fn ($s) => $s->placements->filter(fn ($pl) => $pl->document !== null)->count());
+                @endphp
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#007b83] border border-teal-200/80 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-extrabold text-slate-900">Periode Informasi Tahun {{ date('Y') }}</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 text-[11px] font-bold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                                    Informasi Dikecualikan
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Daftar informasi publik yang dikecualikan sesuai hasil uji konsekuensi oleh PPID RSUD R.A.A. Tjokronegoro.
+                            </p>
+                        </div>
                     </div>
-                @endif
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-center min-w-20">
+                            <span class="block text-sm font-black text-slate-900 leading-none">{{ $level1Sections->count() }}</span>
+                            <span class="block text-[10px] font-semibold text-slate-500 mt-1">Bagian</span>
+                        </div>
+                        <div class="px-3.5 py-2 rounded-xl bg-teal-50/70 border border-teal-200/80 text-center min-w-20">
+                            <span class="block text-sm font-black text-[#007b83] leading-none">{{ $totalExcludedDocs }}</span>
+                            <span class="block text-[10px] font-semibold text-teal-700 mt-1">Dokumen</span>
+                        </div>
+                    </div>
+                </div>
 
                 {{-- Struktur informasi --}}
                 @forelse($sections as $section)
@@ -98,58 +129,9 @@
                             >
 
                                 @foreach($section->placements->sortBy('sort_order') as $placement)
-
-                                    @php
-                                        $document = $placement->document;
-                                    @endphp
-
-                                    @if ($document)
-
-                                        <a
-                                            href="{{ route('ppid.document.detail', $document) }}"
-                                            class="group flex items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[#f7fbfb] sm:px-5"
-                                        >
-
-                                            <div class="flex min-w-0 items-center gap-3">
-
-                                                <div
-                                                    class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e5f6f4] text-[#00a99d] transition group-hover:bg-[#d5f0ed]"
-                                                >
-                                                    <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        viewBox="0 0 24 24"
-                                                        fill="none"
-                                                        stroke="currentColor"
-                                                        stroke-width="1.8"
-                                                        class="h-4 w-4"
-                                                    >
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
-                                                        />
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M14 2v6h6M8 13h8M8 17h5"
-                                                        />
-                                                    </svg>
-                                                </div>
-
-                                                <p class="text-sm leading-6 text-slate-700 group-hover:text-[#007b83]">
-                                                    {{ $document->title }}
-                                                </p>
-
-                                            </div>
-
-                                            <span class="shrink-0 text-sm font-semibold text-[#007b83]">
-                                                →
-                                            </span>
-
-                                        </a>
-
+                                    @if ($placement->document)
+                                        @include('public.ppid.partials.document-row', ['document' => $placement->document])
                                     @endif
-
                                 @endforeach
 
                             </div>
@@ -193,5 +175,7 @@
 
         </div>
     </section>
+
+    @include('public.ppid.partials.document-preview-modal')
 
 </x-layouts.app>

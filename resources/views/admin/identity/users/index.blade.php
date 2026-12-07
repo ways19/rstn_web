@@ -64,20 +64,22 @@
                             <td class="px-6 py-4 text-slate-500">
                                 {{ $user->created_at ? $user->created_at->format('d M Y, H:i') : '-' }}
                             </td>
-                            <td class="px-6 py-4 text-right space-x-2">
-                                <a href="{{ route('admin.users.edit', $user) }}" class="text-[#3b7ddd] font-semibold hover:text-[#2b65b6] hover:underline">
-                                    Edit
-                                </a>
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('admin.users.edit', $user) }}" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-[#007b83] hover:bg-[#007b83] hover:border-[#007b83] hover:text-white text-xs font-bold shadow-2xs transition">
+                                        Edit
+                                    </a>
 
-                                @if($user->id !== auth()->id())
-                                    <form action="{{ route('admin.users.destroy', $user) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus akun petugas {{ $user->name }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-rose-500 font-semibold hover:text-rose-700 hover:underline">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                @endif
+                                    @if($user->id !== auth()->id())
+                                        <form action="{{ route('admin.users.destroy', $user) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus akun petugas {{ $user->name }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:border-rose-600 hover:text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

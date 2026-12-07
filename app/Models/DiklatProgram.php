@@ -186,9 +186,11 @@ class DiklatProgram extends Model
             foreach ($rawLines as $l) {
                 $cleaned = ltrim($l, "•*-1234567890. \t");
                 if ($cleaned !== '') {
-                    // Selaraskan teks sasaran di daftar persyaratan dengan isi Deskripsi Sasaran jika tersedia
-                    if (preg_match('/^sasaran\s*:\s*/i', $cleaned) && !empty($this->target_description)) {
-                        $cleaned = 'Sasaran: ' . trim($this->target_description);
+                    // Selaraskan teks sasaran di daftar persyaratan dengan isi Deskripsi Sasaran jika tersedia (langsung tanpa kata "Sasaran:")
+                    if (preg_match('/^sasaran(\s*peserta)?\s*:\s*/i', $cleaned)) {
+                        $cleaned = !empty($this->target_description)
+                            ? trim($this->target_description)
+                            : trim(preg_replace('/^sasaran(\s*peserta)?\s*:\s*/i', '', $cleaned));
                     }
 
                     if (!$isEducation) {
@@ -210,7 +212,7 @@ class DiklatProgram extends Model
             $targetProf = $this->target_description ?: ($this->target ?: ($isEducation ? 'Mahasiswa aktif dari institusi pendidikan mitra' : 'Tenaga Medis dan Tenaga Kesehatan Terkait'));
             if ($isEducation) {
                 $lines = [
-                    "Sasaran: " . $targetProf,
+                    $targetProf,
                     "Mahasiswa aktif dari institusi pendidikan yang telah memiliki Perjanjian Kerjasama (MoU) aktif dengan RSUD",
                     "Melampirkan Surat Permohonan / Rekomendasi Resmi dari Dekan / Pimpinan Institusi Pendidikan asal",
                     "Melampirkan daftar nama calon mahasiswa peserta stase beserta NIM dan Program Studi",
@@ -218,7 +220,7 @@ class DiklatProgram extends Model
                 ];
             } elseif (!$this->requires_registration) {
                 $lines = [
-                    "Sasaran Peserta: " . $targetProf,
+                    $targetProf,
                     "Terdaftar sebagai pegawai / staf internal RSUD R.A.A. Tjokronegoro atau unit kerja terkait yang ditugaskan",
                     "Hadir tepat waktu di lokasi kegiatan sesuai jadwal pelaksanaan yang telah ditentukan",
                     "Melakukan pengisian presensi / daftar hadir kegiatan (digital melalui portal Diklat atau presensi panitia di lokasi)",
@@ -226,23 +228,24 @@ class DiklatProgram extends Model
                 ];
             } else {
                 $lines = [
-                    "Sasaran: " . $targetProf,
+                    $targetProf,
                 ];
             }
         }
 
-        // Pastikan Sasaran selalu hadir di posisi teratas daftar persyaratan sesuai Deskripsi Sasaran
+        // Pastikan Sasaran selalu hadir di posisi teratas daftar persyaratan sesuai Deskripsi Sasaran (langsung tanpa kata "Sasaran:")
         $targetVal = trim($this->target_description ?: ($this->target ?: ''));
         if ($targetVal !== '') {
             $hasTargetLine = false;
-            foreach ($lines as $item) {
-                if (preg_match('/^sasaran\s*:\s*/i', $item)) {
+            foreach ($lines as $idx => $item) {
+                if (preg_match('/^sasaran(\s*peserta)?\s*:\s*/i', $item) || trim($item) === $targetVal) {
+                    $lines[$idx] = $targetVal;
                     $hasTargetLine = true;
                     break;
                 }
             }
             if (!$hasTargetLine) {
-                array_unshift($lines, 'Sasaran: ' . $targetVal);
+                array_unshift($lines, $targetVal);
             }
         }
 
@@ -346,8 +349,15 @@ class DiklatProgram extends Model
     public function getImageUrlAttribute(): ?string
     {
         foreach ([$this->image ?? null, $this->flyer_image ?? null] as $path) {
-            if ($path && !str_ends_with(strtolower($path), '.pdf') && \Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
-                return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
+            if ($path && !str_ends_with(strtolower($path), '.pdf')) {
+                $cleanPath = ltrim($path, '/');
+                if (str_starts_with($cleanPath, 'storage/')) {
+                    $cleanPath = substr($cleanPath, 8);
+                }
+
+                if (\Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPath) || file_exists(public_path('storage/' . $cleanPath))) {
+                    return asset('storage/' . $cleanPath);
+                }
             }
         }
 

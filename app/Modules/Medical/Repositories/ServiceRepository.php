@@ -16,20 +16,76 @@ class ServiceRepository extends BaseRepository implements ServiceRepositoryInter
 
     public function getOrdered(): Collection
     {
-        return $this->model->orderBy('order')->get();
+        return $this->model
+            ->with(['parent', 'children'])
+            ->orderByRaw('CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END')
+            ->orderBy('parent_id')
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
     }
 
     public function getActiveOrdered(): Collection
     {
-        return $this->model->where('is_active', true)->orderBy('order')->get();
+        return $this->model
+            ->with('activeChildren')
+            ->whereNull('parent_id')
+            ->where('is_active', true)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
     }
 
     public function getByCategory(string $category = 'semua'): Collection
     {
-        $query = $this->model->where('is_active', true)->orderBy('order');
+        $query = $this->model
+            ->with('activeChildren')
+            ->whereNull('parent_id')
+            ->where('is_active', true)
+            ->orderBy('order')
+            ->orderBy('id');
 
-        if ($category !== 'semua') {
-            $query->where('category', $category);
+        if ($category === 'semua' || empty($category)) {
+            return $query->get();
+        }
+
+        // Map kategori ke kolom category atau slug layanan spesifik
+        $map = [
+            'darurat' => ['category' => 'darurat', 'slugs' => ['igd-24-jam']],
+            'rawat-jalan' => ['category' => 'rawat-jalan', 'slugs' => ['rawat-jalan']],
+            'rawat-inap' => ['category' => 'rawat-inap', 'slugs' => ['rawat-inap']],
+            'unggulan' => ['category' => 'unggulan'],
+            'penunjang' => ['category' => 'penunjang'],
+            'bedah-sentral' => ['slugs' => ['bedah-sentral']],
+            'ibs' => ['slugs' => ['bedah-sentral']],
+            'hemodialisa' => ['slugs' => ['hemodialisa']],
+            'mcu' => ['slugs' => ['medical-check-up']],
+            'medical-check-up' => ['slugs' => ['medical-check-up']],
+            'farmasi' => ['slugs' => ['farmasi']],
+            'gizi' => ['slugs' => ['instalasi-gizi']],
+            'instalasi-gizi' => ['slugs' => ['instalasi-gizi']],
+            'laboratorium' => ['slugs' => ['laboratorium']],
+            'radiologi' => ['slugs' => ['radiologi']],
+        ];
+
+        if (isset($map[$category])) {
+            $query->where(function ($q) use ($map, $category) {
+                if (isset($map[$category]['category'])) {
+                    $q->where('category', $map[$category]['category']);
+                }
+                if (isset($map[$category]['slugs'])) {
+                    if (isset($map[$category]['category'])) {
+                        $q->orWhereIn('slug', $map[$category]['slugs']);
+                    } else {
+                        $q->whereIn('slug', $map[$category]['slugs']);
+                    }
+                }
+            });
+        } else {
+            $query->where(function ($q) use ($category) {
+                $q->where('category', $category)
+                  ->orWhere('slug', $category);
+            });
         }
 
         return $query->get();
@@ -38,7 +94,9 @@ class ServiceRepository extends BaseRepository implements ServiceRepositoryInter
     public function getRelatedServices(int $excludeId, int $limit = 3): Collection
     {
         return $this->model->where('id', '!=', $excludeId)
+            ->whereNull('parent_id')
             ->where('is_active', true)
+            ->orderBy('order')
             ->take($limit)
             ->get();
     }

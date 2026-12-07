@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use App\Models\Permission;
+use App\Models\Setting;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,6 +20,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (app()->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
+        Paginator::defaultView('vendor.pagination.rsud');
+        Paginator::defaultSimpleView('vendor.pagination.rsud');
         Gate::before(function ($user, $ability) {
             if ($user->hasRole('superadmin')) {
                 return true;
@@ -34,5 +44,153 @@ class AppServiceProvider extends ServiceProvider
                 // Ignore during early bootstrap
             }
         }
+
+        View::composer('*', function ($view) {
+            static $siteContact = null;
+
+            if ($siteContact === null) {
+                $raw = [];
+                if (Schema::hasTable('settings')) {
+                    try {
+                        $raw = Setting::whereIn('key', [
+                            'site_name',
+                            'site_tagline',
+                            'address',
+                            'phone',
+                            'emergency_phone',
+                            'whatsapp',
+                            'email',
+                            'ppid_email',
+                            'ppid_phone',
+                            'igd_whatsapp',
+                            'visiting_whatsapp',
+                            'diklat_whatsapp',
+                            'siputri_whatsapp',
+                            'siputri_whatsapp_message',
+                            'extra_contacts',
+                        ])->pluck('value', 'key')->toArray();
+                    } catch (\Exception $e) {
+                        $raw = [];
+                    }
+                }
+
+                $phone = !empty($raw['phone']) ? $raw['phone'] : '(0275) 2973040';
+                $emergencyPhone = !empty($raw['emergency_phone']) ? $raw['emergency_phone'] : $phone;
+                $whatsapp = !empty($raw['whatsapp']) ? $raw['whatsapp'] : '08112521118';
+                $waClean = preg_replace('/[^0-9]/', '', $whatsapp);
+                $waHref = str_starts_with($waClean, '0') ? ('62' . substr($waClean, 1)) : $waClean;
+
+                $extraContacts = [];
+                $contactsByPlacement = [
+                    'footer_contact' => [],
+                    'igd' => [],
+                    'pendaftaran' => [],
+                    'aduan' => [],
+                    'ppid' => [],
+                    'diklat' => [],
+                    'siputri' => [],
+                ];
+                $decodedExtras = json_decode((string) ($raw['extra_contacts'] ?? '[]'), true);
+                if (is_array($decodedExtras)) {
+                    foreach ($decodedExtras as $item) {
+                        if (!is_array($item)) {
+                            continue;
+                        }
+                        $label = trim((string) ($item['label'] ?? ''));
+                        $type = trim((string) ($item['type'] ?? 'whatsapp'));
+                        $value = trim((string) ($item['value'] ?? ''));
+                        $placement = trim((string) ($item['placement'] ?? 'footer_contact'));
+                        if (!array_key_exists($placement, $contactsByPlacement)) {
+                            $placement = 'footer_contact';
+                        }
+                        if ($label === '' || $value === '') {
+                            continue;
+                        }
+
+                        if ($type === 'whatsapp') {
+                            $digits = preg_replace('/[^0-9]/', '', $value);
+                            $waTarget = str_starts_with($digits, '0') ? ('62' . substr($digits, 1)) : $digits;
+                            $href = 'https://wa.me/' . $waTarget;
+                            $isExternal = true;
+                        } elseif ($type === 'phone') {
+                            $href = 'tel:' . preg_replace('/[^0-9+]/', '', $value);
+                            $isExternal = false;
+                        } elseif ($type === 'email') {
+                            $href = 'mailto:' . $value;
+                            $isExternal = false;
+                        } else {
+                            $href = preg_match('#^https?://#i', $value) ? $value : ('https://' . $value);
+                            $isExternal = true;
+                        }
+
+                        $contactItem = [
+                            'label' => $label,
+                            'type' => $type,
+                            'value' => $value,
+                            'placement' => $placement,
+                            'href' => $href,
+                            'is_external' => $isExternal,
+                        ];
+
+                        $contactsByPlacement[$placement][] = $contactItem;
+                        if ($placement === 'footer_contact') {
+                            $extraContacts[] = $contactItem;
+                        }
+                    }
+                }
+
+                $email = !empty($raw['email']) ? $raw['email'] : 'rsud.tjokronegoro@purworejokab.go.id';
+                $ppidEmail = !empty($raw['ppid_email']) ? $raw['ppid_email'] : $email;
+                $ppidPhone = !empty($raw['ppid_phone']) ? $raw['ppid_phone'] : $phone;
+
+                $igdWa = trim((string) ($raw['igd_whatsapp'] ?? ''));
+                $igdWaDigits = $igdWa !== '' ? preg_replace('/[^0-9]/', '', $igdWa) : '';
+                $igdWaHref = $igdWaDigits !== '' ? (str_starts_with($igdWaDigits, '0') ? ('62' . substr($igdWaDigits, 1)) : $igdWaDigits) : '';
+
+                $visitingWa = trim((string) ($raw['visiting_whatsapp'] ?? ''));
+                $visitingWaDigits = $visitingWa !== '' ? preg_replace('/[^0-9]/', '', $visitingWa) : '';
+                $visitingWaHref = $visitingWaDigits !== '' ? (str_starts_with($visitingWaDigits, '0') ? ('62' . substr($visitingWaDigits, 1)) : $visitingWaDigits) : '';
+
+                $diklatWa = !empty($raw['diklat_whatsapp']) ? $raw['diklat_whatsapp'] : $whatsapp;
+                $diklatWaDigits = preg_replace('/[^0-9]/', '', $diklatWa);
+                $diklatWaHref = str_starts_with($diklatWaDigits, '0') ? ('62' . substr($diklatWaDigits, 1)) : $diklatWaDigits;
+
+                $siputriWa = !empty($raw['siputri_whatsapp']) ? $raw['siputri_whatsapp'] : $whatsapp;
+                $siputriWaDigits = preg_replace('/[^0-9]/', '', $siputriWa);
+                $siputriWaHref = str_starts_with($siputriWaDigits, '0') ? ('62' . substr($siputriWaDigits, 1)) : $siputriWaDigits;
+                $siputriWaMsg = !empty($raw['siputri_whatsapp_message'])
+                    ? $raw['siputri_whatsapp_message']
+                    : 'Halo Arsiparis RSUD R.A.A. Tjokronegoro, saya ingin berkonsultasi terkait dokumen arsip di SI PUTRI.';
+
+                $siteContact = [
+                    'site_name' => !empty($raw['site_name']) ? $raw['site_name'] : 'RSUD R.A.A. Tjokronegoro',
+                    'site_tagline' => $raw['site_tagline'] ?? '',
+                    'address' => !empty($raw['address']) ? $raw['address'] : 'Jl. Soekarno Hatta No. 12, Borokulon, Banyuurip, Kabupaten Purworejo, Jawa Tengah 54171',
+                    'phone' => $phone,
+                    'phone_href' => preg_replace('/[^0-9+]/', '', $phone),
+                    'emergency_phone' => $emergencyPhone,
+                    'emergency_href' => preg_replace('/[^0-9+]/', '', $emergencyPhone),
+                    'whatsapp' => $whatsapp,
+                    'whatsapp_href' => $waHref,
+                    'email' => $email,
+                    'ppid_email' => $ppidEmail,
+                    'ppid_phone' => $ppidPhone,
+                    'ppid_phone_href' => preg_replace('/[^0-9+]/', '', $ppidPhone),
+                    'igd_whatsapp' => $igdWa,
+                    'igd_whatsapp_href' => $igdWaHref,
+                    'visiting_whatsapp' => $visitingWa,
+                    'visiting_whatsapp_href' => $visitingWaHref,
+                    'diklat_whatsapp' => $diklatWa,
+                    'diklat_whatsapp_href' => $diklatWaHref,
+                    'siputri_whatsapp' => $siputriWa,
+                    'siputri_whatsapp_href' => $siputriWaHref,
+                    'siputri_whatsapp_url' => 'https://wa.me/' . $siputriWaHref . '?text=' . rawurlencode($siputriWaMsg),
+                    'extra_contacts' => $extraContacts,
+                    'contacts_by_placement' => $contactsByPlacement,
+                ];
+            }
+
+            $view->with('siteContact', $siteContact);
+        });
     }
 }

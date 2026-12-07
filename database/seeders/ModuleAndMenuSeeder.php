@@ -133,10 +133,10 @@ class ModuleAndMenuSeeder extends Seeder
             'order' => 1,
         ]);
 
-        // 2. Dokter & Jadwal
+        // 2. Dokter
         Menu::create([
             'location' => 'public',
-            'title' => 'Dokter & Jadwal',
+            'title' => 'Dokter',
             'route_name' => 'doctors',
             'order' => 2,
         ]);
@@ -148,24 +148,28 @@ class ModuleAndMenuSeeder extends Seeder
             'url' => '/layanan',
             'order' => 3,
         ]);
-        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Instalasi Rawat Jalan', 'url' => '/layanan?kategori=rawat-jalan', 'order' => 1]);
-        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Instalasi Rawat Inap', 'url' => '/layanan?kategori=rawat-inap', 'order' => 2]);
-        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Instalasi Gawat Darurat (IGD 24 Jam)', 'url' => '/layanan/igd-24-jam', 'order' => 3]);
-        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Hemodialisa (Cuci Darah)', 'url' => '/layanan/hemodialisa', 'order' => 4]);
-        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Laboratorium & Radiologi', 'url' => '/layanan?kategori=penunjang', 'order' => 5]);
-        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Instalasi Bedah Sentral (IBS)', 'url' => '/layanan/bedah-sentral', 'order' => 6]);
+        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Rawat Jalan', 'url' => '/layanan?kategori=rawat-jalan', 'order' => 1]);
+        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Rawat Inap', 'url' => '/layanan?kategori=rawat-inap', 'order' => 2]);
+        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'IGD 24 Jam', 'url' => '/layanan/igd-24-jam', 'order' => 3]);
+        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Bedah Sentral (IBS)', 'url' => '/layanan/bedah-sentral', 'order' => 4]);
+        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Hemodialisa', 'url' => '/layanan/hemodialisa', 'order' => 5]);
+        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Medical Check Up (MCU)', 'url' => '/layanan/medical-check-up', 'order' => 6]);
+        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Lab & Radiologi', 'url' => '/layanan?kategori=penunjang', 'order' => 7]);
+        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Farmasi 24 Jam', 'url' => '/layanan/farmasi', 'order' => 8]);
+        Menu::create(['location' => 'public', 'parent_id' => $mLayanan->id, 'title' => 'Gizi & Diet', 'url' => '/layanan/instalasi-gizi', 'order' => 9]);
 
         // 4. Informasi
         $mInformasi = Menu::create([
             'location' => 'public',
             'title' => 'Informasi',
-            'url' => '/informasi-publik',
+            'url' => '#',
             'order' => 4,
         ]);
-        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Ketersediaan Tempat Tidur', 'url' => '/informasi-publik#bed', 'order' => 1]);
-        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Tarif Pelayanan & Kamar', 'url' => '/informasi-publik#tarif', 'order' => 2]);
-        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Tata Tertib & Jam Besuk', 'url' => '/informasi-publik#tata-tertib', 'order' => 3]);
-        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Hak & Kewajiban Pasien', 'url' => '/informasi-publik#hak', 'order' => 4]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Rujukan Gawat Darurat', 'url' => '/rujukan-gawat-darurat', 'order' => 1]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Alur Pendaftaran', 'url' => '/alur-pendaftaran', 'order' => 2]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Tata Tertib Jam Berkunjung', 'url' => '/tata-tertib-jam-berkunjung', 'order' => 3]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'FAQ', 'url' => '/faq', 'order' => 4]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Pendidikan & Pelatihan (Diklat)', 'url' => '/diklat', 'order' => 5]);
 
         // 5. PPID
 
@@ -213,7 +217,7 @@ class ModuleAndMenuSeeder extends Seeder
         Menu::create([
             'location' => 'public',
             'parent_id' => $mAduan->id,
-            'title' => 'Pengaduan Online Pasien',
+            'title' => 'Pengaduan Layanan Umum',
             'url' => '/aduan/pengaduan-online-pasien',
             'order' => 1,
         ]);
@@ -232,14 +236,6 @@ class ModuleAndMenuSeeder extends Seeder
             'title' => 'Whistle Blowing System (WBS)',
             'url' => '/aduan/whistle-blowing-system-wbs',
             'order' => 3,
-        ]);
-
-        Menu::create([
-            'location' => 'public',
-            'parent_id' => $mAduan->id,
-            'title' => 'Saluran Kontak Pengaduan',
-            'url' => '/aduan/saluran-kontak-pengaduan',
-            'order' => 4,
         ]);
 
 
@@ -283,7 +279,7 @@ class ModuleAndMenuSeeder extends Seeder
             'order' => 1,
         ]);
         Menu::create(['location' => 'admin', 'parent_id' => $admRawatJalan->id, 'title' => 'Poliklinik & Spesialis', 'route_name' => 'admin.services.index', 'order' => 1]);
-        Menu::create(['location' => 'admin', 'parent_id' => $admRawatJalan->id, 'title' => 'Jadwal Praktik Dokter', 'route_name' => 'admin.doctors.index', 'order' => 2]);
+        Menu::create(['location' => 'admin', 'parent_id' => $admRawatJalan->id, 'title' => 'Dokter', 'route_name' => 'admin.doctors.index', 'order' => 2]);
         Menu::create(['location' => 'admin', 'parent_id' => $admRawatJalan->id, 'title' => '+ Tambah Layanan Baru', 'route_name' => 'admin.services.create', 'order' => 3]);
 
         // Level 2: Rawat Inap & Bed

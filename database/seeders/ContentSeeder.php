@@ -58,7 +58,7 @@ class ContentSeeder extends Seeder
             'image' => 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1600&q=80',
             'cta_text' => 'Pendaftaran Online',
             'cta_link' => '/pendaftaran-online',
-            'cta_text2' => 'Jadwal Dokter',
+            'cta_text2' => 'Dokter',
             'cta_link2' => '/dokter',
             'order' => 1,
             'is_active' => true,
@@ -81,7 +81,7 @@ class ContentSeeder extends Seeder
             'description' => 'Dari ruang Kelas III hingga VVIP dengan standar akreditasi Paripurna KARS, mengutamakan keselamatan, ketenangan, dan kenyamanan pemulihan pasien.',
             'image' => 'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1600&q=80',
             'cta_text' => 'Ketersediaan Kamar',
-            'cta_link' => '/informasi-publik',
+            'cta_link' => '/ketersediaan-kamar',
             'cta_text2' => 'Profil Layanan Inap',
             'cta_link2' => '/layanan/rawat-inap',
             'order' => 3,
@@ -92,36 +92,36 @@ class ContentSeeder extends Seeder
         Service::truncate();
         $servicesData = [
             [
-                'title' => 'Instalasi Gawat Darurat (IGD)',
-                'slug' => 'igd-24-jam',
-                'category' => 'darurat',
-                'tag' => '24 Jam Standby',
-                'excerpt' => 'Pelayanan medis darurat 24 jam dengan tim dokter siaga dan fasilitas triage modern.',
-                'description' => 'Instalasi Gawat Darurat RSUD R.A.A. Tjokronegoro melayani kasus kegawatdaruratan medis, kecelakaan, dan bedah darurat 24 jam non-stop dengan tenaga medis bersertifikasi ACLS/ATLS.',
-                'facilities' => ['Ruang Resusitasi Bedah & Non-Bedah', 'Ambulans Emergency Siaga', 'Pemeriksaan EKG & Defibrilator', 'Farmasi & Lab Darurat Terpadu'],
-                'image' => 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=800&q=80',
-                'order' => 1
-            ],
-            [
                 'title' => 'Poliklinik Rawat Jalan',
                 'slug' => 'rawat-jalan',
                 'category' => 'rawat-jalan',
-                'tag' => '18 Spesialisasi',
-                'excerpt' => 'Layanan konsultasi spesialis lengkap dengan sistem pendaftaran antrean online terpadu.',
+                'tag' => '16 Poliklinik Spesialis',
+                'excerpt' => 'Konsultasi dokter spesialis lengkap dan antrean online.',
                 'description' => 'Menyediakan pelayanan dokter spesialis penyakit dalam, anak, kebidanan & kandungan, bedah, jantung, saraf, mata, THT, gigi & mulut, serta rehabilitasi medik.',
                 'facilities' => ['Poli Penyakit Dalam', 'Poli Anak', 'Poli Bedah', 'Poli Kebidanan & Kandungan', 'Poli Jantung', 'Poli Mata', 'Poli Saraf'],
                 'image' => 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=800&q=80',
-                'order' => 2
+                'order' => 1
             ],
             [
                 'title' => 'Instalasi Rawat Inap',
                 'slug' => 'rawat-inap',
                 'category' => 'rawat-inap',
                 'tag' => 'VVIP s/d Kelas 3',
-                'excerpt' => 'Akomodasi perawatan yang bersih, tenang, dan higienis didukung perawat profesional 24 jam.',
+                'excerpt' => 'Perawatan bersih, nyaman, dan siaga 24 jam.',
                 'description' => 'Fasilitas rawat inap representatif yang menunjang kesembuhan pasien dengan pengawasan intensif dokter spesialis dan paramedis.',
                 'facilities' => ['Ruang VVIP & VIP', 'Ruang Perawatan Anak', 'Ruang Isolasi Tekanan Negatif', 'Nurse Call di Setiap Ranjang'],
                 'image' => 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80',
+                'order' => 2
+            ],
+            [
+                'title' => 'Instalasi Gawat Darurat (IGD)',
+                'slug' => 'igd-24-jam',
+                'category' => 'darurat',
+                'tag' => '24 Jam Standby',
+                'excerpt' => 'Pelayanan medis darurat dengan tim dokter siaga 24 jam.',
+                'description' => 'Instalasi Gawat Darurat RSUD R.A.A. Tjokronegoro melayani kasus kegawatdaruratan medis, kecelakaan, dan bedah darurat 24 jam non-stop dengan tenaga medis bersertifikasi ACLS/ATLS.',
+                'facilities' => ['Ruang Resusitasi Bedah & Non-Bedah', 'Ambulans Emergency Siaga', 'Pemeriksaan EKG & Defibrilator', 'Farmasi & Lab Darurat Terpadu'],
+                'image' => 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=800&q=80',
                 'order' => 3
             ],
             [
@@ -129,59 +129,82 @@ class ContentSeeder extends Seeder
                 'slug' => 'bedah-sentral',
                 'category' => 'unggulan',
                 'tag' => 'Layanan Unggulan',
-                'excerpt' => 'Kamar operasi berstandar internasional dengan sistem tata udara HEPA filter dan laparoskopi canggih.',
+                'excerpt' => 'Kamar operasi modern berstandar sterilitas tinggi.',
                 'description' => 'Pusat tindakan pembedahan elektif maupun cito darurat didukung monitor anestesi mutakhir dan teknologi minimal invasif.',
                 'facilities' => ['Kamar Operasi Modular', 'C-Arm Fluoroscopy', 'Laparoscopy Tower', 'Recovery Room Terintegrasi'],
                 'image' => 'https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=800&q=80',
                 'order' => 4
             ],
             [
-                'title' => 'Radiologi & Imaging Digital',
-                'slug' => 'radiologi',
-                'category' => 'penunjang',
-                'tag' => 'Penunjang Medis',
-                'excerpt' => 'Pemeriksaan diagnostik presisi menggunakan USG 4D, X-Ray Digital, dan CT-Scan resolusi tinggi.',
-                'description' => 'Pemeriksaan penunjang radiodiagnostik modern dengan radiasi terkalibrasi aman dan hasil cetak digital cepat.',
-                'facilities' => ['CT-Scan 64 Slices', 'Digital X-Ray (DR)', 'USG 4D Doppler', 'Dental Panoramic'],
-                'image' => 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=800&q=80',
+                'title' => 'Hemodialisa (Cuci Darah)',
+                'slug' => 'hemodialisa',
+                'category' => 'unggulan',
+                'tag' => 'Layanan Unggulan',
+                'excerpt' => 'Unit cuci darah modern, higienis, dan terpercaya.',
+                'description' => 'Pelayanan cuci darah komprehensif bagi pasien gagal ginjal kronik dalam suasana yang nyaman dan ramah.',
+                'facilities' => ['Mesin Hemodialisa Modern', 'Kamar Nyaman TV & AC', 'Water Treatment RO Berstandar', 'Konsultasi Nutrisi Ginjal'],
+                'image' => 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80',
                 'order' => 5
+            ],
+            [
+                'title' => 'Medical Check Up (MCU)',
+                'slug' => 'medical-check-up',
+                'category' => 'unggulan',
+                'tag' => 'Skrining Kesehatan',
+                'excerpt' => 'Pemeriksaan kesehatan menyeluruh untuk umum dan kerja.',
+                'description' => 'Unit Medical Check Up (MCU) RSUD R.A.A. Tjokronegoro menyediakan paket pemeriksaan kesehatan terpadu yang cepat, nyaman, dan akurat untuk deteksi dini penyakit maupun persyaratan administrasi kerja dan pendidikan.',
+                'facilities' => ['Paket MCU Eksekutif & Dasar', 'Surat Keterangan Sehat Jasmani & Rohani', 'Tes Bebas Narkoba (NAPZA)', 'Pemeriksaan EKG, Rontgen & Laboratorium Lengkap'],
+                'image' => 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80',
+                'order' => 6
             ],
             [
                 'title' => 'Laboratorium Patologi Klinik',
                 'slug' => 'laboratorium',
                 'category' => 'penunjang',
                 'tag' => '24 Jam Cepat & Akurat',
-                'excerpt' => 'Uji klinis lengkap darah, urin, kimia darah, dan imunologi dengan instrumen otomatis terkoneksi SIMRS.',
+                'excerpt' => 'Uji klinis darah dan laboratorium akurat terpadu.',
                 'description' => 'Layanan laboratorium 24 jam dengan sistem kendali mutu (quality control) harian untuk akurasi diagnosis dokter.',
                 'facilities' => ['Auto Hematology Analyzer', 'Automated Clinical Chemistry', 'Imunologi & Serologi', 'Bank Darah Rumah Sakit (BDRS)'],
                 'image' => 'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=800&q=80',
-                'order' => 6
-            ],
-            [
-                'title' => 'Hemodialisa (Cuci Darah)',
-                'slug' => 'hemodialisa',
-                'category' => 'unggulan',
-                'tag' => 'Layanan Unggulan',
-                'excerpt' => 'Unit dialisis modern dengan mesin steril dan tim dokter spesialis nefrologi berpengalaman.',
-                'description' => 'Pelayanan cuci darah komprehensif bagi pasien gagal ginjal kronik dalam suasana yang nyaman dan ramah.',
-                'facilities' => ['Mesin Hemodialisa Modern', 'Kamar Nyaman TV & AC', 'Water Treatment RO Berstandar', 'Konsultasi Nutrisi Ginjal'],
-                'image' => 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80',
                 'order' => 7
             ],
             [
-                'title' => 'Instalasi Farmasi 24 Jam',
+                'title' => 'Radiologi & Imaging Digital',
+                'slug' => 'radiologi',
+                'category' => 'penunjang',
+                'tag' => 'Penunjang Medis',
+                'excerpt' => 'Diagnostik pencitraan X-Ray digital, USG, dan CT-Scan.',
+                'description' => 'Pemeriksaan penunjang radiodiagnostik modern dengan radiasi terkalibrasi aman dan hasil cetak digital cepat.',
+                'facilities' => ['CT-Scan 64 Slices', 'Digital X-Ray (DR)', 'USG 4D Doppler', 'Dental Panoramic'],
+                'image' => 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=800&q=80',
+                'order' => 8
+            ],
+            [
+                'title' => 'Instalasi Farmasi (Apotek 24 Jam)',
                 'slug' => 'farmasi',
                 'category' => 'penunjang',
                 'tag' => 'Layanan 24 Jam',
-                'excerpt' => 'Penyediaan obat-obatan bermutu, pelayanan resep rawat jalan, rawat inap, dan konsultasi apoteker.',
-                'description' => 'Pelayanan resep obat digital terkoneksi SIMRS serta edukasi informasi obat kepada pasien (PIO).',
+                'excerpt' => 'Pelayanan resep obat dan konsultasi apoteker 24 jam.',
+                'description' => 'Pelayanan resep obat digital terkoneksi SIMRS serta edukasi informasi obat kepada pasien (PIO) selama 24 jam penuh.',
                 'facilities' => ['Pelayanan Resep Digital', 'Konseling Edukasi Obat (PIO)', 'Penyimpanan Rantai Dingin', 'Apotek 24 Jam'],
                 'image' => 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=800&q=80',
-                'order' => 8
+                'order' => 9
+            ],
+            [
+                'title' => 'Instalasi Gizi & Konsultasi Diet',
+                'slug' => 'instalasi-gizi',
+                'category' => 'penunjang',
+                'tag' => 'Nutrisi & Dietetik',
+                'excerpt' => 'Asuhan nutrisi klinis dan konsultasi diet personal.',
+                'description' => 'Instalasi Gizi RSUD R.A.A. Tjokronegoro menyelenggarakan terapi nutrisi medis bagi pasien rawat inap dengan standar higienitas tinggi serta membuka layanan konsultasi gizi/diet bagi pasien rawat jalan (diabetes, hipertensi, ginjal, obesitas, dan tumbuh kembang anak).',
+                'facilities' => ['Konseling Gizi & Diet Rawat Jalan', 'Asuhan Nutrisi Pasien Rawat Inap', 'Program Diet Khusus (DM, Ginjal, Jantung)', 'Dapur Nutrisi Higienis Berstandar KARS'],
+                'image' => 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80',
+                'order' => 10
             ],
         ];
 
         foreach ($servicesData as $svc) {
+            $svc['is_active'] = true;
             Service::create($svc);
         }
 
@@ -401,6 +424,34 @@ class ContentSeeder extends Seeder
             'slug' => 'informasi-dikecualikan',
             'category' => 'PPID',
             'content' => 'Informasi yang dikecualikan dari akses publik berdasarkan ketentuan peraturan perundang-undangan yang berlaku.',
+            'is_active' => true,
+        ]);
+
+        // 11. Media Pages
+        Page::create([
+            'title' => 'Edukasi Kesehatan',
+            'slug' => 'media/edukasi-kesehatan',
+            'category' => 'Media',
+            'description' => 'Artikel edukatif, panduan pola hidup sehat, dan informasi medis terpercaya bagi masyarakat.',
+            'content' => 'Halaman publikasi artikel edukasi kesehatan, tips medis, dan penyuluhan PKRS RSUD R.A.A. Tjokronegoro.',
+            'is_active' => true,
+        ]);
+
+        Page::create([
+            'title' => 'Galeri Foto & Video',
+            'slug' => 'media/galeri',
+            'category' => 'Media',
+            'description' => 'Dokumentasi visual fasilitas pelayanan, sarana prasarana, dan video edukasi kesehatan RSUD R.A.A. Tjokronegoro Purworejo.',
+            'content' => 'Dokumentasi visual fasilitas pelayanan kesehatan, sarana prasarana penunjang medis, serta video profil dan edukasi.',
+            'is_active' => true,
+        ]);
+
+        Page::create([
+            'title' => 'Perpustakaan',
+            'slug' => 'media/perpustakaan',
+            'category' => 'Media',
+            'description' => 'Pusat sumber belajar, literasi kesehatan, jurnal ilmiah kedokteran, dan referensi klinis bagi tenaga medis serta civitas hospitalia RSUD R.A.A. Tjokronegoro.',
+            'content' => 'Layanan perpustakaan medis, referensi ilmiah kedokteran dan keperawatan, katalog buku, serta e-library terpadu.',
             'is_active' => true,
         ]);
     }

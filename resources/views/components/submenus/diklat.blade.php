@@ -50,10 +50,10 @@
     ];
 @endphp
 
-<section class="border-b border-slate-200/80 bg-white py-3 sm:py-3.5 shadow-xs">
+<section id="submenu-section" style="scroll-margin-top: 80px;" class="border-b border-slate-200/80 bg-white py-3 sm:py-3.5 shadow-xs">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="overflow-x-auto no-scrollbar py-0.5">
-            <nav class="inline-flex items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/80 shadow-inner" aria-label="Submenu Pendidikan & Pelatihan">
+            <nav data-smooth-submenu class="inline-flex items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/80 shadow-inner" aria-label="Submenu Pendidikan & Pelatihan">
                 @foreach ($items as $item)
                     <a
                         href="{{ $item['url'] }}"

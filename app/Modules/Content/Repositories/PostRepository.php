@@ -41,10 +41,28 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
         return $this->model->where('is_published', true)->orderBy('views', 'desc')->take($limit)->get();
     }
 
-    public function getRelatedPosts(int $excludeId, int $limit = 3): Collection
+    public function getRelatedPosts(int $excludeId, int $limit = 3, ?bool $isEducation = null): Collection
     {
-        return $this->model->where('id', '!=', $excludeId)
-            ->where('is_published', true)
+        $query = $this->model->where('id', '!=', $excludeId)
+            ->where('is_published', true);
+
+        if ($isEducation === true) {
+            $query->where(function ($q) {
+                $q->where('category', 'like', '%Artikel%')
+                  ->orWhere('category', 'like', '%Edukasi%');
+            });
+        } elseif ($isEducation === false) {
+            $query->where(function ($q) {
+                $q->where('category', 'like', '%Berita%')
+                  ->orWhere(function ($sub) {
+                      $sub->where('category', 'not like', '%Artikel%')
+                          ->where('category', 'not like', '%Edukasi%');
+                  });
+            });
+        }
+
+        return $query->latest('published_at')
+            ->latest('id')
             ->take($limit)
             ->get();
     }

@@ -15,5 +15,7 @@ interface DoctorRepositoryInterface extends BaseRepositoryInterface
 
     public function getSpecialities(): Collection;
 
+    public function findBySlug(string $slug): ?Doctor;
+
     public function countActive(): int;
 }

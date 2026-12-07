@@ -284,24 +284,43 @@
                 </div>
 
                 {{-- Tombol --}}
-                <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-5">
-
-                    <a
-                        href="{{ route('admin.pages.index') }}"
-                        class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                        Batal
-                    </a>
-
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
                     <button
                         type="submit"
-                        class="rounded-lg bg-[#007b83] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#006b72]"
+                        form="delete-section-form"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-600 hover:text-white transition cursor-pointer"
                     >
-                        Simpan Perubahan
+                        <span>Hapus Bagian</span>
                     </button>
 
+                    <div class="flex items-center gap-3">
+                        <a
+                            href="{{ route('admin.pages.index', ['tab' => 'sections']) }}"
+                            class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                        >
+                            Batal
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="rounded-lg bg-[#007b83] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#006b72] cursor-pointer"
+                        >
+                            Simpan Perubahan
+                        </button>
+                    </div>
                 </div>
 
+            </form>
+
+            <form
+                id="delete-section-form"
+                action="{{ route('admin.page-sections.destroy', $pageSection) }}"
+                method="POST"
+                onsubmit="return confirm('Apakah Anda yakin ingin menghapus bagian {{ addslashes($pageSection->title) }} ini?')"
+                class="hidden"
+            >
+                @csrf
+                @method('DELETE')
             </form>
 
         </div>

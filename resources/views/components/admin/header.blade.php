@@ -45,7 +45,7 @@
                 </div>
                 <div class="hidden md:block text-left">
                     <span class="text-sm font-bold text-slate-800 dark:text-white block leading-tight">{{ auth()->user()->name ?? 'Administrator' }}</span>
-                    <span class="text-xs text-[#3b7ddd] font-semibold block">{{ auth()->user()->roles->first()->label ?? 'Petugas' }}</span>
+                    <span class="text-xs text-[#3b7ddd] font-semibold block">{{ auth()->user()?->roles?->first()?->label ?? 'Petugas' }}</span>
                 </div>
                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </button>
@@ -57,7 +57,7 @@
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ auth()->user()->email ?? 'admin@rstjokronegoro.id' }}</p>
                     <div class="mt-2">
                         <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-[#3b7ddd] border border-blue-100 dark:border-blue-900/60">
-                            {{ auth()->user()->roles->first()->label ?? 'Superadmin' }}
+                            {{ auth()->user()?->roles?->first()?->label ?? 'Superadmin' }}
                         </span>
                     </div>
                 </div>

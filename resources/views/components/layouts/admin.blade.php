@@ -34,6 +34,13 @@
             border-left: 4px solid #3b7ddd;
             font-weight: 700;
         }
+        /* Hilangkan kursor garis sembarangan pada teks, tabel, tombol & elemen non-input */
+        *:not(input):not(textarea):not([contenteditable="true"]) {
+            caret-color: transparent !important;
+        }
+        input, textarea, [contenteditable="true"] {
+            caret-color: auto !important;
+        }
     </style>
     {{ $styles ?? '' }}
     @stack('styles')
@@ -44,25 +51,25 @@
             mobileSidebarOpen: false,
             userDropdownOpen: false,
             openMenus: {
-                'pelayanan': {{ request()->routeIs('admin.services.*', 'admin.beds.*') ? 'true' : 'false' }},
-                'rawat_jalan': {{ request()->routeIs('admin.services.*') ? 'true' : 'false' }},
+                'pelayanan': {{ request()->routeIs('admin.services.*', 'admin.beds.*', 'admin.doctors.*') ? 'true' : 'false' }},
+                'rawat_jalan': {{ request()->routeIs('admin.services.*', 'admin.doctors.*') ? 'true' : 'false' }},
                 'rawat_inap': {{ request()->routeIs('admin.beds.*') ? 'true' : 'false' }},
                 'darurat_bedah': false,
 
                 'pasien': {{ request()->routeIs('admin.registrations.*', 'admin.complaints.*') ? 'true' : 'false' }},
                 'antrean': {{ request()->routeIs('admin.registrations.*') ? 'true' : 'false' }},
-                'aduan': {{ request()->routeIs('admin.complaints.*') ? 'true' : 'false' }},
+                'aduan': {{ request()->routeIs('admin.complaints.*', 'admin.conflict-reports.*', 'admin.wbs-reports.*', 'admin.gratification-reports.*', 'admin.inquiries.*') ? 'true' : 'false' }},
 
                 'ppid': {{ request()->routeIs(
                     'admin.posts.*',
-                    'admin.banners.*'
+                    'admin.banners.*',
+                    'admin.home-content.*',
+                    'admin.about.*'
                 ) ? 'true' : 'false' }},
                 'publikasi': {{ request()->routeIs('admin.posts.*') ? 'true' : 'false' }},
-                'info_publik': {{ request()->routeIs('admin.banners.*') ? 'true' : 'false' }},
+                'info_publik': {{ request()->routeIs('admin.banners.*', 'admin.home-content.*') ? 'true' : 'false' }},
 
-                'cms_menu': {{ ((request()->routeIs('admin.pages.*') && !in_array(request('tab'), ['sections', 'documents'])) || request()->routeIs('admin.tab-references.*')) ? 'true' : 'false' }},
-                'cms_pages': {{ (request()->routeIs('admin.pages.*') && !in_array(request('tab'), ['sections', 'documents'])) ? 'true' : 'false' }},
-                'cms_tabs': {{ request()->routeIs('admin.tab-references.*') ? 'true' : 'false' }},
+                'cms_menu': false,
 
                 'menu_ppid': {{ (request()->routeIs('admin.ppid.information.*', 'admin.ppid.objections.*', 'admin.ppid-documents.*', 'admin.page-sections.*') || (request()->routeIs('admin.pages.index') && in_array(request('tab'), ['sections', 'documents']))) ? 'true' : 'false' }},
                 'ppid_info_publik': {{ (request()->routeIs('admin.ppid-documents.*', 'admin.page-sections.*') || (request()->routeIs('admin.pages.index') && in_array(request('tab'), ['sections', 'documents']))) ? 'true' : 'false' }},
@@ -85,15 +92,12 @@
 
                 'pengaturan': {{ request()->routeIs(
                     'admin.settings.*',
-                    'admin.banners.*',
-                    'admin.doctors.*',
                     'admin.users.*',
                     'admin.roles.*',
                     'admin.modules.*',
                     'admin.menus.*'
                 ) ? 'true' : 'false' }},
                 'modul_nav': {{ request()->routeIs('admin.modules.*', 'admin.menus.*') ? 'true' : 'false' }},
-                'master_medis': {{ request()->routeIs('admin.doctors.*', 'admin.banners.*') ? 'true' : 'false' }},
                 'sistem': {{ request()->routeIs('admin.settings.*') ? 'true' : 'false' }},
                 'rbac': {{ request()->routeIs('admin.users.*', 'admin.roles.*') ? 'true' : 'false' }}
             },
@@ -108,32 +112,26 @@
         
             toggle(key) {
                 const groups = {
-                    utama: ['pelayanan', 'pasien', 'ppid', 'cms_menu', 'menu_ppid', 'menu_diklat', 'pengaturan'],
+                    utama: ['pelayanan', 'aduan', 'ppid', 'cms_menu', 'menu_ppid', 'menu_diklat', 'pengaturan'],
                     pelayanan: ['rawat_jalan', 'rawat_inap', 'darurat_bedah'],
-                    pasien: ['antrean', 'aduan'],
                     ppid: ['publikasi', 'info_publik'],
-                    cms_menu: ['cms_pages', 'cms_tabs'],
+                    cms_menu: [],
                     menu_ppid: ['ppid_info_publik', 'ppid_permohonan_menu'],
                     menu_diklat: ['diklat_pendaftaran', 'diklat_absensi'],
-                    pengaturan: ['modul_nav', 'master_medis', 'sistem', 'rbac'],
+                    pengaturan: ['modul_nav', 'sistem', 'rbac'],
                 };
 
                 const parentMap = {
                     rawat_jalan: 'pelayanan',
                     rawat_inap: 'pelayanan',
                     darurat_bedah: 'pelayanan',
-                    antrean: 'pasien',
-                    aduan: 'pasien',
                     publikasi: 'ppid',
                     info_publik: 'ppid',
-                    cms_pages: 'cms_menu',
-                    cms_tabs: 'cms_menu',
                     ppid_info_publik: 'menu_ppid',
                     ppid_permohonan_menu: 'menu_ppid',
                     diklat_pendaftaran: 'menu_diklat',
                     diklat_absensi: 'menu_diklat',
                     modul_nav: 'pengaturan',
-                    master_medis: 'pengaturan',
                     sistem: 'pengaturan',
                     rbac: 'pengaturan',
                 };
@@ -383,34 +381,40 @@
                 return;
             }
 
+            const selector = 'input.datetime-picker-id, input[type="date"]';
             const targets = [];
             if (container.nodeType === 1) {
-                if (container.matches && container.matches('input.datetime-picker-id')) {
+                if (container.matches && container.matches(selector)) {
                     targets.push(container);
                 }
                 if (container.querySelectorAll) {
-                    targets.push(...container.querySelectorAll('input.datetime-picker-id'));
+                    targets.push(...container.querySelectorAll(selector));
                 }
             } else if (container === document || container === document.body) {
-                targets.push(...document.querySelectorAll('input.datetime-picker-id'));
+                targets.push(...document.querySelectorAll(selector));
             }
 
             targets.forEach(function (input) {
                 if (
                     input.dataset.fpInitialized === '1' ||
                     input._flatpickr ||
-                    input.classList.contains('flatpickr-input')
+                    input.classList.contains('flatpickr-input') ||
+                    input.dataset.noFlatpickr === '1'
                 ) {
                     return;
                 }
 
                 input.dataset.fpInitialized = '1';
+                const isNativeDate = input.type === 'date';
+                if (isNativeDate) {
+                    input.type = 'text';
+                }
 
                 const fp = flatpickr(input, {
                     locale: (typeof flatpickr.l10ns !== 'undefined' && flatpickr.l10ns.id) ? flatpickr.l10ns.id : 'default',
                     dateFormat: 'Y-m-d',
                     altInput: true,
-                    altFormat: 'd F Y',
+                    altFormat: 'd/m/Y',
                     allowInput: false,
                     disableMobile: true,
                     onOpen: function (selectedDates, dateStr, instance) {
@@ -439,6 +443,9 @@
                 if (fp && fp.altInput) {
                     fp.altInput.dataset.fpInitialized = '1';
                     fp.altInput.classList.remove('datetime-picker-id');
+                    if (!fp.altInput.placeholder) {
+                        fp.altInput.placeholder = 'dd/mm/yyyy';
+                    }
                 }
             });
         };

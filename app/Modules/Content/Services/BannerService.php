@@ -47,7 +47,7 @@ class BannerService
             'title' => $data['title'],
             'subtitle' => $data['subtitle'] ?? null,
             'description' => $data['description'] ?? null,
-            'image' => $data['image'] ?: $banner->image,
+            'image' => $data['image'] ?? $banner->getRawOriginal('image'),
             'cta_text' => $data['cta_text'] ?? null,
             'cta_link' => $data['cta_link'] ?? null,
             'cta_text2' => $data['cta_text2'] ?? null,

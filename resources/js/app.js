@@ -1,15 +1,18 @@
-﻿import Alpine from 'alpinejs';
+import Alpine from 'alpinejs';
 import { createIcons, icons } from 'lucide';
 import '../css/pages/diklat-registration.css';
+import { initCustomSelects } from './custom-select.js';
 
 window.Alpine = Alpine;
 window.lucide = { createIcons, icons };
+window.loadPdfFlipbook = () => import('./flipbook-reader.js');
 
 document.addEventListener('DOMContentLoaded', () => {
     createIcons({ icons });
 });
 
 Alpine.start();
+initCustomSelects();
 
 
 document.addEventListener('input', function (event) {

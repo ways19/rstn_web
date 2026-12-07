@@ -116,6 +116,7 @@
                 src="{{ $cardImage }}"
                 alt="{{ $program->name }}"
                 loading="lazy"
+                onerror="this.onerror=null; this.src='{{ asset('images/rsud-header.png') }}';"
             >
 
             {{-- Overlay Kiri Atas: Status --}}

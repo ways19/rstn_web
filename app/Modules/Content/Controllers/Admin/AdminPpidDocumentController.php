@@ -56,7 +56,7 @@ class AdminPpidDocumentController extends Controller
         );
 
         return redirect()
-            ->route('admin.ppid-documents.index')
+            ->route('admin.pages.index', ['tab' => 'sections', 'ppid_tab' => 'semua-dokumen'])
             ->with('success', 'Dokumen PPID berhasil ditambahkan.');
     }
 
@@ -95,7 +95,7 @@ class AdminPpidDocumentController extends Controller
         );
 
         return redirect()
-            ->route('admin.ppid-documents.index')
+            ->route('admin.pages.index', ['tab' => 'sections', 'ppid_tab' => 'semua-dokumen'])
             ->with('success', 'Dokumen PPID berhasil diperbarui.');
     }
 
@@ -103,8 +103,12 @@ class AdminPpidDocumentController extends Controller
     {
         $this->documentService->deleteDocument($ppidDocument);
 
+        if (request()->boolean('redirect_back')) {
+            return back()->with('success', 'Informasi PPID berhasil dihapus.');
+        }
+
         return redirect()
-            ->route('admin.ppid-documents.index')
+            ->route('admin.pages.index', ['tab' => 'sections', 'ppid_tab' => 'semua-dokumen'])
             ->with('success', 'Dokumen PPID berhasil dihapus.');
     }
 }

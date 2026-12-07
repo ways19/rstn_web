@@ -53,6 +53,12 @@ class PpidDocumentService
         |--------------------------------------------------------------------------
         */
 
+        $sortOrder = isset($data['sort_order']) ? (int) $data['sort_order'] : 0;
+        if ($sortOrder <= 0 && !empty($data['page_section_id'])) {
+            $sortOrder = ((int) \App\Models\PpidDocumentPlacement::where('page_section_id', $data['page_section_id'])
+                ->max('sort_order')) + 1;
+        }
+
         $document = $this->documentRepository->create([
             'title' => $data['title'],
             'category' => $data['category'] ?? 'PPID',
@@ -63,7 +69,7 @@ class PpidDocumentService
             'page_id' => $data['page_id'] ?? null,
             'description' => $data['description'] ?? null,
             'is_active' => $data['is_active'] ?? true,
-            'sort_order' => $data['sort_order'] ?? 0,
+            'sort_order' => $sortOrder,
         ]);
 
         /*
@@ -75,7 +81,7 @@ class PpidDocumentService
         if (!empty($data['page_section_id'])) {
             $document->placements()->create([
                 'page_section_id' => $data['page_section_id'],
-                'sort_order' => $data['sort_order'] ?? 0,
+                'sort_order' => $sortOrder,
             ]);
         }
 

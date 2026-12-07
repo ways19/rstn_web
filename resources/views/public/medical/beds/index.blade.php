@@ -1,160 +1,323 @@
-<x-layouts.app title="Informasi Publik &amp; Ketersediaan Tempat Tidur — RSUD R.A.A. Tjokronegoro" meta-description="Ketersediaan tempat tidur rawat inap terkini, tata tertib jam besuk, hak &amp; kewajiban pasien, dan FAQ di RSUD R.A.A. Tjokronegoro Purworejo.">
-<x-page-header
-    title="Informasi Publik & Ketersediaan Kamar"
-    description="Pantau ketersediaan bed rawat inap, panduan tata tertib pengunjung, dan informasi hak pasien."
-/>
+<x-layouts.app title="Ketersediaan Tempat Tidur (Bed Monitoring) — RSUD R.A.A. Tjokronegoro" meta-description="Informasi ketersediaan tempat tidur (bed monitoring) rawat inap terkini terhubung langsung secara real-time dengan sistem SIMRS RSUD R.A.A. Tjokronegoro Purworejo.">
 
-{{-- Breadcrumb --}}
-<div class="bg-slate-50">
+{{-- Tombol Navigasi Kembali --}}
+<div class="bg-slate-50/80 border-b border-slate-200/60">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav class="flex flex-wrap items-center gap-2 py-5 text-sm" aria-label="Breadcrumb">
-            <a href="{{ route('information') }}" class="font-medium text-slate-500 hover:text-[#007b83]">Informasi</a>
-            <span class="text-slate-300">&rsaquo;</span>
-            <span class="font-semibold text-[#007b83]">Ketersediaan Kamar</span>
-        </nav>
+        <div class="py-2.5 sm:py-3">
+            <button
+                type="button"
+                onclick="handleGoBack()"
+                class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#007b83] hover:text-[#005b64] transition group cursor-pointer"
+            >
+                <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span>Kembali</span>
+            </button>
+        </div>
     </div>
 </div>
 
+<script>
+    function handleGoBack() {
+        if (window.history.length > 1 && document.referrer && new URL(document.referrer, window.location.origin).origin === window.location.origin && document.referrer !== window.location.href) {
+            window.history.back();
+        } else if (document.referrer && new URL(document.referrer, window.location.origin).origin === window.location.origin && document.referrer !== window.location.href) {
+            window.location.href = document.referrer;
+        } else {
+            window.location.href = "{{ url()->previous() !== url()->current() ? url()->previous() : route('home') }}";
+        }
+    }
+</script>
+
 <!-- Bed Monitoring Section -->
-<section class="py-16 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8">
-            <div>
-                <span class="text-xs font-bold text-[#007b83] uppercase tracking-wider bg-teal-50 px-3 py-1 rounded-full">Monitoring Rawat Inap</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Ketersediaan Tempat Tidur (Bed Monitoring)</h2>
-                <p class="text-slate-500 text-xs mt-1">Data diperbarui otomatis sesuai sistem informasi manajemen rumah sakit (SIMRS).</p>
-            </div>
-            <div class="mt-4 sm:mt-0 text-xs text-slate-400">
-                Update Terakhir: <strong class="text-slate-700">{{ date('d M Y, H:i') }} WIB</strong>
+<section id="bed" class="pt-4 pb-12 sm:pt-6 sm:pb-16 bg-white scroll-mt-20"
+    x-data="{
+        searchQuery: '',
+        selectedClass: 'all',
+        items: {{ Js::from($beds) }},
+
+        get filteredBeds() {
+            let list = this.items;
+            if (this.selectedClass !== 'all') {
+                if (this.selectedClass === 'ICU/HCU') {
+                    list = list.filter(b => b.kelas === 'ICU' || b.kelas === 'HCU');
+                } else {
+                    list = list.filter(b => b.kelas === this.selectedClass);
+                }
+            }
+            if (this.searchQuery.trim() !== '') {
+                const q = this.searchQuery.toLowerCase().trim();
+                list = list.filter(b => 
+                    (b.ruangan && b.ruangan.toLowerCase().includes(q)) ||
+                    (b.kelas && b.kelas.toLowerCase().includes(q))
+                );
+            }
+            return list;
+        }
+    }"
+>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        <!-- Header -->
+        <div class="border-b border-slate-100 pb-4 sm:pb-5">
+            <div class="space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    Ketersediaan Tempat Tidur (Bed Monitoring)
+                </h2>
+                <p class="text-slate-500 text-xs sm:text-sm max-w-2xl leading-relaxed">
+                    Informasi ketersediaan bed rawat inap terhubung langsung secara real-time dengan sistem SIMRS rumah sakit untuk kemudahan pasien &amp; keluarga.
+                </p>
             </div>
         </div>
 
-        <!-- Bed Cards Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @foreach($beds as $bed)
-                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <!-- 4 KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <!-- Total Kapasitas -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs">
+                <div class="flex items-center justify-between text-slate-400 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Kapasitas</span>
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-2xl sm:text-3xl font-black text-slate-900">{{ $summary['total_kapasitas'] ?? 0 }}</span>
+                    <span class="text-xs font-semibold text-slate-400">Tempat Tidur</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-1 block">Dari {{ $summary['total_ruangan'] ?? count($beds) }} unit ruangan</span>
+            </div>
+
+            <!-- Tempat Tidur Kosong (Tersedia) -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-teal-50/70 border border-teal-200/90 shadow-2xs">
+                <div class="flex items-center justify-between text-[#007b83] mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-teal-800">Bed Tersedia (Kosong)</span>
+                    <svg class="w-5 h-5 text-[#007b83]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-2xl sm:text-3xl font-black text-[#007b83]">{{ $summary['total_kosong'] ?? 0 }}</span>
+                    <span class="text-xs font-semibold text-teal-700">Bed Siap Pakai</span>
+                </div>
+                <span class="text-[11px] text-teal-700 mt-1 block">Dapat langsung dipesan/dihuni</span>
+            </div>
+
+            <!-- Tempat Tidur Terisi -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs">
+                <div class="flex items-center justify-between text-slate-400 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Bed Terisi</span>
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-2xl sm:text-3xl font-black text-slate-800">{{ $summary['total_isi'] ?? 0 }}</span>
+                    <span class="text-xs font-semibold text-slate-400">Pasien Rawat Inap</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-1 block">Dipesan: {{ $summary['total_dipesan'] ?? 0 }} bed</span>
+            </div>
+
+            <!-- Okupansi (BOR) -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs">
+                <div class="flex items-center justify-between text-slate-400 mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tingkat Okupansi (BOR)</span>
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span class="text-2xl sm:text-3xl font-black text-slate-900">{{ $summary['tingkat_okupansi'] ?? 0 }}%</span>
+                    <span class="text-xs font-semibold text-slate-400">Bed Occupancy Rate</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-1.5 mt-2 overflow-hidden">
+                    <div class="bg-[#007b83] h-1.5 rounded-full" style="width: {{ $summary['tingkat_okupansi'] ?? 0 }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Kelas & Search Bar Interaktif -->
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-2">
+            <!-- Filter Tabs Kelas -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1.5 md:pb-0 scrollbar-none text-xs font-semibold">
+                <button
+                    type="button"
+                    @click="selectedClass = 'all'"
+                    :class="selectedClass === 'all' ? 'bg-[#007b83] text-white shadow-xs font-bold' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'"
+                    class="px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap"
+                >
+                    Semua Kelas
+                </button>
+                <button
+                    type="button"
+                    @click="selectedClass = 'VVIP'"
+                    :class="selectedClass === 'VVIP' ? 'bg-[#007b83] text-white shadow-xs font-bold' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'"
+                    class="px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap"
+                >
+                    VVIP
+                </button>
+                <button
+                    type="button"
+                    @click="selectedClass = 'VIP'"
+                    :class="selectedClass === 'VIP' ? 'bg-[#007b83] text-white shadow-xs font-bold' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'"
+                    class="px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap"
+                >
+                    VIP
+                </button>
+                <button
+                    type="button"
+                    @click="selectedClass = 'Kelas I'"
+                    :class="selectedClass === 'Kelas I' ? 'bg-[#007b83] text-white shadow-xs font-bold' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'"
+                    class="px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap"
+                >
+                    Kelas I
+                </button>
+                <button
+                    type="button"
+                    @click="selectedClass = 'Kelas II'"
+                    :class="selectedClass === 'Kelas II' ? 'bg-[#007b83] text-white shadow-xs font-bold' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'"
+                    class="px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap"
+                >
+                    Kelas II
+                </button>
+                <button
+                    type="button"
+                    @click="selectedClass = 'Kelas III'"
+                    :class="selectedClass === 'Kelas III' ? 'bg-[#007b83] text-white shadow-xs font-bold' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'"
+                    class="px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap"
+                >
+                    Kelas III
+                </button>
+                <button
+                    type="button"
+                    @click="selectedClass = 'ICU/HCU'"
+                    :class="selectedClass === 'ICU/HCU' ? 'bg-[#007b83] text-white shadow-xs font-bold' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'"
+                    class="px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap"
+                >
+                    ICU &amp; HCU
+                </button>
+                <button
+                    type="button"
+                    @click="selectedClass = 'Isolasi'"
+                    :class="selectedClass === 'Isolasi' ? 'bg-[#007b83] text-white shadow-xs font-bold' : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'"
+                    class="px-3 py-1.5 rounded-xl transition cursor-pointer whitespace-nowrap"
+                >
+                    Isolasi
+                </button>
+            </div>
+
+            <!-- Search Bar Input -->
+            <div class="relative w-full md:w-72 shrink-0">
+                <input
+                    type="text"
+                    x-model="searchQuery"
+                    placeholder="Cari nama ruangan..."
+                    class="w-full pl-9 pr-3.5 py-1.5 bg-slate-50 hover:bg-white focus:bg-white rounded-xl border border-slate-200 text-xs focus:ring-1 focus:ring-[#007b83] focus:outline-none transition"
+                >
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <button
+                    x-show="searchQuery"
+                    @click="searchQuery = ''"
+                    type="button"
+                    class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 text-xs font-bold"
+                >&times;</button>
+            </div>
+        </div>
+
+        <!-- Info Jumlah Tampil -->
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+            <span>
+                Menampilkan <strong class="text-slate-800" x-text="filteredBeds.length"></strong> dari {{ count($beds) }} data ruangan &amp; kelas
+            </span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">
+                Sumber Data: Terkoneksi API SIMRS GOS2 RSUD
+            </span>
+        </div>
+
+        <!-- Grid Kartu Tempat Tidur (Modern & Responsif) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <template x-for="bed in filteredBeds" :key="bed.id">
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-teal-300 transition-all duration-200 p-4 sm:p-5 flex flex-col justify-between group">
                     <div>
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-base font-bold text-slate-900">{{ $bed['class'] }}</h3>
-                            <span class="text-[11px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200">{{ $bed['gender'] }}</span>
+                        <!-- Header Kartu: Nama Ruangan & Badge Kelas -->
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#007b83] transition-colors truncate" x-text="bed.ruangan"></h3>
+                                <span class="text-[11px] text-slate-400 font-medium block">Ruang Perawatan</span>
+                            </div>
+                            <span
+                                class="px-2 py-0.5 rounded-md text-[10.5px] font-bold border shrink-0"
+                                :class="{
+                                    'bg-amber-50 text-amber-800 border-amber-200': bed.kelas === 'VVIP' || bed.kelas === 'VIP',
+                                    'bg-teal-50 text-teal-800 border-teal-200': bed.kelas === 'Kelas I' || bed.kelas === 'Kelas II' || bed.kelas === 'Kelas III',
+                                    'bg-purple-50 text-purple-800 border-purple-200': bed.kelas === 'ICU' || bed.kelas === 'HCU',
+                                    'bg-rose-50 text-rose-800 border-rose-200': bed.kelas === 'Isolasi',
+                                    'bg-slate-100 text-slate-700 border-slate-200': !['VVIP','VIP','Kelas I','Kelas II','Kelas III','ICU','HCU','Isolasi'].includes(bed.kelas)
+                                }"
+                                x-text="bed.kelas"
+                            ></span>
                         </div>
 
-                        <div class="my-4 flex items-baseline justify-between">
+                        <!-- Bagian Angka Ketersediaan -->
+                        <div class="my-4 p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                             <div>
-                                <span class="text-xs text-slate-400 block">Kosong (Tersedia)</span>
-                                <span class="text-3xl font-black {{ $bed['available'] > 0 ? 'text-[#007b83]' : 'text-red-500' }}">
-                                    {{ $bed['available'] }}
-                                </span>
+                                <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 block">Kosong (Tersedia)</span>
+                                <div class="flex items-baseline gap-1 mt-0.5">
+                                    <span
+                                        class="text-3xl font-black tracking-tight"
+                                        :class="bed.kosong > 0 ? 'text-[#007b83]' : 'text-rose-600'"
+                                        x-text="bed.kosong"
+                                    ></span>
+                                    <span class="text-xs font-semibold text-slate-400">Bed</span>
+                                </div>
                             </div>
                             <div class="text-right">
-                                <span class="text-xs text-slate-400 block">Total Kapasitas</span>
-                                <span class="text-lg font-bold text-slate-700">{{ $bed['total'] }}</span>
+                                <span
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold border"
+                                    :class="bed.kosong > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+                                >
+                                    <span class="w-1.5 h-1.5 rounded-full" :class="bed.kosong > 0 ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                                    <span x-text="bed.kosong > 0 ? 'Tersedia' : 'Penuh'"></span>
+                                </span>
+                                <span class="text-[11px] text-slate-400 block mt-1">
+                                    Kapasitas: <strong class="text-slate-700 font-bold" x-text="bed.total"></strong>
+                                </span>
                             </div>
                         </div>
 
-                        <!-- Mini progress bar -->
-                        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-                            @php
-                                $percent = $bed['total'] > 0 ? round(($bed['occupied'] / $bed['total']) * 100) : 0;
-                            @endphp
-                            <div class="bg-teal-600 h-2 rounded-full" style="width: {{ $percent }}%;"></div>
+                        <!-- Progress Bar Okupansi -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[10.5px] text-slate-500 font-medium">
+                                <span>Terisi: <strong class="text-slate-700" x-text="bed.isi"></strong> Bed</span>
+                                <span x-text="bed.occupancy_percent + '% Terisi'"></span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                <div
+                                    class="h-1.5 rounded-full transition-all duration-500"
+                                    :class="bed.kosong > 0 ? 'bg-[#007b83]' : 'bg-rose-500'"
+                                    :style="'width: ' + bed.occupancy_percent + '%;'"
+                                ></div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="pt-3 mt-3 border-t border-slate-200 flex justify-between text-[11px] text-slate-500">
-                        <span>Terisi: {{ $bed['occupied'] }}</span>
-                        <span>Okupansi: {{ $percent }}%</span>
+                    <!-- Footer Kartu -->
+                    <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[10.5px] text-slate-400">
+                        <span>Dipesan: <strong class="text-slate-600" x-text="bed.dipesan"></strong></span>
+                        <span class="text-teal-700 font-semibold" x-show="bed.kosong > 0">Bisa Dihuni &rarr;</span>
+                        <span class="text-rose-500 font-semibold" x-show="bed.kosong === 0">Kamar Penuh</span>
                     </div>
                 </div>
-            @endforeach
+            </template>
         </div>
-    </div>
-</section>
 
-<!-- Tata Tertib & Jam Kunjungan Besuk -->
-<section class="py-16 bg-slate-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div class="lg:col-span-6 space-y-4">
-                <span class="text-xs font-bold text-[#007b83] uppercase tracking-wider bg-teal-100/60 px-3 py-1 rounded-full">Kenyamanan Pasien</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
-                    Tata Tertib Jam Kunjungan Pasien Rawat Inap
-                </h2>
-                <p class="text-slate-600 text-sm leading-relaxed">
-                    Demi kesembuhan, istirahat optimal, dan keselamatan pasien dari risiko infeksi nasokomial, jam besuk diatur sebagai berikut:
-                </p>
-
-                <div class="space-y-3 pt-2">
-                    <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <span class="text-xs font-bold text-slate-800 block">Sesi Siang</span>
-                            <span class="text-xs text-slate-500">Senin — Minggu & Hari Libur</span>
-                        </div>
-                        <span class="text-sm font-bold text-[#007b83] bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200">
-                            11.00 — 13.00 WIB
-                        </span>
-                    </div>
-
-                    <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <span class="text-xs font-bold text-slate-800 block">Sesi Sore</span>
-                            <span class="text-xs text-slate-500">Senin — Minggu & Hari Libur</span>
-                        </div>
-                        <span class="text-sm font-bold text-[#007b83] bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200">
-                            17.00 — 19.00 WIB
-                        </span>
-                    </div>
-                </div>
-
-                <ul class="text-xs text-slate-500 space-y-2 pt-2">
-                    <li class="flex items-center space-x-2">
-                        <span class="text-red-500 font-bold">•</span>
-                        <span>Anak usia di bawah 12 tahun tidak diperkenankan memasuki area ruang perawatan.</span>
-                    </li>
-                    <li class="flex items-center space-x-2">
-                        <span class="text-red-500 font-bold">•</span>
-                        <span>Maksimal 2 orang penunggu per pasien dengan kartu penunggu resmi.</span>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- FAQ Accordion with Alpine.js -->
-            <div class="lg:col-span-6 bg-white p-8 rounded-3xl shadow-sm border border-slate-200" x-data="{ activeFaq: null }">
-                <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Tanya Jawab</span>
-                <h3 class="text-xl font-bold text-slate-900 mt-1 mb-6">Pertanyaan yang Sering Diajukan (FAQ)</h3>
-
-                <div class="space-y-3">
-                    <div class="border border-slate-200 rounded-xl overflow-hidden">
-                        <button @click="activeFaq = activeFaq === 1 ? null : 1" class="w-full text-left p-4 text-xs sm:text-sm font-bold text-slate-800 flex justify-between items-center bg-slate-50">
-                            <span>Bagaimana cara mendaftar rawat jalan dengan BPJS Kesehatan?</span>
-                            <span x-text="activeFaq === 1 ? '−' : '+'" class="text-base font-bold text-teal-700"></span>
-                        </button>
-                        <div x-show="activeFaq === 1" class="p-4 text-xs text-slate-600 border-t border-slate-100 bg-white leading-relaxed">
-                            Pastikan Anda telah memiliki surat rujukan aktif dari Faskes Tingkat Pertama (Puskesmas/Klinik). Anda dapat mendaftar mandiri via aplikasi Mobile JKN atau sistem SAPA RSTN di web ini untuk mendapatkan nomor antrean.
-                        </div>
-                    </div>
-
-                    <div class="border border-slate-200 rounded-xl overflow-hidden">
-                        <button @click="activeFaq = activeFaq === 2 ? null : 2" class="w-full text-left p-4 text-xs sm:text-sm font-bold text-slate-800 flex justify-between items-center bg-slate-50">
-                            <span>Apakah IGD melayani rujukan dari luar kota?</span>
-                            <span x-text="activeFaq === 2 ? '−' : '+'" class="text-base font-bold text-teal-700"></span>
-                        </button>
-                        <div x-show="activeFaq === 2" class="p-4 text-xs text-slate-600 border-t border-slate-100 bg-white leading-relaxed">
-                            Ya, IGD RSUD R.A.A. Tjokronegoro melayani kasus kegawatdaruratan medis 24 jam untuk seluruh pasien umum maupun rujukan dari rumah sakit lain / puskesmas lintas wilayah.
-                        </div>
-                    </div>
-
-                    <div class="border border-slate-200 rounded-xl overflow-hidden">
-                        <button @click="activeFaq = activeFaq === 3 ? null : 3" class="w-full text-left p-4 text-xs sm:text-sm font-bold text-slate-800 flex justify-between items-center bg-slate-50">
-                            <span>Bagaimana prosedur pelayanan rawat inap?</span>
-                            <span x-text="activeFaq === 3 ? '−' : '+'" class="text-base font-bold text-teal-700"></span>
-                        </button>
-                        <div x-show="activeFaq === 3" class="p-4 text-xs text-slate-600 border-t border-slate-100 bg-white leading-relaxed">
-                            Pasien rawat inap dapat masuk melalui rujukan Poliklinik atau rujukan darurat dari IGD. Bagian admisi akan mengarahkan keluarga untuk memilih kelas kamar sesuai hak kepesertaan atau keinginan pasien.
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <!-- Empty State Jika Pencarian Kosong -->
+        <div x-show="filteredBeds.length === 0" class="text-center py-12 bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-2">
+            <svg class="w-10 h-10 text-slate-300 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="text-sm font-bold text-slate-700">Ruangan atau Kelas Tidak Ditemukan</p>
+            <p class="text-xs text-slate-500">Silakan sesuaikan filter kelas atau kata kunci pencarian Anda.</p>
+            <button
+                type="button"
+                @click="searchQuery = ''; selectedClass = 'all'"
+                class="mt-2 text-xs font-bold text-[#007b83] hover:underline cursor-pointer"
+            >
+                Reset Semua Filter
+            </button>
         </div>
     </div>
 </section>

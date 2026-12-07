@@ -73,29 +73,31 @@
                                     </span>
                                 </td>
 
-                                <td class="whitespace-nowrap px-6 py-4 text-right space-x-2">
-                                    <a
-                                        href="{{ route('admin.ppid-documents.edit', $document) }}"
-                                        class="text-[#007b83] font-bold hover:underline"
-                                    >
-                                        Edit
-                                    </a>
-
-                                    <form
-                                        action="{{ route('admin.ppid-documents.destroy', $document) }}"
-                                        method="POST"
-                                        class="inline-block"
-                                        onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
-                                        <button
-                                            type="submit"
-                                            class="text-red-500 font-bold hover:underline cursor-pointer"
+                                <td class="whitespace-nowrap px-6 py-4 text-right">
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <a
+                                            href="{{ route('admin.ppid-documents.edit', $document) }}"
+                                            class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-[#007b83] hover:bg-[#007b83] hover:border-[#007b83] hover:text-white text-xs font-bold shadow-2xs transition"
                                         >
-                                            Hapus
-                                        </button>
-                                    </form>
+                                            Edit
+                                        </a>
+
+                                        <form
+                                            action="{{ route('admin.ppid-documents.destroy', $document) }}"
+                                            method="POST"
+                                            class="inline-block"
+                                            onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="submit"
+                                                class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:border-rose-600 hover:text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+                                            >
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty

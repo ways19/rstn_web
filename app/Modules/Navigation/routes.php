@@ -1,10 +1,11 @@
 <?php
 
+use App\Modules\Navigation\Controllers\AdminHomeContentController;
 use App\Modules\Navigation\Controllers\AdminMenuController;
 use App\Modules\Navigation\Controllers\AdminModuleController;
 use App\Modules\Navigation\Controllers\AdminSettingController;
-use App\Modules\Navigation\Controllers\AdminTabReferenceController;
 use App\Modules\Navigation\Controllers\Public\PublicHomeController;
+use App\Modules\Navigation\Controllers\Public\PublicSearchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,7 +16,10 @@ use Illuminate\Support\Facades\Route;
 
 // Public Routes
 Route::get('/', [PublicHomeController::class, 'home'])->name('home');
+Route::get('/pencarian', [PublicSearchController::class, 'index'])->name('search');
 Route::get('/tentang-kami', [PublicHomeController::class, 'about'])->name('about');
+Route::get('/profil/pejabatIndex', fn() => redirect()->to('/tentang-kami#pejabat'));
+Route::get('/profil/pejabat', fn() => redirect()->to('/tentang-kami#pejabat'));
 Route::get('/sitemap.xml', [PublicHomeController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PublicHomeController::class, 'robots'])->name('robots');
 
@@ -26,25 +30,19 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [AdminSettingController::class, 'update'])->name('settings.update');
 
+        // CMS Halaman Tentang Rumah Sakit (/tentang-kami)
+        Route::get('about', [\App\Modules\Navigation\Controllers\AdminHospitalProfileController::class, 'index'])->name('about.index');
+        Route::post('about', [\App\Modules\Navigation\Controllers\AdminHospitalProfileController::class, 'update'])->name('about.update');
+
+        // Pengaturan Konten Unggulan Beranda (Layanan, Dokter, Berita)
+        Route::get('home-content', [AdminHomeContentController::class, 'index'])->name('home-content.index');
+        Route::post('home-content', [AdminHomeContentController::class, 'update'])->name('home-content.update');
+
         // Pengelolaan Modul Sistem
         Route::get('modules', [AdminModuleController::class, 'index'])->name('modules.index');
         Route::get('modules/{module}/edit', [AdminModuleController::class, 'edit'])->name('modules.edit');
         Route::put('modules/{module}', [AdminModuleController::class, 'update'])->name('modules.update');
         Route::post('modules/{module}/toggle', [AdminModuleController::class, 'toggle'])->name('modules.toggle');
-
-        // Tab & Referensi Menu
-        Route::get(
-            'tab-references',
-            [AdminTabReferenceController::class, 'index']
-        )->name('tab-references.index');
-        Route::post(
-            'tab-references/groups',
-            [AdminTabReferenceController::class, 'storeGroup']
-        )->name('tab-references.groups.store');
-        Route::put(
-            'tab-references/{menu}',
-            [AdminTabReferenceController::class, 'updateTab']
-        )->name('tab-references.update');
 
         // Pengelolaan Menu Navigasi
         Route::get('menus', [AdminMenuController::class, 'index'])->name('menus.index');

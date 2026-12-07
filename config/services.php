@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'simrs' => [
+        'jadwal_url' => env('SIMRS_JADWAL_API_URL', 'https://apirstjokro.purworejokab.go.id/gos2_plus/web/rsudapi/daftar-umum/list-jadwal'),
+    ],
+
 ];

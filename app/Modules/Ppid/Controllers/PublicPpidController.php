@@ -22,8 +22,9 @@ class PublicPpidController extends Controller
         $page = Page::where('slug', 'profil-ppid')
             ->where('is_active', true)
             ->firstOrFail();
+        $ppidData = \App\Modules\Ppid\Services\PpidProfileDataService::get();
 
-        return view('public.ppid.profile-main', compact('page'));
+        return view('public.ppid.profile-main', compact('page', 'ppidData'));
     }
 
     public function profileTeam()
@@ -40,8 +41,9 @@ class PublicPpidController extends Controller
         $page = Page::where('slug', 'struktur-ppid')
             ->where('is_active', true)
             ->firstOrFail();
+        $ppidData = \App\Modules\Ppid\Services\PpidProfileDataService::get();
 
-        return view('public.ppid.profile-structure', compact('page'));
+        return view('public.ppid.profile-structure', compact('page', 'ppidData'));
     }
 
     public function profileDuties()
@@ -49,8 +51,9 @@ class PublicPpidController extends Controller
         $page = Page::where('slug', 'tugas-fungsi-ppid')
             ->where('is_active', true)
             ->firstOrFail();
+        $dutiesData = \App\Modules\Ppid\Services\PpidDutiesDataService::get();
 
-        return view('public.ppid.profile-duties', compact('page'));
+        return view('public.ppid.profile-duties', compact('page', 'dutiesData'));
     }
 
     public function profileStatement()
@@ -113,11 +116,19 @@ class PublicPpidController extends Controller
         );
     }
 
-    public function informationAnytime()
+    public function informationAnytime(Request $request)
     {
         $page = Page::where('slug', 'informasi-setiap-saat')
             ->where('is_active', true)
             ->firstOrFail();
+
+        $currentYear = (int) date('Y');
+        $availableYears = range($currentYear, $currentYear - 4);
+
+        $rawYear = $request->query('tahun');
+        $selectedYear = (is_numeric($rawYear) && (int) $rawYear >= 2000 && (int) $rawYear <= 2100)
+            ? (int) $rawYear
+            : null;
 
         $sections = $page->sections()
             ->where('is_active', true)
@@ -132,7 +143,7 @@ class PublicPpidController extends Controller
 
         return view(
             'public.ppid.information-anytime',
-            compact('page', 'sections')
+            compact('page', 'sections', 'availableYears', 'selectedYear')
         );
     }
 

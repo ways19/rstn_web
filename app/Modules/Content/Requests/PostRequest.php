@@ -15,10 +15,13 @@ class PostRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'category' => ['required', 'string'],
+            'category' => ['nullable', 'string'],
             'excerpt' => ['required', 'string'],
             'content' => ['required', 'string'],
-            'image' => ['nullable', 'string'],
+            'image' => ['nullable', 'string', 'max:2000'],
+            'image_url' => ['nullable', 'string', 'max:2000'],
+            'image_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
+            'image_source' => ['nullable', 'string', 'in:upload,url'],
             'published_at' => ['nullable', 'date'],
             'is_published' => ['nullable', 'boolean'],
         ];

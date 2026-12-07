@@ -47,6 +47,8 @@ class PageSection extends Model
 
     public function placements(): HasMany
     {
-        return $this->hasMany(PpidDocumentPlacement::class);
+        return $this->hasMany(PpidDocumentPlacement::class)
+            ->orderBy('sort_order')
+            ->orderBy('id');
     }
 }

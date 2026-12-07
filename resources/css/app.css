@@ -9,9 +9,9 @@
 @import "./pages/fasilitas-diklat";
 @import "./pages/akreditasi-diklat";
 @import "./pages/dokumentasi-diklat";
-@import "./pages/informasi-publik";
 @import "./pages/tabel-ppid-cms";
 @import "./pages/diklat-registration";
+@import "./components/custom-select";
 
 
 
@@ -54,6 +54,14 @@
 
 [x-cloak] {
     display: none !important;
+}
+
+/* Hilangkan kursor garis sembarangan pada elemen non-input */
+*:not(input):not(textarea):not([contenteditable="true"]) {
+    caret-color: transparent !important;
+}
+input, textarea, [contenteditable="true"] {
+    caret-color: auto !important;
 }
 
 /* Custom smooth scroll, base typography & selection like RSCM */
@@ -170,6 +178,22 @@ body {
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+}
+
+/* Custom Sleek Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.4);
+    border-radius: 9999px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(100, 116, 139, 0.6);
 }
 
 

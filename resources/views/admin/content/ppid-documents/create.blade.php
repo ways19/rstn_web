@@ -5,10 +5,10 @@
         {{-- Header --}}
         <div>
             <a
-                href="{{ route('admin.ppid-documents.index') }}"
+                href="{{ route('admin.pages.index', ['tab' => 'sections', 'ppid_tab' => 'semua-dokumen']) }}"
                 class="inline-flex items-center gap-2 text-sm font-medium text-[#007b83] hover:underline"
             >
-                ← Kembali ke Dokumen PPID
+                ← Kembali ke Kelola Informasi Publik
             </a>
 
             <h1 class="mt-4 text-2xl font-bold text-[#1f2937]">
@@ -364,7 +364,7 @@
             <div class="flex items-center justify-end gap-3">
 
                 <a
-                    href="{{ route('admin.ppid-documents.index') }}"
+                    href="{{ route('admin.pages.index', ['tab' => 'sections', 'ppid_tab' => 'semua-dokumen']) }}"
                     class="rounded-xl border border-[#dce3ea] bg-white px-5 py-2.5 text-sm font-semibold text-[#526174] transition hover:bg-[#f8fafb]"
                 >
                     Batal

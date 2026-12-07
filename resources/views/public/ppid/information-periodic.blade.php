@@ -51,9 +51,42 @@
 
             <div class="space-y-6">
 
-                {{-- INTRO DARI CMS --}}
-                <div class="prose max-w-none">
-                    {!! $page->content !!}
+                {{-- Info Bar Periode Informasi (Ringkas & Seimbang) --}}
+                @php
+                    $level1Sections = $sections->where('level', 1);
+                    $totalPeriodicDocs = $sections->sum(fn ($s) => $s->placements->filter(fn ($pl) => $pl->document !== null)->count());
+                @endphp
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#007b83] border border-teal-200/80 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-extrabold text-slate-900">Periode Informasi Tahun {{ date('Y') }}</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-50 text-[#007b83] border border-teal-200/80 text-[11px] font-bold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#007b83]"></span>
+                                    Diperbarui Berkala
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Daftar informasi publik yang wajib disediakan dan diumumkan secara berkala oleh PPID RSUD R.A.A. Tjokronegoro.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-center min-w-20">
+                            <span class="block text-sm font-black text-slate-900 leading-none">{{ $level1Sections->count() }}</span>
+                            <span class="block text-[10px] font-semibold text-slate-500 mt-1">Bagian</span>
+                        </div>
+                        <div class="px-3.5 py-2 rounded-xl bg-teal-50/70 border border-teal-200/80 text-center min-w-20">
+                            <span class="block text-sm font-black text-[#007b83] leading-none">{{ $totalPeriodicDocs }}</span>
+                            <span class="block text-[10px] font-semibold text-teal-700 mt-1">Dokumen</span>
+                        </div>
+                    </div>
                 </div>
 
                     {{-- ========================================================= --}}
@@ -66,9 +99,9 @@
                     {{-- LEVEL 1 --}}
                     {{-- ========================================================= --}}
 
-                    <div class="pt-2">
+                    <div class="pt-1">
 
-                        <div class="mb-3 flex items-center gap-3">
+                        <div class="mb-2 flex items-center gap-2.5">
 
                             <span class="h-6 w-1 shrink-0 rounded-full bg-[#007b83]"></span>
 
@@ -85,59 +118,9 @@
                             <div class="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white shadow-sm">
 
                                 @foreach($section->placements->sortBy('sort_order') as $placement)
-
-                                    @php
-                                        $document = $placement->document;
-                                    @endphp
-
-                                    @if ($document)
-
-                                        <a
-                                            href="{{ route('ppid.document.detail', $document) }}"
-                                            class="group flex items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[#f7fbfb] sm:px-5"
-                                        >
-
-                                            <div class="flex min-w-0 items-center gap-3">
-
-                                                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e5f6f4] text-[#00a99d] transition group-hover:bg-[#d5f0ed]">
-
-                                                    <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        class="h-4 w-4"
-                                                        fill="none"
-                                                        viewBox="0 0 24 24"
-                                                        stroke="currentColor"
-                                                        stroke-width="1.8"
-                                                    >
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M7 3h7l5 5v13H7a2 2 0 01-2-2V5a2 2 0 012-2z"
-                                                        />
-
-                                                        <path
-                                                            stroke-linecap="round"
-                                                            stroke-linejoin="round"
-                                                            d="M14 3v6h6M9 13h6M9 17h6"
-                                                        />
-                                                    </svg>
-
-                                                </div>
-
-                                                <p class="text-sm leading-6 text-slate-700 group-hover:text-[#007b83]">
-                                                    {{ $document->title }}
-                                                </p>
-
-                                            </div>
-
-                                            <span class="shrink-0 text-sm font-semibold text-[#007b83]">
-                                                →
-                                            </span>
-
-                                        </a>
-
+                                    @if ($placement->document)
+                                        @include('public.ppid.partials.document-row', ['document' => $placement->document])
                                     @endif
-
                                 @endforeach
 
                             </div>
@@ -151,9 +134,9 @@
 
                         @foreach($section->children as $child)
 
-                            <div class="mt-5 pl-3 sm:pl-5">
+                            <div class="mt-3 pl-3 sm:pl-5">
 
-                                <div class="mb-2 flex items-center gap-2">
+                                <div class="mb-1.5 flex items-center gap-2">
 
                                     <span class="text-lg font-bold text-[#007b83]">
                                         ›
@@ -172,59 +155,9 @@
                                     <div class="ml-3 divide-y divide-slate-100 border-l-2 border-[#007b83] bg-white sm:ml-5">
 
                                         @foreach($child->placements->sortBy('sort_order') as $placement)
-
-                                            @php
-                                                $document = $placement->document;
-                                            @endphp
-
-                                            @if ($document)
-
-                                                <a
-                                                    href="{{ route('ppid.document.detail', $document) }}"
-                                                    class="group flex items-center justify-between gap-4 px-4 py-3.5 transition hover:bg-[#f7fbfb] sm:px-5"
-                                                >
-
-                                                    <div class="flex min-w-0 items-center gap-3">
-
-                                                        <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#e5f6f4] text-[#00a99d]">
-
-                                                            <svg
-                                                                xmlns="http://www.w3.org/2000/svg"
-                                                                class="h-4 w-4"
-                                                                fill="none"
-                                                                viewBox="0 0 24 24"
-                                                                stroke="currentColor"
-                                                                stroke-width="1.8"
-                                                            >
-                                                                <path
-                                                                    stroke-linecap="round"
-                                                                    stroke-linejoin="round"
-                                                                    d="M7 3h7l5 5v13H7a2 2 0 01-2-2V5a2 2 0 012-2z"
-                                                                />
-
-                                                                <path
-                                                                    stroke-linecap="round"
-                                                                    stroke-linejoin="round"
-                                                                    d="M14 3v6h6M9 13h6M9 17h6"
-                                                                />
-                                                            </svg>
-
-                                                        </div>
-
-                                                        <p class="text-sm leading-6 text-slate-700 group-hover:text-[#007b83]">
-                                                            {{ $document->title }}
-                                                        </p>
-
-                                                    </div>
-
-                                                    <span class="shrink-0 text-sm font-semibold text-[#007b83]">
-                                                        →
-                                                    </span>
-
-                                                </a>
-
+                                            @if ($placement->document)
+                                                @include('public.ppid.partials.document-row', ['document' => $placement->document])
                                             @endif
-
                                         @endforeach
 
                                     </div>
@@ -300,5 +233,7 @@
 
         </div>
     </section>
+
+    @include('public.ppid.partials.document-preview-modal')
 
 </x-layouts.app>

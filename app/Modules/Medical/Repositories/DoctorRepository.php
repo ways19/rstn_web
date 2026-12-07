@@ -30,6 +30,11 @@ class DoctorRepository extends BaseRepository implements DoctorRepositoryInterfa
         return $this->getActiveOrdered()->pluck('speciality')->unique()->values();
     }
 
+    public function findBySlug(string $slug): ?Doctor
+    {
+        return $this->model->where('slug', $slug)->first();
+    }
+
     public function countActive(): int
     {
         return $this->model->where('is_active', true)->count();

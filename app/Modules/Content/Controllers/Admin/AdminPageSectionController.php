@@ -65,20 +65,38 @@ class AdminPageSectionController extends Controller
         ]);
     }
 
-    public function edit(PageSection $pageSection)
+    public function reorderDocuments(Request $request, PageSection $pageSection)
     {
-        $pages = Page::where('is_active', true)
-            ->orderBy('title')
-            ->get();
-
-        $pageSection->load([
-            'page',
-            'placements.document',
+        $data = $request->validate([
+            'document_ids' => ['required', 'array'],
+            'document_ids.*' => ['integer', 'exists:ppid_documents,id'],
         ]);
 
-        return view(
-            'admin.content.page-sections.edit',
-            compact('pageSection', 'pages')
+        foreach ($data['document_ids'] as $index => $documentId) {
+            \App\Models\PpidDocumentPlacement::where('page_section_id', $pageSection->id)
+                ->where('ppid_document_id', $documentId)
+                ->update([
+                    'sort_order' => $index + 1,
+                ]);
+
+            \App\Models\PpidDocument::where('id', $documentId)
+                ->update([
+                    'sort_order' => $index + 1,
+                ]);
+        }
+
+        return response()->json([
+            'success' => true,
+        ]);
+    }
+
+    public function edit(PageSection $pageSection)
+    {
+        return redirect()->to(
+            route('admin.pages.edit', [
+                'page' => $pageSection->page_id,
+                'section' => $pageSection->id,
+            ]) . '#section-' . $pageSection->id
         );
     }
 
@@ -91,6 +109,10 @@ class AdminPageSectionController extends Controller
             $request->validated()
         );
 
+        if ($request->boolean('redirect_back')) {
+            return back()->with('success', 'Induk informasi berhasil diperbarui.');
+        }
+
         return redirect()
             ->route('admin.pages.index', ['tab' => 'sections'])
             ->with('success', 'Section berhasil diperbarui.');
@@ -99,6 +121,10 @@ class AdminPageSectionController extends Controller
     public function destroy(PageSection $pageSection)
     {
         $this->sectionService->deleteSection($pageSection);
+
+        if (request()->boolean('redirect_back')) {
+            return back()->with('success', 'Induk informasi berhasil dihapus.');
+        }
 
         return redirect()
             ->route('admin.pages.index', ['tab' => 'sections'])

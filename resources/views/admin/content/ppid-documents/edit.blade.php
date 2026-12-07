@@ -5,10 +5,10 @@
         {{-- Header --}}
         <div>
             <a
-                href="{{ route('admin.ppid-documents.index') }}"
+                href="{{ route('admin.pages.index', ['tab' => 'sections', 'ppid_tab' => 'semua-dokumen']) }}"
                 class="inline-flex items-center gap-2 text-sm font-medium text-[#007b83] hover:underline"
             >
-                ← Kembali ke Dokumen PPID
+                ← Kembali ke Kelola Informasi Publik
             </a>
 
             <h1 class="mt-4 text-2xl font-bold text-[#1f2937]">
@@ -408,24 +408,43 @@
             </div>
 
             {{-- Actions --}}
-            <div class="flex items-center justify-end gap-3">
-
-                <a
-                    href="{{ route('admin.ppid-documents.index') }}"
-                    class="rounded-xl border border-[#dce3ea] bg-white px-5 py-2.5 text-sm font-semibold text-[#526174] transition hover:bg-[#f8fafb]"
-                >
-                    Batal
-                </a>
-
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <button
                     type="submit"
-                    class="rounded-xl bg-[#007b83] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#006b72]"
+                    form="delete-document-form"
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-5 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white cursor-pointer"
                 >
-                    Simpan Perubahan
+                    <span>Hapus Dokumen</span>
                 </button>
 
+                <div class="flex items-center gap-3">
+                    <a
+                        href="{{ route('admin.pages.index', ['tab' => 'sections', 'ppid_tab' => 'semua-dokumen']) }}"
+                        class="rounded-xl border border-[#dce3ea] bg-white px-5 py-2.5 text-sm font-semibold text-[#526174] transition hover:bg-[#f8fafb]"
+                    >
+                        Batal
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="rounded-xl bg-[#007b83] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#006b72] cursor-pointer"
+                    >
+                        Simpan Perubahan
+                    </button>
+                </div>
             </div>
 
+        </form>
+
+        <form
+            id="delete-document-form"
+            action="{{ route('admin.ppid-documents.destroy', $ppidDocument) }}"
+            method="POST"
+            onsubmit="return confirm('Apakah Anda yakin ingin menghapus dokumen {{ addslashes($ppidDocument->title) }} ini?')"
+            class="hidden"
+        >
+            @csrf
+            @method('DELETE')
         </form>
 
     </div>

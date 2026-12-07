@@ -91,13 +91,15 @@
                                     </button>
                                 </form>
                             </td>
-                            <td class="px-6 py-4 text-right space-x-2">
-                                <a href="{{ route('admin.menus.edit', $m1) }}" class="text-[#3b7ddd] font-bold hover:underline">Edit</a>
-                                <form action="{{ route('admin.menus.destroy', $m1) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus menu {{ $m1->title }} beserta seluruh sub-menunya?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-rose-500 font-bold hover:underline">Hapus</button>
-                                </form>
+                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('admin.menus.edit', $m1) }}" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-[#007b83] hover:bg-[#007b83] hover:border-[#007b83] hover:text-white text-xs font-bold shadow-2xs transition">Edit</a>
+                                    <form action="{{ route('admin.menus.destroy', $m1) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus menu {{ $m1->title }} beserta seluruh sub-menunya?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:border-rose-600 hover:text-white text-xs font-bold shadow-2xs transition cursor-pointer">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
 
@@ -145,13 +147,15 @@
                                         </button>
                                     </form>
                                 </td>
-                                <td class="px-6 py-3.5 text-right space-x-2 text-xs">
-                                    <a href="{{ route('admin.menus.edit', $m2) }}" class="text-[#3b7ddd] font-semibold hover:underline">Edit</a>
-                                    <form action="{{ route('admin.menus.destroy', $m2) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus submenu {{ $m2->title }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-rose-500 font-semibold hover:underline">Hapus</button>
-                                    </form>
+                                <td class="px-6 py-3.5 text-right whitespace-nowrap text-xs">
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <a href="{{ route('admin.menus.edit', $m2) }}" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-[#007b83] hover:bg-[#007b83] hover:border-[#007b83] hover:text-white text-xs font-bold shadow-2xs transition">Edit</a>
+                                        <form action="{{ route('admin.menus.destroy', $m2) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus submenu {{ $m2->title }}?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:border-rose-600 hover:text-white text-xs font-bold shadow-2xs transition cursor-pointer">Hapus</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
 
@@ -193,13 +197,15 @@
                                             </button>
                                         </form>
                                     </td>
-                                    <td class="px-6 py-3 text-right space-x-2 text-xs">
-                                        <a href="{{ route('admin.menus.edit', $m3) }}" class="text-[#3b7ddd] font-semibold hover:underline">Edit</a>
-                                        <form action="{{ route('admin.menus.destroy', $m3) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus menu {{ $m3->title }}?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-rose-500 font-semibold hover:underline">Hapus</button>
-                                        </form>
+                                    <td class="px-6 py-3 text-right whitespace-nowrap text-xs">
+                                        <div class="inline-flex items-center justify-end gap-1.5">
+                                            <a href="{{ route('admin.menus.edit', $m3) }}" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-[#007b83] hover:bg-[#007b83] hover:border-[#007b83] hover:text-white text-xs font-bold shadow-2xs transition">Edit</a>
+                                            <form action="{{ route('admin.menus.destroy', $m3) }}" method="POST" class="inline-block" onsubmit="return confirm('Hapus menu {{ $m3->title }}?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:border-rose-600 hover:text-white text-xs font-bold shadow-2xs transition cursor-pointer">Hapus</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
