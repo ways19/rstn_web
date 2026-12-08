@@ -27,3 +27,8 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 /scratch
+/.agents/
+/.claude/
+/.github/skills/
+/.mcp.json
+/boost.json
