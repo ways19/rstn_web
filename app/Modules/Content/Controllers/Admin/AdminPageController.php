@@ -3,19 +3,30 @@
 namespace App\Modules\Content\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Page;
-use App\Models\PageSection;
-use App\Modules\Content\Requests\PageRequest;
-use App\Modules\Content\Services\PageService;
-use App\Modules\Content\Services\PpidDocumentService;
-use App\Modules\Content\Services\PageSectionService;
 use App\Models\AccreditationCertificate;
 use App\Models\DiklatDocumentation;
-use App\Models\Facility;
-use App\Models\DiklatProgram;
 use App\Models\DiklatGuideline;
-use Illuminate\Support\Facades\Storage;
+use App\Models\DiklatProgram;
+use App\Models\Facility;
+use App\Models\Menu;
+use App\Models\Page;
+use App\Models\PageSection;
+use App\Models\UpgDocument;
+use App\Modules\Content\Requests\PageRequest;
+use App\Modules\Content\Services\DiklatProfileDataService;
+use App\Modules\Content\Services\EmergencyReferralDataService;
+use App\Modules\Content\Services\FaqDataService;
+use App\Modules\Content\Services\PageSectionService;
+use App\Modules\Content\Services\PageService;
+use App\Modules\Content\Services\PpidDocumentService;
+use App\Modules\Content\Services\QualityIndicatorDataService;
+use App\Modules\Content\Services\RegistrationFlowDataService;
+use App\Modules\Content\Services\UpgDataService;
+use App\Modules\Content\Services\VisitingRulesDataService;
+use App\Modules\Ppid\Services\PpidDutiesDataService;
+use App\Modules\Ppid\Services\PpidProfileDataService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AdminPageController extends Controller
 {
@@ -239,8 +250,6 @@ class AdminPageController extends Controller
             ->with('success', 'Informasi berhasil ditambahkan.');
     }
 
-    
-
     public function edit(Page $page)
     {
         if ($page->slug === 'media/edukasi-kesehatan') {
@@ -253,43 +262,52 @@ class AdminPageController extends Controller
             return redirect()->route('admin.media.library');
         }
         if (in_array($page->slug, ['profil-ppid', 'struktur-ppid'], true)) {
-            $ppidData = \App\Modules\Ppid\Services\PpidProfileDataService::get();
+            $ppidData = PpidProfileDataService::get();
+
             return view('admin.content.pages.edit-ppid-profile', compact('page', 'ppidData'));
         }
         if ($page->slug === 'tugas-fungsi-ppid') {
-            $dutiesData = \App\Modules\Ppid\Services\PpidDutiesDataService::get();
+            $dutiesData = PpidDutiesDataService::get();
+
             return view('admin.content.pages.edit-ppid-duties', compact('page', 'dutiesData'));
         }
         if ($page->slug === 'diklat') {
-            $diklatData = \App\Modules\Content\Services\DiklatProfileDataService::get();
+            $diklatData = DiklatProfileDataService::get();
+
             return view('admin.content.pages.edit-diklat-profile', compact('page', 'diklatData'));
         }
         if ($page->slug === 'rujukan-gawat-darurat') {
-            $emergencyData = \App\Modules\Content\Services\EmergencyReferralDataService::get();
+            $emergencyData = EmergencyReferralDataService::get();
+
             return view('admin.content.pages.edit-emergency-referral', compact('page', 'emergencyData'));
         }
         if ($page->slug === 'indikator-mutu') {
-            $qualityData = \App\Modules\Content\Services\QualityIndicatorDataService::get();
+            $qualityData = QualityIndicatorDataService::get();
+
             return view('admin.content.pages.edit-quality-indicators', compact('page', 'qualityData'));
         }
         if ($page->slug === 'faq') {
-            $faqData = \App\Modules\Content\Services\FaqDataService::get();
+            $faqData = FaqDataService::get();
+
             return view('admin.content.pages.edit-faq', compact('page', 'faqData'));
         }
         if ($page->slug === 'alur-pendaftaran') {
-            $rfData = \App\Modules\Content\Services\RegistrationFlowDataService::get();
+            $rfData = RegistrationFlowDataService::get();
+
             return view('admin.content.pages.edit-registration-flow', compact('page', 'rfData'));
         }
         if ($page->slug === 'tata-tertib-jam-berkunjung') {
-            $visitingData = \App\Modules\Content\Services\VisitingRulesDataService::get();
+            $visitingData = VisitingRulesDataService::get();
+
             return view('admin.content.pages.edit-visiting-rules', compact('page', 'visitingData'));
         }
         if ($page->slug === 'unit-pengendalian-gratifikasi') {
-            $upgData = \App\Modules\Content\Services\UpgDataService::getData($page);
-            $upgDocuments = \App\Models\UpgDocument::orderByDesc('year')
+            $upgData = UpgDataService::getData($page);
+            $upgDocuments = UpgDocument::orderByDesc('year')
                 ->orderBy('sort_order')
                 ->latest('id')
                 ->get();
+
             return view('admin.content.pages.edit-upg', compact('page', 'upgData', 'upgDocuments'));
         }
         if (in_array($page->slug, [
@@ -370,11 +388,13 @@ class AdminPageController extends Controller
             $appUrl = rtrim((string) config('app.url'), '/');
             if ($appUrl !== '' && str_starts_with($raw, $appUrl)) {
                 $rel = substr($raw, strlen($appUrl));
+
                 return $rel === '' ? '/' : $rel;
             }
             if (preg_match('#^https?://(127\.0\.0\.1|localhost)(:\d+)?(/.*)$#i', $raw, $m)) {
                 return $m[3];
             }
+
             return $raw;
         };
 
@@ -390,7 +410,7 @@ class AdminPageController extends Controller
 
         $seenUrls = collect($quickLinkGroups['Bagian Profil RSUD (Tentang Kami)'])->pluck('url')->all();
 
-        $publicMenus = \App\Models\Menu::where('location', 'public')
+        $publicMenus = Menu::where('location', 'public')
             ->whereNull('parent_id')
             ->where('is_active', true)
             ->with('activeChildren.activeChildren')
@@ -405,7 +425,7 @@ class AdminPageController extends Controller
                 if ($parentUrl && ! in_array($parentUrl, $seenUrls, true)) {
                     $seenUrls[] = $parentUrl;
                     $groupItems[] = [
-                        'label' => $menu->title . ' (Halaman Utama)',
+                        'label' => $menu->title.' (Halaman Utama)',
                         'url' => $parentUrl,
                     ];
                 }
@@ -414,7 +434,7 @@ class AdminPageController extends Controller
                     if ($url && ! in_array($url, $seenUrls, true)) {
                         $seenUrls[] = $url;
                         $groupItems[] = [
-                            'label' => $menu->title . ' — ' . $child->title,
+                            'label' => $menu->title.' — '.$child->title,
                             'url' => $url,
                         ];
                     }
@@ -423,14 +443,14 @@ class AdminPageController extends Controller
                         if ($gUrl && ! in_array($gUrl, $seenUrls, true)) {
                             $seenUrls[] = $gUrl;
                             $groupItems[] = [
-                                'label' => $menu->title . ' — ' . $child->title . ' — ' . $grandChild->title,
+                                'label' => $menu->title.' — '.$child->title.' — '.$grandChild->title,
                                 'url' => $gUrl,
                             ];
                         }
                     }
                 }
                 if (! empty($groupItems)) {
-                    $quickLinkGroups['Menu: ' . $menu->title] = $groupItems;
+                    $quickLinkGroups['Menu: '.$menu->title] = $groupItems;
                 }
             } else {
                 $url = $normalizeRelativeUrl($menu->link);
@@ -449,7 +469,7 @@ class AdminPageController extends Controller
         }
 
         $registrationFlowData = $page->slug === 'alur-pendaftaran'
-            ? \App\Modules\Content\Services\RegistrationFlowDataService::get()
+            ? RegistrationFlowDataService::get()
             : null;
 
         return view(
@@ -475,37 +495,37 @@ class AdminPageController extends Controller
         $data = $request->validated();
 
         if (in_array($page->slug, ['profil-ppid', 'struktur-ppid'], true) && $request->boolean('ppid_structured')) {
-            \App\Modules\Ppid\Services\PpidProfileDataService::save((array) $request->input('ppid', []));
+            PpidProfileDataService::save((array) $request->input('ppid', []));
         }
         if ($page->slug === 'tugas-fungsi-ppid' && $request->boolean('ppid_duties_structured')) {
-            \App\Modules\Ppid\Services\PpidDutiesDataService::save((array) $request->input('duties', []));
+            PpidDutiesDataService::save((array) $request->input('duties', []));
         }
         if ($page->slug === 'diklat' && $request->boolean('diklat_profile_structured')) {
-            \App\Modules\Content\Services\DiklatProfileDataService::save((array) $request->input('diklat', []));
+            DiklatProfileDataService::save((array) $request->input('diklat', []));
         }
         if ($page->slug === 'tata-tertib-jam-berkunjung' && $request->boolean('visiting_rules_structured')) {
-            \App\Modules\Content\Services\VisitingRulesDataService::save((array) $request->input('visiting', []));
+            VisitingRulesDataService::save((array) $request->input('visiting', []));
         }
         if ($page->slug === 'unit-pengendalian-gratifikasi' && $request->boolean('upg_structured')) {
-            $data['content'] = \App\Modules\Content\Services\UpgDataService::encode((array) $request->input('upg', []));
+            $data['content'] = UpgDataService::encode((array) $request->input('upg', []));
         }
         if ($page->slug === 'rujukan-gawat-darurat' && $request->boolean('emergency_referral_structured')) {
-            \App\Modules\Content\Services\EmergencyReferralDataService::save((array) $request->input('emergency', []));
+            EmergencyReferralDataService::save((array) $request->input('emergency', []));
         }
         if ($page->slug === 'indikator-mutu' && $request->boolean('quality_indicators_structured')) {
-            \App\Modules\Content\Services\QualityIndicatorDataService::save((array) $request->input('quality', []), $request);
+            QualityIndicatorDataService::save((array) $request->input('quality', []), $request);
         }
         if ($page->slug === 'faq' && $request->boolean('faq_structured')) {
-            \App\Modules\Content\Services\FaqDataService::save((array) $request->input('faq', []));
+            FaqDataService::save((array) $request->input('faq', []));
         }
         if ($page->slug === 'alur-pendaftaran' && $request->boolean('registration_flow_structured')) {
             $rfInput = (array) $request->input('rf', []);
             $rfInput['header_title'] = $data['title'] ?? ($rfInput['header_title'] ?? null);
             $rfInput['header_desc'] = $data['description'] ?? ($rfInput['header_desc'] ?? null);
-            \App\Modules\Content\Services\RegistrationFlowDataService::save($rfInput);
+            RegistrationFlowDataService::save($rfInput);
         }
         if ($page->slug === 'alur-pendaftaran' && $request->boolean('registration_flow_structured')) {
-            \App\Modules\Content\Services\RegistrationFlowDataService::save((array) $request->input('rf', []));
+            RegistrationFlowDataService::save((array) $request->input('rf', []));
         }
 
         $this->pageService->updatePage($page, $data);
@@ -532,9 +552,8 @@ class AdminPageController extends Controller
             ->with('success', 'Halaman berhasil dihapus.');
     }
 
-    //AKREDITASI
-    
-   
+    // AKREDITASI
+
     public function storeAccreditationCertificate(Request $request, Page $page)
     {
         abort_unless($page->slug === 'akreditasi', 404);
@@ -699,8 +718,8 @@ class AdminPageController extends Controller
             $fileType = strtolower($file->getClientOriginalExtension() ?: 'pdf');
         } else {
             $externalUrl = $validated['external_url'] ?? null;
-            if ($externalUrl && !preg_match('#^https?://#i', $externalUrl) && $externalUrl !== '#') {
-                $externalUrl = 'https://' . $externalUrl;
+            if ($externalUrl && ! preg_match('#^https?://#i', $externalUrl) && $externalUrl !== '#') {
+                $externalUrl = 'https://'.$externalUrl;
             }
         }
 
@@ -761,8 +780,8 @@ class AdminPageController extends Controller
             }
             $path = null;
             $externalUrl = $validated['external_url'] ?? null;
-            if ($externalUrl && !preg_match('#^https?://#i', $externalUrl) && $externalUrl !== '#') {
-                $externalUrl = 'https://' . $externalUrl;
+            if ($externalUrl && ! preg_match('#^https?://#i', $externalUrl) && $externalUrl !== '#') {
+                $externalUrl = 'https://'.$externalUrl;
             }
             if ($request->filled('file_type')) {
                 $fileType = strtolower($request->input('file_type'));
@@ -797,110 +816,5 @@ class AdminPageController extends Controller
         return redirect()
             ->route('admin.pages.edit', ['page' => $page, 'tab' => 'guidelines'])
             ->with('success', 'Berkas & pedoman berhasil dihapus.');
-    }
-
-    public function storeUpgDocument(Request $request, Page $page)
-    {
-        abort_unless($page->slug === 'unit-pengendalian-gratifikasi', 404);
-
-        $validated = $request->validate([
-            'category_slug' => ['required', 'string', 'max:100'],
-            'title' => ['required', 'string', 'max:255'],
-            'document_number' => ['nullable', 'string', 'max:120'],
-            'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'source_type' => ['required', 'in:upload,link'],
-            'file' => ['required_if:source_type,upload', 'nullable', 'file', 'mimes:pdf', 'max:20480'],
-            'external_url' => ['required_if:source_type,link', 'nullable', 'url', 'max:1000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $path = null;
-        $externalUrl = null;
-        if ($validated['source_type'] === 'upload' && $request->hasFile('file')) {
-            $path = $request->file('file')->store('upg-documents', 'public');
-        } else {
-            $externalUrl = $validated['external_url'] ?? null;
-        }
-
-        \App\Models\UpgDocument::create([
-            'category_slug' => $validated['category_slug'],
-            'title' => $validated['title'],
-            'document_number' => $validated['document_number'] ?? null,
-            'year' => ! empty($validated['year']) ? (int) $validated['year'] : (int) date('Y'),
-            'description' => $validated['description'] ?? null,
-            'file_path' => $path,
-            'external_url' => $externalUrl,
-            'is_active' => $request->boolean('is_active', true),
-        ]);
-
-        return redirect()
-            ->route('admin.pages.edit', ['page' => $page, 'tab' => 'documents'])
-            ->with('success', 'Dokumen UPG berhasil ditambahkan.');
-    }
-
-    public function updateUpgDocument(Request $request, Page $page, \App\Models\UpgDocument $document)
-    {
-        abort_unless($page->slug === 'unit-pengendalian-gratifikasi', 404);
-
-        $validated = $request->validate([
-            'category_slug' => ['required', 'string', 'max:100'],
-            'title' => ['required', 'string', 'max:255'],
-            'document_number' => ['nullable', 'string', 'max:120'],
-            'year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'source_type' => ['required', 'in:upload,link'],
-            'file' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
-            'external_url' => ['required_if:source_type,link', 'nullable', 'url', 'max:1000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $path = $document->file_path;
-        $externalUrl = $document->external_url;
-
-        if ($validated['source_type'] === 'upload') {
-            if ($request->hasFile('file')) {
-                if ($document->file_path) {
-                    Storage::disk('public')->delete($document->file_path);
-                }
-                $path = $request->file('file')->store('upg-documents', 'public');
-            }
-            $externalUrl = null;
-        } else {
-            if ($document->file_path) {
-                Storage::disk('public')->delete($document->file_path);
-            }
-            $path = null;
-            $externalUrl = $validated['external_url'] ?? null;
-        }
-
-        $document->update([
-            'category_slug' => $validated['category_slug'],
-            'title' => $validated['title'],
-            'document_number' => $validated['document_number'] ?? null,
-            'year' => ! empty($validated['year']) ? (int) $validated['year'] : $document->year,
-            'description' => $validated['description'] ?? null,
-            'file_path' => $path,
-            'external_url' => $externalUrl,
-            'is_active' => $request->boolean('is_active'),
-        ]);
-
-        return redirect()
-            ->route('admin.pages.edit', ['page' => $page, 'tab' => 'documents'])
-            ->with('success', 'Dokumen UPG berhasil diperbarui.');
-    }
-
-    public function destroyUpgDocument(Page $page, \App\Models\UpgDocument $document)
-    {
-        abort_unless($page->slug === 'unit-pengendalian-gratifikasi', 404);
-
-        if ($document->file_path) {
-            Storage::disk('public')->delete($document->file_path);
-        }
-        $document->delete();
-
-        return redirect()
-            ->route('admin.pages.edit', ['page' => $page, 'tab' => 'documents'])
-            ->with('success', 'Dokumen UPG berhasil dihapus.');
     }
 }

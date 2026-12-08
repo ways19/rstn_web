@@ -1,23 +1,31 @@
 <?php
 
-use App\Http\Controllers\Controller;
-use App\Modules\Content\Controllers\Public\DiklatRegistrationController;
-use App\Modules\Content\Controllers\Public\DiklatAttendanceController;
-use App\Modules\Content\Controllers\Admin\AdminDiklatAttendanceController;
 use App\Modules\Content\Controllers\Admin\AdminBannerController;
+use App\Modules\Content\Controllers\Admin\AdminDiklatAttendanceController;
 use App\Modules\Content\Controllers\Admin\AdminDiklatDocumentationController;
 use App\Modules\Content\Controllers\Admin\AdminDiklatProgramController;
 use App\Modules\Content\Controllers\Admin\AdminDiklatRegistrationController;
 use App\Modules\Content\Controllers\Admin\AdminFacilityController;
 use App\Modules\Content\Controllers\Admin\AdminMediaController;
+use App\Modules\Content\Controllers\Admin\AdminOfferController;
 use App\Modules\Content\Controllers\Admin\AdminPageController;
 use App\Modules\Content\Controllers\Admin\AdminPageSectionController;
-use App\Modules\Content\Controllers\Admin\AdminPpidDocumentController;
 use App\Modules\Content\Controllers\Admin\AdminPostController;
+use App\Modules\Content\Controllers\Admin\AdminPpidDocumentController;
+use App\Modules\Content\Controllers\Admin\AdminSiPutriController;
+use App\Modules\Content\Controllers\Admin\AdminUpgDocumentController;
+use App\Modules\Content\Controllers\Admin\AdminZonaIntegritasController;
+use App\Modules\Content\Controllers\Public\DiklatAttendanceController;
+use App\Modules\Content\Controllers\Public\DiklatRegistrationController;
 use App\Modules\Content\Controllers\Public\PublicInformationController;
-use App\Modules\Content\Controllers\Public\PublicPostController;
 use App\Modules\Content\Controllers\Public\PublicMediaController;
-use App\Modules\Ppid\Controllers\PublicPpidController;
+use App\Modules\Content\Controllers\Public\PublicOfferController;
+use App\Modules\Content\Controllers\Public\PublicPostController;
+use App\Modules\Content\Controllers\Public\PublicSiPutriController;
+use App\Modules\Content\Controllers\Public\PublicUpgController;
+use App\Modules\Patient\Controllers\Public\PublicPatientController;
+use App\Modules\Ppid\Controllers\Admin\AdminPpidInformationController;
+use App\Modules\Ppid\Controllers\Admin\AdminPpidObjectionController;
 use App\Modules\Ppid\Controllers\Admin\AdminPpidRequestController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,10 +36,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Penawaran & Brosur Promo
-Route::get('/penawaran', [\App\Modules\Content\Controllers\Public\PublicOfferController::class, 'index'])
+Route::get('/penawaran', [PublicOfferController::class, 'index'])
     ->name('offers.index');
 
-Route::get('/penawaran/{slug}', [\App\Modules\Content\Controllers\Public\PublicOfferController::class, 'show'])
+Route::get('/penawaran/{slug}', [PublicOfferController::class, 'show'])
     ->name('offers.show');
 
 // Berita & Media Publik
@@ -172,7 +180,7 @@ Route::post(
     [DiklatRegistrationController::class, 'track']
 )->name('information.diklat.track.search');
 
-Route::get('/diklat/lacak', fn() => redirect()->route('information.diklat.track'));
+Route::get('/diklat/lacak', fn () => redirect()->route('information.diklat.track'));
 
 // Lihat status pendaftaran berdasarkan token
 Route::get(
@@ -207,7 +215,6 @@ Route::post(
     [DiklatRegistrationController::class, 'historyLookup']
 )->name('information.diklat.registration.history.lookup');
 
-
 /*
 |--------------------------------------------------------------------------
 | Admin CMS Routes
@@ -228,7 +235,7 @@ Route::prefix('admin')
         // Hero Slider Banner Beranda & Penawaran Brosur
         Route::middleware('can:manage_banners')->group(function () {
             Route::resource('banners', AdminBannerController::class);
-            Route::resource('offers', \App\Modules\Content\Controllers\Admin\AdminOfferController::class);
+            Route::resource('offers', AdminOfferController::class);
         });
 
         // Halaman & Konten PPID
@@ -279,17 +286,17 @@ Route::prefix('admin')
             // Dokumen Unit Pengendalian Gratifikasi (UPG)
             Route::post(
                 'pages/{page}/upg-documents',
-                [AdminPageController::class, 'storeUpgDocument']
+                [AdminUpgDocumentController::class, 'store']
             )->name('pages.upg-documents.store');
 
             Route::put(
                 'pages/{page}/upg-documents/{document}',
-                [AdminPageController::class, 'updateUpgDocument']
+                [AdminUpgDocumentController::class, 'update']
             )->name('pages.upg-documents.update');
 
             Route::delete(
                 'pages/{page}/upg-documents/{document}',
-                [AdminPageController::class, 'destroyUpgDocument']
+                [AdminUpgDocumentController::class, 'destroy']
             )->name('pages.upg-documents.destroy');
 
             // Berkas & Pedoman Diklat
@@ -480,24 +487,24 @@ Route::prefix('admin')
             Route::get(
                 'ppid/permohonan',
                 [
-                    \App\Modules\Ppid\Controllers\Admin\AdminPpidRequestController::class,
-                    'index'
+                    AdminPpidRequestController::class,
+                    'index',
                 ]
             )->name('ppid.requests.index');
 
             Route::get(
                 'ppid/admin-permohonan',
                 [
-                    \App\Modules\Ppid\Controllers\Admin\AdminPpidInformationController::class,
-                    'index'
+                    AdminPpidInformationController::class,
+                    'index',
                 ]
             )->name('ppid.information.index');
 
             Route::get(
                 'ppid/permohonan/{ppidInformationRequest}',
                 [
-                    \App\Modules\Ppid\Controllers\Admin\AdminPpidRequestController::class,
-                    'show'
+                    AdminPpidRequestController::class,
+                    'show',
                 ]
             )->name('ppid.requests.show');
 
@@ -505,16 +512,16 @@ Route::prefix('admin')
             Route::get(
                 'ppid/permohonan/{ppidInformationRequest}/dokumen-identitas',
                 [
-                    \App\Modules\Ppid\Controllers\Admin\AdminPpidRequestController::class,
-                    'previewIdentityDocument'
+                    AdminPpidRequestController::class,
+                    'previewIdentityDocument',
                 ]
             )->name('ppid.requests.identity-document');
 
             Route::patch(
                 'ppid/permohonan/{ppidInformationRequest}',
                 [
-                    \App\Modules\Ppid\Controllers\Admin\AdminPpidRequestController::class,
-                    'update'
+                    AdminPpidRequestController::class,
+                    'update',
                 ]
             )->name('ppid.requests.update');
         });
@@ -523,24 +530,24 @@ Route::prefix('admin')
         Route::get(
             'ppid/keberatan',
             [
-                \App\Modules\Ppid\Controllers\Admin\AdminPpidObjectionController::class,
-                'index'
+                AdminPpidObjectionController::class,
+                'index',
             ]
         )->name('ppid.objections.index');
 
         Route::get(
             'ppid/keberatan/{ppidObjection}',
             [
-                \App\Modules\Ppid\Controllers\Admin\AdminPpidObjectionController::class,
-                'show'
+                AdminPpidObjectionController::class,
+                'show',
             ]
         )->name('ppid.objections.show');
 
         Route::patch(
             'ppid/keberatan/{ppidObjection}',
             [
-                \App\Modules\Ppid\Controllers\Admin\AdminPpidObjectionController::class,
-                'update'
+                AdminPpidObjectionController::class,
+                'update',
             ]
         )->name('ppid.objections.update');
     });
@@ -553,7 +560,7 @@ Route::get(
 
 Route::post(
     '/aduan/pengaduan-online-pasien',
-    [\App\Modules\Patient\Controllers\Public\PublicPatientController::class, 'storeComplaint']
+    [PublicPatientController::class, 'storeComplaint']
 )->name('aduan.pengaduan.online.pasien');
 
 Route::get(
@@ -578,27 +585,27 @@ Route::post(
 
 Route::get(
     '/aduan/unit-pengendalian-gratifikasi',
-    [PublicInformationController::class, 'upg']
+    [PublicUpgController::class, 'index']
 )->name('aduan.upg');
 
 Route::get(
     '/aduan/unit-pengendalian-gratifikasi/dokumen/{document}/preview',
-    [PublicInformationController::class, 'upgDocumentPreview']
+    [PublicUpgController::class, 'previewDocument']
 )->name('aduan.upg.document.preview');
 
 Route::get(
     '/aduan/unit-pengendalian-gratifikasi/dokumen/{document}/download',
-    [PublicInformationController::class, 'upgDocumentDownload']
+    [PublicUpgController::class, 'downloadDocument']
 )->name('aduan.upg.document.download');
 
 Route::post(
     '/aduan/unit-pengendalian-gratifikasi/lapor-penerimaan-gratifikasi',
-    [PublicInformationController::class, 'storeGratificationReport']
+    [PublicUpgController::class, 'storeGratificationReport']
 )->name('aduan.upg.gratification.store');
 
 Route::get(
     '/aduan/unit-pengendalian-gratifikasi/{slug}',
-    [PublicInformationController::class, 'upgCategory']
+    [PublicUpgController::class, 'category']
 )->name('aduan.upg.category');
 
 Route::get('/aduan/saluran-kontak-pengaduan', function () {
@@ -616,29 +623,29 @@ Route::get('/lacak-aduan', function () {
 });
 
 // SI PUTRI (Portal Arsip Digital Publik)
-Route::get('/si-putri', [\App\Modules\Content\Controllers\Public\PublicSiPutriController::class, 'index'])
+Route::get('/si-putri', [PublicSiPutriController::class, 'index'])
     ->name('siputri.index');
-Route::get('/si-putri/survei', [\App\Modules\Content\Controllers\Public\PublicSiPutriController::class, 'survey'])
+Route::get('/si-putri/survei', [PublicSiPutriController::class, 'survey'])
     ->name('siputri.survey.index');
-Route::post('/si-putri/survei', [\App\Modules\Content\Controllers\Public\PublicSiPutriController::class, 'storeSurvey'])
+Route::post('/si-putri/survei', [PublicSiPutriController::class, 'storeSurvey'])
     ->name('siputri.survey.store');
-Route::get('/si-putri/kategori/{categorySlug}', [\App\Modules\Content\Controllers\Public\PublicSiPutriController::class, 'category'])
+Route::get('/si-putri/kategori/{categorySlug}', [PublicSiPutriController::class, 'category'])
     ->name('siputri.category');
-Route::get('/si-putri/{archive}/baca', [\App\Modules\Content\Controllers\Public\PublicSiPutriController::class, 'preview'])
+Route::get('/si-putri/{archive}/baca', [PublicSiPutriController::class, 'preview'])
     ->name('siputri.preview');
-Route::get('/si-putri/{archive}/unduh', [\App\Modules\Content\Controllers\Public\PublicSiPutriController::class, 'download'])
+Route::get('/si-putri/{archive}/unduh', [PublicSiPutriController::class, 'download'])
     ->name('siputri.download');
 
 // SI PUTRI (CMS Admin)
 Route::prefix('admin')->middleware(['auth', 'can:manage_pages'])->name('admin.')->group(function () {
-    Route::get('si-putri', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'index'])->name('siputri.index');
-    Route::get('si-putri/create', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'create'])->name('siputri.create');
-    Route::post('si-putri', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'store'])->name('siputri.store');
-    Route::post('si-putri/settings', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'updateSettings'])->name('siputri.settings.update');
-    Route::delete('si-putri/surveys/{survey}', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'destroySurvey'])->name('siputri.surveys.destroy');
-    Route::get('si-putri/{archive}/edit', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'edit'])->name('siputri.edit');
-    Route::put('si-putri/{archive}', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'update'])->name('siputri.update');
-    Route::delete('si-putri/{archive}', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'destroy'])->name('siputri.destroy');
+    Route::get('si-putri', [AdminSiPutriController::class, 'index'])->name('siputri.index');
+    Route::get('si-putri/create', [AdminSiPutriController::class, 'create'])->name('siputri.create');
+    Route::post('si-putri', [AdminSiPutriController::class, 'store'])->name('siputri.store');
+    Route::post('si-putri/settings', [AdminSiPutriController::class, 'updateSettings'])->name('siputri.settings.update');
+    Route::delete('si-putri/surveys/{survey}', [AdminSiPutriController::class, 'destroySurvey'])->name('siputri.surveys.destroy');
+    Route::get('si-putri/{archive}/edit', [AdminSiPutriController::class, 'edit'])->name('siputri.edit');
+    Route::put('si-putri/{archive}', [AdminSiPutriController::class, 'update'])->name('siputri.update');
+    Route::delete('si-putri/{archive}', [AdminSiPutriController::class, 'destroy'])->name('siputri.destroy');
 });
 
 Route::prefix('admin')
@@ -647,11 +654,11 @@ Route::prefix('admin')
     ->group(function () {
         Route::get(
             'zona-integritas',
-            [\App\Modules\Content\Controllers\Admin\AdminZonaIntegritasController::class, 'edit']
+            [AdminZonaIntegritasController::class, 'edit']
         )->name('zona-integritas.edit');
 
         Route::put(
             'zona-integritas',
-            [\App\Modules\Content\Controllers\Admin\AdminZonaIntegritasController::class, 'update']
+            [AdminZonaIntegritasController::class, 'update']
         )->name('zona-integritas.update');
     });

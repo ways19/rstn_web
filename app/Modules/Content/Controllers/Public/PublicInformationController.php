@@ -3,16 +3,25 @@
 namespace App\Modules\Content\Controllers\Public;
 
 use App\Http\Controllers\Controller;
-use App\Models\Page;
-use App\Models\DiklatDocumentation;
-use App\Models\DiklatProgram;
-use App\Models\DiklatGuideline;
-use App\Models\ConflictOfInterest;
-use App\Models\WhistleblowingReport;
 use App\Models\Complaint;
+use App\Models\ConflictOfInterest;
+use App\Models\DiklatDocumentation;
+use App\Models\DiklatGuideline;
+use App\Models\DiklatProgram;
+use App\Models\Facility;
+use App\Models\GratificationReport;
+use App\Models\Page;
+use App\Models\WhistleblowingReport;
 use App\Modules\Content\Requests\StoreConflictOfInterestRequest;
 use App\Modules\Content\Requests\StoreWhistleblowingRequest;
+use App\Modules\Content\Services\EmergencyReferralDataService;
+use App\Modules\Content\Services\FaqDataService;
+use App\Modules\Content\Services\QualityIndicatorDataService;
+use App\Modules\Content\Services\RegistrationFlowDataService;
+use App\Modules\Content\Services\ZonaIntegritasDataService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -30,7 +39,7 @@ class PublicInformationController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        $emergencyData = \App\Modules\Content\Services\EmergencyReferralDataService::get();
+        $emergencyData = EmergencyReferralDataService::get();
 
         return view('public.information.emergency-referral', compact('page', 'emergencyData'));
     }
@@ -40,11 +49,11 @@ class PublicInformationController extends Controller
      */
     public function registrationFlow()
     {
-        $page = \App\Models\Page::where('slug', 'alur-pendaftaran')
+        $page = Page::where('slug', 'alur-pendaftaran')
             ->where('is_active', true)
             ->firstOrFail();
 
-        $rfData = \App\Modules\Content\Services\RegistrationFlowDataService::get();
+        $rfData = RegistrationFlowDataService::get();
 
         return view('public.information.registration-flow', compact('page', 'rfData'));
     }
@@ -54,7 +63,7 @@ class PublicInformationController extends Controller
      */
     public function visitingRules()
     {
-        $page = \App\Models\Page::where(
+        $page = Page::where(
             'slug',
             'tata-tertib-jam-berkunjung'
         )->where('is_active', true)->firstOrFail();
@@ -67,11 +76,11 @@ class PublicInformationController extends Controller
      */
     public function faq()
     {
-        $page = \App\Models\Page::where('slug', 'faq')
+        $page = Page::where('slug', 'faq')
             ->where('is_active', true)
             ->firstOrFail();
 
-        $faqData = \App\Modules\Content\Services\FaqDataService::get();
+        $faqData = FaqDataService::get();
 
         return view('public.information.faq', compact('page', 'faqData'));
     }
@@ -81,7 +90,7 @@ class PublicInformationController extends Controller
      */
     public function zonaIntegritas()
     {
-        $data = \App\Modules\Content\Services\ZonaIntegritasDataService::get();
+        $data = ZonaIntegritasDataService::get();
 
         return view('public.information.zona-integritas', compact('data'));
     }
@@ -95,7 +104,7 @@ class PublicInformationController extends Controller
             ->where('is_active', true)
             ->first();
 
-        $qualityData = \App\Modules\Content\Services\QualityIndicatorDataService::get();
+        $qualityData = QualityIndicatorDataService::get();
 
         return view('public.information.quality-indicators', compact('page', 'qualityData'));
     }
@@ -109,7 +118,7 @@ class PublicInformationController extends Controller
             ->where('is_active', true)
             ->first();
 
-        $qualityData = \App\Modules\Content\Services\QualityIndicatorDataService::get();
+        $qualityData = QualityIndicatorDataService::get();
         $items = array_values($qualityData['items'] ?? []);
 
         $currentIndex = null;
@@ -141,13 +150,13 @@ class PublicInformationController extends Controller
      */
     public function training()
     {
-        $page = \App\Models\Page::where('slug', 'diklat')
+        $page = Page::where('slug', 'diklat')
             ->where('is_active', true)
             ->firstOrFail();
 
         return view('public.information.diklat', compact('page'));
     }
-    
+
     /**
      * Detail Program Diklat (Pendidikan, Pelatihan, maupun Orientasi).
      */
@@ -195,14 +204,14 @@ class PublicInformationController extends Controller
 
         abort_unless($filePath && file_exists($filePath), 404, 'Brosur pelatihan tidak ditemukan.');
 
-        $slugName = \Illuminate\Support\Str::slug($program->name ?: 'pelatihan');
-        $downloadFilename = 'Brosur-' . $slugName . '.pdf';
+        $slugName = Str::slug($program->name ?: 'pelatihan');
+        $downloadFilename = 'Brosur-'.$slugName.'.pdf';
 
         // Jika berkas asli sudah PDF, tampilkan langsung
         if ($mimeType === 'application/pdf') {
             return response()->file($filePath, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $downloadFilename . '"',
+                'Content-Disposition' => 'inline; filename="'.$downloadFilename.'"',
                 'X-Content-Type-Options' => 'nosniff',
             ]);
         }
@@ -212,7 +221,7 @@ class PublicInformationController extends Controller
         if ($mimeType === 'image/webp' && function_exists('imagecreatefromwebp')) {
             $img = @imagecreatefromwebp($filePath);
             if ($img) {
-                $tempConvertedPath = tempnam(sys_get_temp_dir(), 'brosur_webp_') . '.png';
+                $tempConvertedPath = tempnam(sys_get_temp_dir(), 'brosur_webp_').'.png';
                 imagepng($img, $tempConvertedPath);
                 imagedestroy($img);
                 $filePath = $tempConvertedPath;
@@ -221,7 +230,7 @@ class PublicInformationController extends Controller
 
         try {
             $imageSize = @getimagesize($filePath);
-            abort_if(!$imageSize, 422, 'Dokumen gambar brosur tidak dapat diproses.');
+            abort_if(! $imageSize, 422, 'Dokumen gambar brosur tidak dapat diproses.');
 
             [$imageWidth, $imageHeight] = $imageSize;
 
@@ -241,7 +250,7 @@ class PublicInformationController extends Controller
             $y = ($pageHeight - $renderHeight) / 2;
 
             $pdf = new \FPDF($isLandscape ? 'L' : 'P', 'mm', 'A4');
-            $pdf->SetTitle('Brosur ' . ($program->name ?: 'Pelatihan'), true);
+            $pdf->SetTitle('Brosur '.($program->name ?: 'Pelatihan'), true);
             $pdf->AddPage();
             $pdf->Image($filePath, $x, $y, $renderWidth, $renderHeight);
 
@@ -249,7 +258,7 @@ class PublicInformationController extends Controller
 
             return response($pdfContent, 200, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => 'inline; filename="' . $downloadFilename . '"',
+                'Content-Disposition' => 'inline; filename="'.$downloadFilename.'"',
                 'Content-Length' => strlen($pdfContent),
                 'X-Content-Type-Options' => 'nosniff',
             ]);
@@ -259,7 +268,6 @@ class PublicInformationController extends Controller
             }
         }
     }
-
 
     public function education()
     {
@@ -281,7 +289,7 @@ class PublicInformationController extends Controller
             ->filter(function ($program) {
                 $category = strtolower(trim($program->category ?? ''));
 
-                return !in_array($category, ['pelatihan', 'orientasi']);
+                return ! in_array($category, ['pelatihan', 'orientasi']);
             })
             ->values();
 
@@ -294,21 +302,21 @@ class PublicInformationController extends Controller
             })
             ->values();
 
-            $educationCards = view(
-                'public.information.partials.diklat-program-cards',
-                [
-                    'diklatPrograms' => $educationPrograms,
-                    'programType' => 'pendidikan',
-                ]
-            )->render();
+        $educationCards = view(
+            'public.information.partials.diklat-program-cards',
+            [
+                'diklatPrograms' => $educationPrograms,
+                'programType' => 'pendidikan',
+            ]
+        )->render();
 
-            $trainingCards = view(
-                'public.information.partials.diklat-program-cards',
-                [
-                    'diklatPrograms' => $trainingPrograms,
-                    'programType' => 'pelatihan',
-                ]
-            )->render();
+        $trainingCards = view(
+            'public.information.partials.diklat-program-cards',
+            [
+                'diklatPrograms' => $trainingPrograms,
+                'programType' => 'pelatihan',
+            ]
+        )->render();
 
         $content = $page->content ?? '';
 
@@ -347,7 +355,7 @@ class PublicInformationController extends Controller
                 $endTag = '<small class="diklat-doc-note">';
                 $endPos = strpos($content, $endTag, $startPos);
                 if ($endPos !== false) {
-                    $content = substr_replace($content, $guidelinesHtml . "\n\n            ", $startPos, $endPos - $startPos);
+                    $content = substr_replace($content, $guidelinesHtml."\n\n            ", $startPos, $endPos - $startPos);
                 }
             }
         }
@@ -372,19 +380,18 @@ class PublicInformationController extends Controller
         $extension = pathinfo($guideline->file_path, PATHINFO_EXTENSION) ?: ($guideline->file_type ?: 'pdf');
 
         $cleanTitle = trim(preg_replace('/[\\\\\/:\*\?"<>\|]/', ' ', $guideline->title));
-        $filename = $cleanTitle . '.' . $extension;
+        $filename = $cleanTitle.'.'.$extension;
 
         return Storage::disk('public')->download($guideline->file_path, $filename);
     }
 
-
     public function facilities()
     {
-        $page = \App\Models\Page::where('slug', 'fasilitas')
+        $page = Page::where('slug', 'fasilitas')
             ->where('is_active', true)
             ->firstOrFail();
 
-        $facilities = \App\Models\Facility::where('is_active', true)
+        $facilities = Facility::where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
@@ -397,7 +404,7 @@ class PublicInformationController extends Controller
 
     public function accreditation()
     {
-        $page = \App\Models\Page::with([
+        $page = Page::with([
             'accreditationCertificates' => function ($query) {
                 $query->where('is_active', true);
             },
@@ -409,10 +416,9 @@ class PublicInformationController extends Controller
         return view('public.information.akreditasi', compact('page'));
     }
 
-    
     public function documentation()
     {
-        $page = \App\Models\Page::where('slug', 'dokumentasi')
+        $page = Page::where('slug', 'dokumentasi')
             ->where('is_active', true)
             ->firstOrFail();
 
@@ -431,13 +437,13 @@ class PublicInformationController extends Controller
             // Dokumentasi lama mungkin hanya memiliki foto utama.
             if (
                 $item->image_path &&
-                !$photos->contains($item->image_path)
+                ! $photos->contains($item->image_path)
             ) {
                 $photos->prepend($item->image_path);
             }
 
             $imageUrl = $item->image_path
-                ? asset('storage/' . $item->image_path)
+                ? asset('storage/'.$item->image_path)
                 : asset('images/no-image.png');
 
             $title = e($item->title);
@@ -460,30 +466,30 @@ class PublicInformationController extends Controller
 
             return '
                 <a
-                    href="' . route(
-                        'information.documentation.detail',
-                        $item->id
-                    ) . '"
+                    href="'.route(
+                'information.documentation.detail',
+                $item->id
+            ).'"
                     class="diklat-dokumentasi__card"
-                    data-category="' . e($category) . '"
-                    aria-label="Lihat dokumentasi ' . $title . '"
+                    data-category="'.e($category).'"
+                    aria-label="Lihat dokumentasi '.$title.'"
                 >
                     <div class="diklat-dokumentasi__image">
                         <img
-                            src="' . e($imageUrl) . '"
-                            alt="' . $title . '"
+                            src="'.e($imageUrl).'"
+                            alt="'.$title.'"
                             loading="lazy"
                         >
                     </div>
 
                     <div class="diklat-dokumentasi__caption">
                         <span class="diklat-dokumentasi__category">
-                            ' . $categoryLabel . '
+                            '.$categoryLabel.'
                         </span>
 
-                        <h3>' . $title . '</h3>
+                        <h3>'.$title.'</h3>
 
-                        ' . ($date !== '' ? '
+                        '.($date !== '' ? '
                             <p class="diklat-dokumentasi__meta">
                                 <svg xmlns="http://www.w3.org/2000/svg"
                                     width="15" height="15"
@@ -496,9 +502,9 @@ class PublicInformationController extends Controller
                                     <rect x="3" y="5" width="18" height="16" rx="2"/>
                                     <path d="M16 3v4M8 3v4M3 11h18"/>
                                 </svg>
-                                <span>' . $date . '</span>
+                                <span>'.$date.'</span>
                             </p>
-                        ' : '') . '
+                        ' : '').'
 
                         <span class="diklat-dokumentasi__card-arrow"
                             aria-hidden="true">→</span>
@@ -516,8 +522,6 @@ class PublicInformationController extends Controller
 
         return view('public.information.dokumentasi', compact('page'));
     }
-
-
 
     /**
      * Detail Dokumentasi Kegiatan
@@ -537,14 +541,14 @@ class PublicInformationController extends Controller
         // Tambahkan foto utama jika belum masuk daftar.
         if (
             $documentation->image_path &&
-            !$photos->contains($documentation->image_path)
+            ! $photos->contains($documentation->image_path)
         ) {
             $photos->prepend($documentation->image_path);
         }
 
         // Ubah path menjadi URL publik.
         $photoUrls = $photos
-            ->map(fn ($path) => asset('storage/' . $path))
+            ->map(fn ($path) => asset('storage/'.$path))
             ->values();
 
         return view('public.information.dokumentasi-detail', [
@@ -553,13 +557,12 @@ class PublicInformationController extends Controller
         ]);
     }
 
-
     /**
      * Halaman Aduan
      */
     public function onlineComplaint()
     {
-        $page = \App\Models\Page::where('slug', 'pengaduan-online-pasien')
+        $page = Page::where('slug', 'pengaduan-online-pasien')
             ->where('is_active', true)
             ->firstOrFail();
 
@@ -568,7 +571,7 @@ class PublicInformationController extends Controller
 
     public function conflictOfInterest()
     {
-        $page = \App\Models\Page::where('slug', 'lapor-benturan-kepentingan')
+        $page = Page::where('slug', 'lapor-benturan-kepentingan')
             ->where('is_active', true)
             ->first();
 
@@ -584,7 +587,7 @@ class PublicInformationController extends Controller
             $attachmentPath = $request->file('attachment')->store('conflict-of-interest-attachments', 'local');
         }
 
-        $ticketNumber = 'COI-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+        $ticketNumber = 'COI-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
 
         $isAnonymous = $request->boolean('is_anonymous');
         $reporterName = $isAnonymous ? 'Anonim (Dirahasiakan)' : $validated['reporter_name'];
@@ -618,7 +621,7 @@ class PublicInformationController extends Controller
 
     public function whistleblowing()
     {
-        $page = \App\Models\Page::where('slug', 'whistle-blowing-system')
+        $page = Page::where('slug', 'whistle-blowing-system')
             ->where('is_active', true)
             ->first();
 
@@ -634,7 +637,7 @@ class PublicInformationController extends Controller
             $attachmentPath = $request->file('attachment')->store('wbs-attachments', 'local');
         }
 
-        $ticketNumber = 'WBS-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+        $ticketNumber = 'WBS-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
 
         $isAnonymous = $request->boolean('is_anonymous');
         $reporterName = $isAnonymous ? 'Anonim (Dirahasiakan)' : ($validated['reporter_name'] ?? 'Anonim');
@@ -667,7 +670,7 @@ class PublicInformationController extends Controller
     {
         $ticket = trim($request->query('ticket', $request->query('q', '')));
         $searchResult = null;
-        $hasSearched = !empty($ticket);
+        $hasSearched = ! empty($ticket);
 
         if ($hasSearched) {
             $upperTicket = strtoupper($ticket);
@@ -679,7 +682,7 @@ class PublicInformationController extends Controller
 
             if ($complaint) {
                 $status = $complaint->status;
-                $step = match($status) {
+                $step = match ($status) {
                     'selesai' => 3,
                     'diproses' => 2,
                     default => 1,
@@ -696,12 +699,12 @@ class PublicInformationController extends Controller
                     'content' => $complaint->message,
                     'status' => $status,
                     'step' => $step,
-                    'status_label' => match($status) {
+                    'status_label' => match ($status) {
                         'selesai' => 'Selesai Ditindaklanjuti',
                         'diproses' => 'Sedang Diproses Tim',
                         default => 'Laporan Masuk (Pending)'
                     },
-                    'status_badge' => match($status) {
+                    'status_badge' => match ($status) {
                         'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                         'diproses' => 'bg-sky-50 text-sky-700 border-sky-200',
                         default => 'bg-amber-50 text-amber-700 border-amber-200'
@@ -717,14 +720,14 @@ class PublicInformationController extends Controller
             }
 
             // 2. Cari di Whistle Blowing System (WBS)
-            if (!$searchResult) {
+            if (! $searchResult) {
                 $wbs = WhistleblowingReport::where('ticket_number', $ticket)
                     ->orWhere('ticket_number', $upperTicket)
                     ->first();
 
                 if ($wbs) {
                     $status = $wbs->status;
-                    $step = match($status) {
+                    $step = match ($status) {
                         'selesai', 'ditolak' => 3,
                         'ditindaklanjuti', 'verifikasi' => 2,
                         default => 1,
@@ -737,18 +740,18 @@ class PublicInformationController extends Controller
                         'created_at' => $wbs->created_at,
                         'updated_at' => $wbs->updated_at,
                         'category' => $wbs->category,
-                        'subject' => 'Dugaan Pelanggaran: ' . $wbs->category,
+                        'subject' => 'Dugaan Pelanggaran: '.$wbs->category,
                         'content' => $wbs->chronology,
                         'status' => $status,
                         'step' => $step,
-                        'status_label' => match($status) {
+                        'status_label' => match ($status) {
                             'selesai' => 'Selesai Ditindaklanjuti',
                             'ditindaklanjuti' => 'Sedang Ditindaklanjuti Tim',
                             'verifikasi' => 'Sedang Diverifikasi SPI',
                             'ditolak' => 'Laporan Ditolak / Tidak Memenuhi Syarat',
                             default => 'Laporan Masuk (Pending)'
                         },
-                        'status_badge' => match($status) {
+                        'status_badge' => match ($status) {
                             'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                             'ditindaklanjuti', 'verifikasi' => 'bg-sky-50 text-sky-700 border-sky-200',
                             'ditolak' => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -757,7 +760,7 @@ class PublicInformationController extends Controller
                         'reply' => $wbs->spi_notes,
                         'reply_title' => 'Hasil Penelaahan & Rekomendasi Satuan Pemeriksa Internal (SPI)',
                         'reply_by' => 'SPI RSUD R.A.A. Tjokronegoro',
-                        'attachment_url' => $wbs->attachment_path ? asset('storage/' . ltrim($wbs->attachment_path, '/')) : null,
+                        'attachment_url' => $wbs->attachment_path ? asset('storage/'.ltrim($wbs->attachment_path, '/')) : null,
                         'attachment_filename' => $wbs->attachment_path ? basename($wbs->attachment_path) : null,
                         'is_image' => false,
                         'is_pdf' => false,
@@ -766,14 +769,14 @@ class PublicInformationController extends Controller
             }
 
             // 3. Cari di Benturan Kepentingan (COI)
-            if (!$searchResult) {
+            if (! $searchResult) {
                 $coi = ConflictOfInterest::where('ticket_number', $ticket)
                     ->orWhere('ticket_number', $upperTicket)
                     ->first();
 
                 if ($coi) {
                     $status = $coi->status;
-                    $step = match($status) {
+                    $step = match ($status) {
                         'selesai', 'ditolak' => 3,
                         'ditindaklanjuti', 'verifikasi' => 2,
                         default => 1,
@@ -781,23 +784,23 @@ class PublicInformationController extends Controller
 
                     $searchResult = [
                         'type' => 'Konflik Kepentingan',
-                        'type_label' => 'Benturan Kepentingan (' . ucfirst($coi->report_type) . ')',
+                        'type_label' => 'Benturan Kepentingan ('.ucfirst($coi->report_type).')',
                         'ticket_number' => $coi->ticket_number,
                         'created_at' => $coi->created_at,
                         'updated_at' => $coi->updated_at,
                         'category' => $coi->category,
-                        'subject' => ucfirst($coi->report_type) . ': ' . $coi->category,
+                        'subject' => ucfirst($coi->report_type).': '.$coi->category,
                         'content' => $coi->chronology,
                         'status' => $status,
                         'step' => $step,
-                        'status_label' => match($status) {
+                        'status_label' => match ($status) {
                             'selesai' => 'Selesai Ditangani',
                             'ditindaklanjuti' => 'Sedang Ditindaklanjuti',
                             'verifikasi' => 'Sedang Diverifikasi SPI',
                             'ditolak' => 'Ditolak / Tidak Relevan',
                             default => 'Laporan Masuk (Pending)'
                         },
-                        'status_badge' => match($status) {
+                        'status_badge' => match ($status) {
                             'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                             'ditindaklanjuti', 'verifikasi' => 'bg-sky-50 text-sky-700 border-sky-200',
                             'ditolak' => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -806,7 +809,7 @@ class PublicInformationController extends Controller
                         'reply' => $coi->spi_notes,
                         'reply_title' => 'Catatan & Penanganan Satuan Pemeriksa Internal (SPI)',
                         'reply_by' => 'SPI RSUD R.A.A. Tjokronegoro',
-                        'attachment_url' => $coi->attachment_path ? asset('storage/' . ltrim($coi->attachment_path, '/')) : null,
+                        'attachment_url' => $coi->attachment_path ? asset('storage/'.ltrim($coi->attachment_path, '/')) : null,
                         'attachment_filename' => $coi->attachment_path ? basename($coi->attachment_path) : null,
                         'is_image' => false,
                         'is_pdf' => false,
@@ -815,14 +818,14 @@ class PublicInformationController extends Controller
             }
 
             // 4. Cari di Laporan Penerimaan Gratifikasi (UPG)
-            if (!$searchResult) {
-                $upg = \App\Models\GratificationReport::where('ticket_number', $ticket)
+            if (! $searchResult) {
+                $upg = GratificationReport::where('ticket_number', $ticket)
                     ->orWhere('ticket_number', $upperTicket)
                     ->first();
 
                 if ($upg) {
                     $status = $upg->status;
-                    $step = match($status) {
+                    $step = match ($status) {
                         'selesai', 'ditolak' => 3,
                         'ditindaklanjuti', 'verifikasi' => 2,
                         default => 1,
@@ -837,18 +840,18 @@ class PublicInformationController extends Controller
                         'created_at' => $upg->created_at,
                         'updated_at' => $upg->handled_at ?: $upg->updated_at,
                         'category' => $upg->gratification_type,
-                        'subject' => 'Laporan Gratifikasi: ' . $upg->gratification_type,
+                        'subject' => 'Laporan Gratifikasi: '.$upg->gratification_type,
                         'content' => $upg->chronology,
                         'status' => $status,
                         'step' => $step,
-                        'status_label' => match($status) {
+                        'status_label' => match ($status) {
                             'selesai' => 'Selesai Ditindaklanjuti',
                             'ditindaklanjuti' => 'Sedang Ditindaklanjuti Tim UPG',
                             'verifikasi' => 'Sedang Diverifikasi Tim UPG',
                             'ditolak' => 'Laporan Ditolak / Tidak Memenuhi Syarat',
                             default => 'Laporan Masuk (Menunggu Verifikasi)'
                         },
-                        'status_badge' => match($status) {
+                        'status_badge' => match ($status) {
                             'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                             'ditindaklanjuti', 'verifikasi' => 'bg-sky-50 text-sky-700 border-sky-200',
                             'ditolak' => 'bg-rose-50 text-rose-700 border-rose-200',
@@ -857,7 +860,7 @@ class PublicInformationController extends Controller
                         'reply' => $upg->admin_notes,
                         'reply_title' => 'Catatan & Tindak Lanjut Tim Unit Pengendalian Gratifikasi (UPG)',
                         'reply_by' => 'Tim UPG RSUD R.A.A. Tjokronegoro',
-                        'attachment_url' => $upg->attachment_path ? asset('storage/' . ltrim($upg->attachment_path, '/')) : null,
+                        'attachment_url' => $upg->attachment_path ? asset('storage/'.ltrim($upg->attachment_path, '/')) : null,
                         'attachment_filename' => $upg->attachment_path ? basename($upg->attachment_path) : null,
                         'is_image' => in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true),
                         'is_pdf' => $ext === 'pdf',
@@ -872,18 +875,18 @@ class PublicInformationController extends Controller
         // 1. Complaint
         $complaints = Complaint::latest()->take(30)->get();
         foreach ($complaints as $c) {
-            $tkt = $c->ticket_number ?: ('TKT-' . $c->created_at->format('Ymd') . '-' . str_pad($c->id, 4, '0', STR_PAD_LEFT));
+            $tkt = $c->ticket_number ?: ('TKT-'.$c->created_at->format('Ymd').'-'.str_pad($c->id, 4, '0', STR_PAD_LEFT));
             $maskedTicket = preg_replace('/([A-Za-z0-9]{4,6})$/', '******', $tkt);
-            $excerpt = $c->subject ? ($c->subject . ' - ' . Str::limit($c->message, 60)) : Str::limit($c->message, 80);
+            $excerpt = $c->subject ? ($c->subject.' - '.Str::limit($c->message, 60)) : Str::limit($c->message, 80);
 
             $publicList->push([
-                'id' => 'comp_' . $c->id,
+                'id' => 'comp_'.$c->id,
                 'full_ticket' => $tkt,
                 'ticket_number' => $maskedTicket,
                 'type' => 'Umum',
                 'type_color' => 'teal',
                 'content' => $excerpt,
-                'status' => match($c->status) {
+                'status' => match ($c->status) {
                     'selesai' => 'Selesai',
                     'diproses' => 'Diproses',
                     default => 'Pending'
@@ -898,13 +901,13 @@ class PublicInformationController extends Controller
         foreach ($wbsReports as $w) {
             $maskedTicket = preg_replace('/([A-Za-z0-9]{4,6})$/', '******', $w->ticket_number);
             $publicList->push([
-                'id' => 'wbs_' . $w->id,
+                'id' => 'wbs_'.$w->id,
                 'full_ticket' => $w->ticket_number,
                 'ticket_number' => $maskedTicket,
                 'type' => 'WBS',
                 'type_color' => 'rose',
                 'content' => Str::limit($w->chronology, 80),
-                'status' => match($w->status) {
+                'status' => match ($w->status) {
                     'selesai' => 'Selesai',
                     'ditindaklanjuti', 'verifikasi' => 'Diproses',
                     'ditolak' => 'Ditolak',
@@ -920,13 +923,13 @@ class PublicInformationController extends Controller
         foreach ($coiReports as $co) {
             $maskedTicket = preg_replace('/([A-Za-z0-9]{4,6})$/', '******', $co->ticket_number);
             $publicList->push([
-                'id' => 'coi_' . $co->id,
+                'id' => 'coi_'.$co->id,
                 'full_ticket' => $co->ticket_number,
                 'ticket_number' => $maskedTicket,
                 'type' => 'Konflik',
                 'type_color' => 'amber',
                 'content' => Str::limit($co->chronology, 80),
-                'status' => match($co->status) {
+                'status' => match ($co->status) {
                     'selesai' => 'Selesai',
                     'ditindaklanjuti', 'verifikasi' => 'Diproses',
                     'ditolak' => 'Ditolak',
@@ -942,9 +945,9 @@ class PublicInformationController extends Controller
 
         // Paginate secara manual
         $perPage = 10;
-        $page = \Illuminate\Pagination\Paginator::resolveCurrentPage('page') ?: 1;
+        $page = Paginator::resolveCurrentPage('page') ?: 1;
         $sliced = $sorted->slice(($page - 1) * $perPage, $perPage)->values();
-        $paginatedReports = new \Illuminate\Pagination\LengthAwarePaginator(
+        $paginatedReports = new LengthAwarePaginator(
             $sliced,
             $sorted->count(),
             $perPage,
@@ -962,171 +965,4 @@ class PublicInformationController extends Controller
             'reports' => $paginatedReports,
         ]);
     }
-
-    public function upg()
-    {
-        $page = Page::where('slug', 'unit-pengendalian-gratifikasi')->first();
-        $upgData = \App\Modules\Content\Services\UpgDataService::getData($page);
-        $docCounts = \App\Models\UpgDocument::where('is_active', true)
-            ->selectRaw('category_slug, COUNT(*) as total')
-            ->groupBy('category_slug')
-            ->pluck('total', 'category_slug');
-
-        return view('public.aduan.upg', compact('page', 'upgData', 'docCounts'));
-    }
-
-    public function upgCategory(Request $request, string $slug)
-    {
-        $page = Page::where('slug', 'unit-pengendalian-gratifikasi')->first();
-        $upgData = \App\Modules\Content\Services\UpgDataService::getData($page);
-        $card = \App\Modules\Content\Services\UpgDataService::findCard($upgData, $slug);
-
-        abort_unless($card, 404);
-
-        $search = trim((string) $request->query('q', ''));
-        $year = $request->query('tahun');
-
-        $documentsQuery = \App\Models\UpgDocument::where('category_slug', $slug)
-            ->where('is_active', true);
-
-        if ($search !== '') {
-            $like = '%' . $search . '%';
-            $documentsQuery->where(function ($q) use ($like) {
-                $q->where('title', 'like', $like)
-                    ->orWhere('document_number', 'like', $like)
-                    ->orWhere('description', 'like', $like);
-            });
-        }
-
-        if ($year !== null && $year !== '') {
-            $documentsQuery->where('year', (int) $year);
-        }
-
-        $documents = $documentsQuery
-            ->orderByDesc('year')
-            ->orderBy('sort_order')
-            ->latest('id')
-            ->paginate(10)
-            ->withQueryString();
-
-        $availableYears = \App\Models\UpgDocument::where('category_slug', $slug)
-            ->where('is_active', true)
-            ->whereNotNull('year')
-            ->distinct()
-            ->orderByDesc('year')
-            ->pluck('year');
-
-        $driveFolderId = \App\Modules\Content\Services\UpgDataService::extractDriveFolderId($card['url'] ?? null);
-        $googleFormEmbedUrl = \App\Modules\Content\Services\UpgDataService::extractGoogleFormEmbedUrl($card['url'] ?? null);
-
-        return view('public.aduan.upg-category', compact(
-            'page',
-            'upgData',
-            'card',
-            'documents',
-            'availableYears',
-            'search',
-            'year',
-            'driveFolderId',
-            'googleFormEmbedUrl'
-        ));
-    }
-
-    public function upgDocumentPreview(\App\Models\UpgDocument $document)
-    {
-        abort_unless($document->is_active && $document->file_path, 404);
-        $disk = \Illuminate\Support\Facades\Storage::disk('public');
-        abort_unless($disk->exists($document->file_path), 404);
-
-        $fullPath = $disk->path($document->file_path);
-        $safeName = \Illuminate\Support\Str::slug($document->title) . '.pdf';
-
-        return response()->file($fullPath, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $safeName . '"',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
-    }
-
-    public function upgDocumentDownload(\App\Models\UpgDocument $document)
-    {
-        abort_unless($document->is_active && $document->file_path, 404);
-        $disk = \Illuminate\Support\Facades\Storage::disk('public');
-        abort_unless($disk->exists($document->file_path), 404);
-
-        $safeName = \Illuminate\Support\Str::slug($document->title) . '.pdf';
-
-        return $disk->download($document->file_path, $safeName);
-    }
-
-    public function storeGratificationReport(Request $request)
-    {
-        $validated = $request->validate([
-            'recipient_name' => ['required', 'string', 'max:255'],
-            'recipient_nik_nip' => ['required', 'string', 'max:100'],
-            'recipient_birth_place' => ['required', 'string', 'max:120'],
-            'recipient_birth_date' => ['required', 'date'],
-            'recipient_address' => ['required', 'string', 'max:1000'],
-            'recipient_position' => ['required', 'string', 'max:255'],
-
-            'receipt_location' => ['nullable', 'string', 'max:255'],
-            'receipt_date' => ['required', 'date'],
-            'gratification_type' => ['required', 'string', 'max:255'],
-            'gratification_description' => ['required', 'string', 'max:2000'],
-            'estimated_value' => ['nullable', 'string', 'max:120'],
-
-            'giver_name' => ['required', 'string', 'max:255'],
-            'giver_address' => ['required', 'string', 'max:1000'],
-            'giver_institution' => ['required', 'string', 'max:255'],
-            'relationship' => ['required', 'string', 'max:255'],
-            'giving_reason' => ['required', 'string', 'max:2000'],
-
-            'chronology' => ['required', 'string', 'max:5000'],
-            'follow_up' => ['required', 'string', 'max:3000'],
-            'has_attachment' => ['required', 'in:0,1'],
-            'attachment_note' => ['nullable', 'string', 'max:255'],
-            'attachment_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:1024'],
-        ], [
-            'required' => 'Kolom ini wajib diisi.',
-            'date' => 'Format tanggal tidak valid.',
-            'attachment_file.mimes' => 'Lampiran harus berupa PDF atau gambar (JPG, PNG, WEBP).',
-            'attachment_file.max' => 'Ukuran file lampiran maksimal 1 MB.',
-        ]);
-
-        $attachmentPath = null;
-        if ($request->boolean('has_attachment') && $request->hasFile('attachment_file')) {
-            $attachmentPath = $request->file('attachment_file')->store('gratification-reports', 'public');
-        }
-
-        $report = \App\Models\GratificationReport::create([
-            'ticket_number' => \App\Models\GratificationReport::generateTicketNumber(),
-            'recipient_name' => $validated['recipient_name'],
-            'recipient_nik_nip' => $validated['recipient_nik_nip'],
-            'recipient_birth_place' => $validated['recipient_birth_place'],
-            'recipient_birth_date' => $validated['recipient_birth_date'],
-            'recipient_address' => $validated['recipient_address'],
-            'recipient_position' => $validated['recipient_position'],
-            'receipt_location' => $validated['receipt_location'] ?? null,
-            'receipt_date' => $validated['receipt_date'],
-            'gratification_type' => $validated['gratification_type'],
-            'gratification_description' => $validated['gratification_description'],
-            'estimated_value' => $validated['estimated_value'] ?? null,
-            'giver_name' => $validated['giver_name'],
-            'giver_address' => $validated['giver_address'],
-            'giver_institution' => $validated['giver_institution'],
-            'relationship' => $validated['relationship'],
-            'giving_reason' => $validated['giving_reason'],
-            'chronology' => $validated['chronology'],
-            'follow_up' => $validated['follow_up'],
-            'has_attachment' => $request->boolean('has_attachment'),
-            'attachment_note' => $request->boolean('has_attachment') ? ($validated['attachment_note'] ?? null) : null,
-            'attachment_path' => $attachmentPath,
-            'status' => 'baru',
-        ]);
-
-        return redirect()
-            ->route('aduan.upg.category', 'lapor-penerimaan-gratifikasi')
-            ->with('gratification_ticket', $report->ticket_number);
-    }
-
 }
