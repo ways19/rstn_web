@@ -189,7 +189,7 @@
         </div>
 
         <!-- KOLOM KANAN (5 Kolom): Form Tindak Lanjut SPI & Status -->
-        <div class="md:col-span-5 space-y-4">
+        <div class="md:col-span-5 space-y-4 md:sticky md:top-20">
             
             <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-5">
                 

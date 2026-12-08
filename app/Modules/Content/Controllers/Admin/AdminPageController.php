@@ -29,7 +29,19 @@ class AdminPageController extends Controller
     {
         $pages = $this->pageService->getAll()
             ->sortBy(function ($page) {
-                return match ($page->slug) {
+                $category = strtolower(trim((string) $page->category));
+                $categoryRank = match ($category) {
+                    'profil', 'profil rs' => 10,
+                    'berita' => 20,
+                    'ppid' => 30,
+                    'informasi' => 40,
+                    'aduan' => 50,
+                    'media' => 60,
+                    default => 70,
+                };
+
+                $slugRank = match ($page->slug) {
+                    // PPID
                     'profil-ppid' => 1,
                     'sk-tim-ppid' => 2,
                     'struktur-ppid' => 3,
@@ -39,9 +51,37 @@ class AdminPageController extends Controller
                     'informasi-serta-merta' => 7,
                     'informasi-setiap-saat' => 8,
                     'informasi-dikecualikan' => 9,
-                    default => 99,
+                    'permintaan-informasi' => 10,
+                    'pengajuan-keberatan' => 11,
+                    'lacak-permohonan' => 12,
+                    'statistik-permohonan-informasi' => 13,
+                    // Informasi
+                    'rujukan-gawat-darurat' => 1,
+                    'alur-pendaftaran' => 2,
+                    'tata-tertib-jam-berkunjung' => 3,
+                    'faq' => 4,
+                    'diklat' => 5,
+                    'pendidikan-pelatihan' => 6,
+                    'fasilitas' => 7,
+                    'akreditasi' => 8,
+                    'dokumentasi' => 9,
+                    'indikator-mutu' => 10,
+                    'zona-integritas' => 11,
+                    // Aduan
+                    'pengaduan-online-pasien' => 1,
+                    'lapor-benturan-kepentingan' => 2,
+                    'whistle-blowing-system' => 3,
+                    'unit-pengendalian-gratifikasi' => 4,
+                    // Media
+                    'media/edukasi-kesehatan', 'edukasi-kesehatan' => 1,
+                    'media/galeri', 'galeri-foto-video' => 2,
+                    'media/perpustakaan', 'perpustakaan' => 3,
+                    default => 999,
                 };
-            });
+
+                return sprintf('%02d-%s-%04d-%06d', $categoryRank, $category, $slugRank, (int) $page->id);
+            })
+            ->values();
 
         $documents = $this->documentService->getAll()
             ->sortBy([

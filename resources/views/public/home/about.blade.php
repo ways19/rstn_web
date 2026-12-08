@@ -217,49 +217,57 @@
     </section>
 
     {{-- 5. VISI & MISI RUMAH SAKIT --}}
-    <section id="visi-misi" class="py-8 sm:py-12 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 scroll-mt-20">
+    <section id="visi-misi" class="py-6 sm:py-8 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 scroll-mt-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8 space-y-2">
+            <div class="text-center max-w-2xl mx-auto mb-4 sm:mb-5 space-y-1">
                 <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">Visi &amp; Misi Rumah Sakit</h2>
                 <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">Landasan utama bagi seluruh civitas hospitalia dalam memberikan pelayanan kesehatan.</p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <!-- Visi Card -->
-                <div class="bg-gradient-to-br from-teal-50/80 via-white to-white dark:from-slate-800 dark:via-slate-800 dark:to-slate-800 p-6 sm:p-8 rounded-3xl shadow-sm border border-teal-100 dark:border-slate-700 flex flex-col justify-between">
+                <div class="bg-gradient-to-br from-teal-50/80 via-white to-white dark:from-slate-800 dark:via-slate-800 dark:to-slate-800 p-5 sm:p-6 rounded-3xl shadow-sm border border-teal-100 dark:border-slate-700 flex flex-col justify-between">
                     <div>
-                        <div class="w-12 h-12 rounded-2xl bg-teal-100/80 dark:bg-teal-900/60 text-[#007b83] dark:text-teal-300 flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                            </svg>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-teal-100/80 dark:bg-teal-900/60 text-[#007b83] dark:text-teal-300 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold text-[#007b83] dark:text-teal-400 uppercase tracking-wider block leading-none">Visi Rumah Sakit</span>
+                                <h3 class="text-lg font-black text-slate-900 dark:text-slate-100 mt-1 leading-tight">Arah Jangka Panjang</h3>
+                            </div>
                         </div>
-                        <span class="text-xs font-bold text-[#007b83] dark:text-teal-400 uppercase tracking-wider">Visi Rumah Sakit</span>
-                        <h3 class="text-xl font-black text-slate-900 dark:text-slate-100 mt-1 mb-4">Arah Jangka Panjang</h3>
-                        <p class="text-base sm:text-xl text-slate-800 dark:text-slate-200 leading-relaxed font-black italic">
+                        <p class="text-base sm:text-lg text-slate-800 dark:text-slate-200 leading-relaxed font-black italic">
                             “{{ $profile['vision'] }}”
                         </p>
                     </div>
                     
-                    <div class="mt-6 pt-6 border-t border-teal-100 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400">
+                    <div class="mt-4 pt-3.5 border-t border-teal-100 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400">
                         Menjadi landasan komitmen bagi seluruh aparatur dan civitas hospitalia RSUD R.A.A. Tjokronegoro.
                     </div>
                 </div>
 
                 <!-- Misi Card -->
-                <div class="bg-white dark:bg-slate-800 p-8 sm:p-10 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+                <div class="bg-white dark:bg-slate-800 p-5 sm:p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
                     <div>
-                        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                            </svg>
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold text-[#007b83] dark:text-teal-400 uppercase tracking-wider block leading-none">Misi Rumah Sakit</span>
+                                <h3 class="text-lg font-black text-slate-900 dark:text-slate-100 mt-1 leading-tight">Pilar Pelaksanaan</h3>
+                            </div>
                         </div>
-                        <span class="text-xs font-bold text-[#007b83] dark:text-teal-400 uppercase tracking-wider">Misi Rumah Sakit</span>
-                        <h3 class="text-xl font-black text-slate-900 dark:text-slate-100 mt-1 mb-4">Pilar Pelaksanaan</h3>
-                        <ul class="space-y-3.5 text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                        <ul class="space-y-2.5 text-slate-600 dark:text-slate-300 text-sm leading-snug">
                             @foreach($profile['missions'] as $idx => $mission)
-                                <li class="flex items-start gap-3">
-                                    <span class="w-6 h-6 rounded-full bg-teal-50 dark:bg-teal-900/50 text-[#007b83] dark:text-teal-300 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">{{ $idx + 1 }}</span>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="w-5 h-5 rounded-full bg-teal-50 dark:bg-teal-900/50 text-[#007b83] dark:text-teal-300 flex items-center justify-center font-bold text-[11px] shrink-0 mt-0.5">{{ $idx + 1 }}</span>
                                     <span>{{ $mission }}</span>
                                 </li>
                             @endforeach
@@ -271,62 +279,52 @@
     </section>
 
     {{-- 6. TUGAS POKOK & FUNGSI RSUD R.A.A. TJOKRONEGORO --}}
-    <section id="tugas-fungsi" class="pt-8 sm:pt-12 pb-8 sm:pb-12 bg-slate-50 dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-
-            {{-- Header & Pengantar --}}
-            <div class="max-w-3xl space-y-1.5">
-                <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">Tugas Pokok &amp; Fungsi</h2>
-                @if(! empty($profile['tugas_intro']))
-                    <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
-                        {{ $profile['tugas_intro'] }}
-                    </p>
-                @endif
+    <section id="tugas-fungsi" class="py-6 sm:py-8 bg-slate-50 dark:bg-slate-950 border-b border-slate-100 dark:border-slate-800 scroll-mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+            <div class="text-center max-w-2xl mx-auto space-y-1">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">Tugas Pokok &amp; Fungsi</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm">
+                    Peran dan fungsi utama RSUD R.A.A. Tjokronegoro Kabupaten Purworejo.
+                </p>
             </div>
 
-            {{-- Kartu Utama: TUGAS POKOK --}}
-            <div class="bg-gradient-to-r from-[#005b64] to-[#007b83] rounded-3xl p-6 sm:p-7 text-white shadow-sm relative overflow-hidden">
-                <div class="relative z-10 space-y-3">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-extrabold uppercase tracking-wider text-teal-100">
-                        Tugas Pokok
-                    </span>
-                    <p class="text-sm sm:text-base font-medium text-white leading-relaxed max-w-4xl">
-                        {{ $profile['tugas_pokok'] }}
-                    </p>
-                </div>
-            </div>
-
-            {{-- Kartu Daftar: FUNGSI RSUD R.A.A. TJOKRONEGORO --}}
-            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs p-6 sm:p-8 space-y-5">
-                <div class="pb-3.5 border-b-2 border-[#007b83]/25 dark:border-teal-800/70 space-y-1">
-                    <h3 class="text-sm sm:text-base font-black text-slate-900 dark:text-white uppercase tracking-wide">
-                        {{ $profile['fungsi_title'] }}
-                    </h3>
-                    @if(! empty($profile['fungsi_intro']))
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                            {{ $profile['fungsi_intro'] }}
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
+                {{-- Bagian Atas: Tugas Pokok --}}
+                <div class="p-5 sm:p-6 text-white" style="background: linear-gradient(90deg, #00555e, #007b83);">
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-4">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-extrabold uppercase tracking-wider text-white shrink-0 self-start">
+                            Tugas Pokok
+                        </span>
+                        <p class="text-xs sm:text-sm font-medium text-white/95 leading-relaxed">
+                            {{ $profile['tugas_pokok'] }}
                         </p>
-                    @endif
+                    </div>
                 </div>
 
-                @php
-                    $fungsiItems = is_array($profile['fungsi_items'] ?? null) ? array_values($profile['fungsi_items']) : [];
-                @endphp
+                {{-- Bagian Bawah: Daftar Fungsi --}}
+                <div class="p-5 sm:p-6 space-y-3.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-[#007b83] dark:text-teal-400">
+                        Fungsi Rumah Sakit
+                    </div>
 
-                <ol class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3.5">
-                    @foreach($fungsiItems as $idx => $fungsiText)
-                        <li class="flex items-start gap-3">
-                            <span class="w-6 h-6 mt-0.5 rounded-full bg-teal-50 dark:bg-teal-950/80 text-[#007b83] dark:text-teal-300 border border-teal-200/80 dark:border-teal-800 font-bold text-xs flex items-center justify-center shrink-0">
-                                {{ chr(97 + ($idx % 26)) }}
-                            </span>
-                            <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                                {{ $fungsiText }}
-                            </span>
-                        </li>
-                    @endforeach
-                </ol>
+                    @php
+                        $fungsiItems = is_array($profile['fungsi_items'] ?? null) ? array_values($profile['fungsi_items']) : [];
+                    @endphp
+
+                    <ol class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
+                        @foreach($fungsiItems as $idx => $fungsiText)
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 mt-0.5 rounded-full bg-teal-50 dark:bg-teal-950/80 text-[#007b83] dark:text-teal-300 border border-teal-200/80 dark:border-teal-800 font-bold text-[11px] flex items-center justify-center shrink-0">
+                                    {{ chr(97 + ($idx % 26)) }}
+                                </span>
+                                <span class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-snug">
+                                    {{ $fungsiText }}
+                                </span>
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
             </div>
-
         </div>
     </section>
 

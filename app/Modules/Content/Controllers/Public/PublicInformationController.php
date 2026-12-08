@@ -77,6 +77,16 @@ class PublicInformationController extends Controller
     }
 
     /**
+     * Zona Integritas dan dokumen bukti dukung.
+     */
+    public function zonaIntegritas()
+    {
+        $data = \App\Modules\Content\Services\ZonaIntegritasDataService::get();
+
+        return view('public.information.zona-integritas', compact('data'));
+    }
+
+    /**
      * Indikator Nasional Mutu (INM)
      */
     public function qualityIndicators()
@@ -803,6 +813,57 @@ class PublicInformationController extends Controller
                     ];
                 }
             }
+
+            // 4. Cari di Laporan Penerimaan Gratifikasi (UPG)
+            if (!$searchResult) {
+                $upg = \App\Models\GratificationReport::where('ticket_number', $ticket)
+                    ->orWhere('ticket_number', $upperTicket)
+                    ->first();
+
+                if ($upg) {
+                    $status = $upg->status;
+                    $step = match($status) {
+                        'selesai', 'ditolak' => 3,
+                        'ditindaklanjuti', 'verifikasi' => 2,
+                        default => 1,
+                    };
+
+                    $ext = $upg->attachment_path ? strtolower(pathinfo($upg->attachment_path, PATHINFO_EXTENSION)) : '';
+
+                    $searchResult = [
+                        'type' => 'UPG',
+                        'type_label' => 'Laporan Penerimaan Gratifikasi (UPG)',
+                        'ticket_number' => $upg->ticket_number,
+                        'created_at' => $upg->created_at,
+                        'updated_at' => $upg->handled_at ?: $upg->updated_at,
+                        'category' => $upg->gratification_type,
+                        'subject' => 'Laporan Gratifikasi: ' . $upg->gratification_type,
+                        'content' => $upg->chronology,
+                        'status' => $status,
+                        'step' => $step,
+                        'status_label' => match($status) {
+                            'selesai' => 'Selesai Ditindaklanjuti',
+                            'ditindaklanjuti' => 'Sedang Ditindaklanjuti Tim UPG',
+                            'verifikasi' => 'Sedang Diverifikasi Tim UPG',
+                            'ditolak' => 'Laporan Ditolak / Tidak Memenuhi Syarat',
+                            default => 'Laporan Masuk (Menunggu Verifikasi)'
+                        },
+                        'status_badge' => match($status) {
+                            'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            'ditindaklanjuti', 'verifikasi' => 'bg-sky-50 text-sky-700 border-sky-200',
+                            'ditolak' => 'bg-rose-50 text-rose-700 border-rose-200',
+                            default => 'bg-amber-50 text-amber-700 border-amber-200'
+                        },
+                        'reply' => $upg->admin_notes,
+                        'reply_title' => 'Catatan & Tindak Lanjut Tim Unit Pengendalian Gratifikasi (UPG)',
+                        'reply_by' => 'Tim UPG RSUD R.A.A. Tjokronegoro',
+                        'attachment_url' => $upg->attachment_path ? asset('storage/' . ltrim($upg->attachment_path, '/')) : null,
+                        'attachment_filename' => $upg->attachment_path ? basename($upg->attachment_path) : null,
+                        'is_image' => in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true),
+                        'is_pdf' => $ext === 'pdf',
+                    ];
+                }
+            }
         }
 
         // Ambil Data Aduan Publik Terbaru & Sedang Ditangani (Transparansi Pelayanan)
@@ -1024,12 +1085,12 @@ class PublicInformationController extends Controller
             'follow_up' => ['required', 'string', 'max:3000'],
             'has_attachment' => ['required', 'in:0,1'],
             'attachment_note' => ['nullable', 'string', 'max:255'],
-            'attachment_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'attachment_file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:1024'],
         ], [
             'required' => 'Kolom ini wajib diisi.',
             'date' => 'Format tanggal tidak valid.',
             'attachment_file.mimes' => 'Lampiran harus berupa PDF atau gambar (JPG, PNG, WEBP).',
-            'attachment_file.max' => 'Ukuran file lampiran maksimal 10 MB.',
+            'attachment_file.max' => 'Ukuran file lampiran maksimal 1 MB.',
         ]);
 
         $attachmentPath = null;

@@ -170,6 +170,7 @@ class ModuleAndMenuSeeder extends Seeder
         Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Tata Tertib Jam Berkunjung', 'url' => '/tata-tertib-jam-berkunjung', 'order' => 3]);
         Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'FAQ', 'url' => '/faq', 'order' => 4]);
         Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Pendidikan & Pelatihan (Diklat)', 'url' => '/diklat', 'order' => 5]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Zona Integritas', 'url' => '/zona-integritas', 'order' => 6]);
 
         // 5. PPID
 

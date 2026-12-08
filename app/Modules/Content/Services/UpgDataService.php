@@ -12,7 +12,7 @@ class UpgDataService
     public static function defaults(): array
     {
         return [
-            'intro' => 'Unit Pengendalian Gratifikasi (UPG) RSUD R.A.A. Tjokronegoro Purworejo berkomitmen mewujudkan pelayanan kesehatan yang bersih, transparan, dan bebas dari praktik gratifikasi.',
+            'intro' => 'Layanan dokumen resmi dan pelaporan gratifikasi menuju rumah sakit yang bersih dan transparan.',
             'cards' => [
                 [
                     'slug' => 'laporan-gratifikasi',

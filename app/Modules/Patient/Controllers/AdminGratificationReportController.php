@@ -81,6 +81,20 @@ class AdminGratificationReportController extends Controller
             ->with('success', 'Laporan gratifikasi berhasil dihapus.');
     }
 
+    public function previewAttachment(GratificationReport $gratificationReport)
+    {
+        abort_unless($gratificationReport->attachment_path, 404);
+        $disk = Storage::disk('public');
+        abort_unless($disk->exists($gratificationReport->attachment_path), 404);
+
+        $fullPath = $disk->path($gratificationReport->attachment_path);
+
+        return response()->file($fullPath, [
+            'Content-Disposition' => 'inline',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function downloadAttachment(GratificationReport $gratificationReport)
     {
         abort_unless($gratificationReport->attachment_path, 404);

@@ -81,6 +81,11 @@ Route::get(
 )->name('information.faq');
 
 Route::get(
+    '/zona-integritas',
+    [PublicInformationController::class, 'zonaIntegritas']
+)->name('information.zona-integritas');
+
+Route::get(
     '/indikator-mutu',
     [PublicInformationController::class, 'qualityIndicators']
 )->name('information.quality-indicators');
@@ -635,3 +640,18 @@ Route::prefix('admin')->middleware(['auth', 'can:manage_pages'])->name('admin.')
     Route::put('si-putri/{archive}', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'update'])->name('siputri.update');
     Route::delete('si-putri/{archive}', [\App\Modules\Content\Controllers\Admin\AdminSiPutriController::class, 'destroy'])->name('siputri.destroy');
 });
+
+Route::prefix('admin')
+    ->middleware(['auth', 'can:manage_settings'])
+    ->name('admin.')
+    ->group(function () {
+        Route::get(
+            'zona-integritas',
+            [\App\Modules\Content\Controllers\Admin\AdminZonaIntegritasController::class, 'edit']
+        )->name('zona-integritas.edit');
+
+        Route::put(
+            'zona-integritas',
+            [\App\Modules\Content\Controllers\Admin\AdminZonaIntegritasController::class, 'update']
+        )->name('zona-integritas.update');
+    });

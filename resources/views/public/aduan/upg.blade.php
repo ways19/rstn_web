@@ -5,12 +5,20 @@
     <x-page-header
         :title="$page->title ?? 'Unit Pengendalian Gratifikasi'"
         :description="$upgData['intro']"
-        :breadcrumbs="[
-            ['label' => 'Beranda', 'url' => route('home')],
-            ['label' => 'Aduan', 'url' => null],
-            ['label' => 'Unit Pengendalian Gratifikasi', 'url' => null],
-        ]"
     />
+
+    {{-- Breadcrumb Dinamis --}}
+    <div class="bg-slate-50 dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <nav class="flex items-center gap-2 py-2.5 sm:py-3 text-xs sm:text-sm" aria-label="Breadcrumb">
+                <a href="{{ route('home') }}" class="font-medium text-slate-500 hover:text-[#007b83] transition">Beranda</a>
+                <span class="text-slate-300 dark:text-slate-600">&rsaquo;</span>
+                <a href="{{ route('aduan.pengaduan.online.pasien') }}" class="font-medium text-slate-500 hover:text-[#007b83] transition">Aduan</a>
+                <span class="text-slate-300 dark:text-slate-600">&rsaquo;</span>
+                <span class="font-semibold text-[#007b83] dark:text-teal-400">{{ $page->title ?? 'Unit Pengendalian Gratifikasi' }}</span>
+            </nav>
+        </div>
+    </div>
 
     @php
         $themes = [
@@ -41,7 +49,7 @@
         ];
     @endphp
 
-    <section class="py-10 sm:py-12 bg-slate-50/70 dark:bg-slate-950 min-h-[55vh]">
+    <section class="pt-5 sm:pt-6 pb-10 sm:pb-12 bg-slate-50/70 dark:bg-slate-950 min-h-[55vh]">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
             <!-- 4 Kartu Layanan & Dokumen UPG -->

@@ -71,11 +71,11 @@
                                     </p>
                                 </div>
                                 <div class="pt-3 mt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
+                                    <span class="text-[11px] text-slate-400 dark:text-slate-500">PKRS RSUD</span>
                                     <a href="{{ route('education.detail', $item->slug) }}" class="text-xs font-semibold text-[#007b83] dark:text-teal-400 group-hover:underline inline-flex items-center space-x-1">
                                         <span>Baca Edukasi</span>
                                         <span>&rarr;</span>
                                     </a>
-                                    <span class="text-[11px] text-slate-400 dark:text-slate-500">PKRS RSUD</span>
                                 </div>
                             </div>
                         </article>

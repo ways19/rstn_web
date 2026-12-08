@@ -17,7 +17,7 @@
         @if ($currentTab === 'pages')
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p id="pageSearchResult" class="min-w-0 flex-1 text-xs text-slate-500">
-                    Kelola seluruh konten halaman statis, informasi publik, diklat, PPID, dan aduan ({{ $pages->count() }} halaman).
+                    Kelola seluruh konten halaman statis, informasi publik, diklat, PPID, dan aduan ({{ $pages->count() + 2 + (auth()->user()->can('manage_settings') ? 1 : 0) }} halaman).
                 </p>
 
                 <div class="flex shrink-0 flex-nowrap items-center gap-2">
@@ -38,7 +38,7 @@
                         class="h-9 shrink-0 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-700 shadow-xs outline-none transition focus:border-[#007b83] focus:ring-2 focus:ring-[#007b83]/10"
                     >
                         <option value="">Semua Kategori</option>
-                        @foreach($pages->pluck('category')->push('Berita')->filter()->unique()->sort() as $category)
+                        @foreach($pages->pluck('category')->push('Informasi')->push('Berita')->filter()->unique()->sort() as $category)
                             <option value="{{ strtolower(trim($category)) }}">
                                 {{ $category }}
                             </option>
@@ -173,6 +173,11 @@
                                 </td>
                             </tr>
 
+                            @php
+                                $lastInformasiId = $pages->filter(fn ($p) => strtolower(trim((string) $p->category)) === 'informasi')->last()?->id;
+                                $zonaRendered = false;
+                            @endphp
+
                             @forelse($pages as $page)
                                 @php
                                     $previewUrl = match($page->slug) {
@@ -262,6 +267,39 @@
                                         </div>
                                     </td>
                                 </tr>
+
+                                @if(!$zonaRendered && $lastInformasiId && $page->id === $lastInformasiId)
+                                    @php $zonaRendered = true; @endphp
+                                    @can('manage_settings')
+                                    <tr class="page-row hover:bg-slate-50 transition"
+                                        data-title="zona integritas pembangunan wbk wbbm"
+                                        data-slug="zona-integritas /zona-integritas"
+                                        data-category="informasi">
+                                        <td class="px-6 py-4">
+                                            <span class="font-bold text-slate-900 block">Zona Integritas</span>
+                                            <span class="text-[11px] text-slate-400">/zona-integritas</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">Informasi</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Aktif</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                                            <div class="inline-flex items-center justify-end gap-2">
+                                                <a href="{{ route('information.zona-integritas') }}" target="_blank" title="Pratinjau Halaman" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-700 text-xs font-semibold shadow-2xs transition">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                                    <span>Pratinjau</span>
+                                                </a>
+                                                <a href="{{ route('admin.zona-integritas.edit') }}" title="Edit Zona Integritas" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-teal-200 bg-teal-50 text-[#007b83] hover:bg-[#007b83] hover:border-[#007b83] hover:text-white text-xs font-bold shadow-2xs transition">
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                                    <span>Edit</span>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    @endcan
+                                @endif
                             @empty
                                 <tr>
                                     <td colspan="4" class="px-6 py-10 text-center text-xs text-slate-500">
@@ -269,6 +307,38 @@
                                     </td>
                                 </tr>
                             @endforelse
+
+                            @if(!$zonaRendered)
+                            @can('manage_settings')
+                            <tr class="page-row hover:bg-slate-50 transition"
+                                data-title="zona integritas pembangunan wbk wbbm"
+                                data-slug="zona-integritas /zona-integritas"
+                                data-category="informasi">
+                                <td class="px-6 py-4">
+                                    <span class="font-bold text-slate-900 block">Zona Integritas</span>
+                                    <span class="text-[11px] text-slate-400">/zona-integritas</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700">Informasi</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">Aktif</span>
+                                </td>
+                                <td class="px-6 py-4 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <a href="{{ route('information.zona-integritas') }}" target="_blank" title="Pratinjau Halaman" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-700 text-xs font-semibold shadow-2xs transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                            <span>Pratinjau</span>
+                                        </a>
+                                        <a href="{{ route('admin.zona-integritas.edit') }}" title="Edit Zona Integritas" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-teal-200 bg-teal-50 text-[#007b83] hover:bg-[#007b83] hover:border-[#007b83] hover:text-white text-xs font-bold shadow-2xs transition">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                            <span>Edit</span>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endcan
+                            @endif
 
                             <tr id="pageNoResult" class="hidden">
                                 <td colspan="4" class="px-6 py-10 text-center">

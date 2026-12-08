@@ -21,7 +21,7 @@
                  readerDownload: '',
                  openReader(title, url, downloadUrl) {
                      this.readerTitle = title || 'Pratinjau Dokumen';
-                     this.readerUrl = url || '';
+                     this.readerUrl = url ? (url + (url.includes('#') ? '&' : '#') + 'view=FitH') : '';
                      this.readerDownload = downloadUrl || '';
                      this.readerLoading = true;
                      this.readerOpen = true;
@@ -36,9 +36,9 @@
              }"
              @keydown.escape.window="if (readerOpen) closeReader()">
 
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            {{-- Navigasi Kembali & Header Kategori (Ringkas & Bersih) --}}
+            {{-- Navigasi Kembali, Header Ringkas & Tab Segmented Rapi --}}
             <div class="space-y-4">
                 <a href="{{ route('aduan.upg') }}"
                    class="inline-flex items-center gap-1.5 text-xs font-bold text-[#007b83] hover:text-[#00555e] transition">
@@ -46,25 +46,29 @@
                     <span>Kembali ke Unit Pengendalian Gratifikasi</span>
                 </a>
 
-                <div class="space-y-1">
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                {{-- Kartu Judul Ringkas dengan Aksen Teal --}}
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 px-5 sm:px-6 py-5 shadow-2xs border-l-4"
+                     style="border-left-color: #007b83;">
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                         {{ $card['title'] }}
                     </h1>
                     @if(!empty($card['description']))
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
                             {{ $card['description'] }}
                         </p>
                     @endif
                 </div>
 
-                {{-- Tab navigasi minimalis antar kategori UPG --}}
-                <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 dark:border-slate-800 pb-3">
+                {{-- Segmented Tab Bar Terbungkus Rapi --}}
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-1.5 shadow-2xs grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     @foreach($upgData['cards'] as $navCard)
                         @php
                             $isCurrent = ($navCard['slug'] ?? '') === ($card['slug'] ?? '');
                         @endphp
                         <a href="{{ route('aduan.upg.category', $navCard['slug']) }}"
-                           class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition {{ $isCurrent ? 'bg-[#007b83] text-white font-bold shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800' }}">
+                           class="px-3 py-2.5 rounded-xl text-xs text-center font-bold transition truncate {{ $isCurrent ? 'text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800 hover:text-[#007b83]' }}"
+                           @if($isCurrent) style="background-color: #007b83;" @endif
+                           title="{{ $navCard['title'] }}">
                             {{ $navCard['title'] }}
                         </a>
                     @endforeach
@@ -76,23 +80,49 @@
                 <div class="space-y-5" x-data="{ hasAttachment: '{{ old('has_attachment', '0') }}' }">
                     {{-- Notifikasi Berhasil --}}
                     @if(session('gratification_ticket'))
-                        <div class="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        @php $upgTicket = session('gratification_ticket'); @endphp
+                        <div x-data="{
+                                copied: false,
+                                copyTicket() {
+                                    const code = @js($upgTicket);
+                                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                                        navigator.clipboard.writeText(code).then(() => {
+                                            this.copied = true;
+                                            setTimeout(() => this.copied = false, 2000);
+                                        });
+                                    }
+                                }
+                             }"
+                             class="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div class="flex items-start gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                                     </svg>
                                 </div>
-                                <div>
+                                <div class="space-y-1">
                                     <h3 class="text-sm font-extrabold text-emerald-900 dark:text-emerald-100">Laporan Penerimaan Gratifikasi Berhasil Dikirim</h3>
-                                    <p class="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">
-                                        Terima kasih atas komitmen integritas Anda. Laporan telah dicatat dan akan segera ditindaklanjuti oleh Tim UPG RSUD R.A.A. Tjokronegoro.
+                                    <p class="text-xs text-emerald-700 dark:text-emerald-300">
+                                        Terima kasih atas komitmen integritas Anda. Simpan nomor tiket berikut untuk memantau status tindak lanjut Tim UPG.
                                     </p>
                                 </div>
                             </div>
-                            <div class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-700 text-center shrink-0">
-                                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nomor Tiket</div>
-                                <div class="text-sm font-extrabold text-emerald-700 dark:text-emerald-300 tracking-wide">{{ session('gratification_ticket') }}</div>
+                            <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
+                                <div class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-700 flex items-center justify-between sm:justify-center gap-3">
+                                    <div class="text-left sm:text-center">
+                                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nomor Tiket</div>
+                                        <div class="text-sm font-extrabold text-emerald-700 dark:text-emerald-300 tracking-wide font-mono">{{ $upgTicket }}</div>
+                                    </div>
+                                    <button type="button" @click="copyTicket()"
+                                            class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold transition cursor-pointer">
+                                        <span x-text="copied ? 'Tersalin!' : 'Salin'">Salin</span>
+                                    </button>
+                                </div>
+                                <a href="{{ route('aduan.lacak', ['ticket' => $upgTicket]) }}"
+                                   class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#007b83] hover:bg-[#00555e] text-white text-xs font-bold shadow-2xs transition">
+                                    <span>Lacak Status Tiket</span>
+                                    <span>&rarr;</span>
+                                </a>
                             </div>
                         </div>
                     @endif
@@ -277,7 +307,7 @@
                                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:border-[#007b83] focus:bg-white">
                                         </div>
                                         <div>
-                                            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Unggah File Lampiran (PDF / Gambar, Maks. 10 MB)</label>
+                                            <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Unggah File Lampiran (PDF / Gambar, Maks. 1 MB)</label>
                                             <input type="file" name="attachment_file" accept=".pdf,.jpg,.jpeg,.png,.webp"
                                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
                                         </div>
@@ -356,11 +386,14 @@
                     </div>
 
                     @if($singlePreviewUrl)
+                        @php
+                            $singleFitUrl = $singlePreviewUrl . (str_contains($singlePreviewUrl, '#') ? '&' : '#') . 'view=FitH';
+                        @endphp
                         <div class="w-full bg-slate-100 dark:bg-slate-950">
                             <iframe
-                                src="{{ $singlePreviewUrl }}"
+                                src="{{ $singleFitUrl }}"
                                 class="w-full border-0"
-                                style="height: 640px;"
+                                style="height: 540px;"
                                 title="{{ $singleDoc->title }}"
                             ></iframe>
                         </div>
@@ -505,7 +538,7 @@
              aria-modal="true"
              aria-label="Pratinjau Dokumen UPG">
 
-            <div class="w-full max-w-5xl h-[90vh] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700 flex flex-col overflow-hidden"
+            <div class="w-full max-w-7xl h-[92vh] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700 flex flex-col overflow-hidden"
                  x-transition:enter="transition ease-out duration-200"
                  x-transition:enter-start="opacity-0 scale-95"
                  x-transition:enter-end="opacity-100 scale-100"

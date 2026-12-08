@@ -60,6 +60,7 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::get('laporan-gratifikasi/{gratificationReport}', [AdminGratificationReportController::class, 'show'])->name('gratification-reports.show');
         Route::match(['put', 'patch'], 'laporan-gratifikasi/{gratificationReport}', [AdminGratificationReportController::class, 'update'])->name('gratification-reports.update');
         Route::delete('laporan-gratifikasi/{gratificationReport}', [AdminGratificationReportController::class, 'destroy'])->name('gratification-reports.destroy');
+        Route::get('laporan-gratifikasi/{gratificationReport}/preview', [AdminGratificationReportController::class, 'previewAttachment'])->name('gratification-reports.preview');
         Route::get('laporan-gratifikasi/{gratificationReport}/download', [AdminGratificationReportController::class, 'downloadAttachment'])->name('gratification-reports.download');
 
         // Tanya Admin (Hubungi Kami)
