@@ -1,5 +1,5 @@
 <x-layouts.admin title="Detail Pesan Hubungi Kami">
-<div class="space-y-6 max-w-4xl">
+<div class="space-y-6 w-full">
 
     <!-- Header & Tombol Kembali -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

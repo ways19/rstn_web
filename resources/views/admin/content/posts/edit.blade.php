@@ -8,14 +8,14 @@
         : 'Perbarui konten berita resmi rumah sakit.';
 @endphp
 <x-layouts.admin :title="$pageTitle">
-<div class="max-w-4xl mb-4">
+<div class="w-full mb-4">
     <a href="{{ $backUrl }}"
        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl shadow-xs transition">
         &larr; {{ $backLabel }}
     </a>
 </div>
 
-<div class="max-w-4xl bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+<div class="w-full bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
     <div class="border-b border-slate-100 pb-4">
         <h2 class="text-base font-black text-slate-800">{{ $pageTitle }}</h2>
         <p class="text-xs text-slate-500 mt-0.5">{{ $pageDesc }}</p>

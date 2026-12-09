@@ -4,7 +4,7 @@
 @endphp
 
 <x-layouts.admin :title="'Edit ' . $page->title">
-    <div class="max-w-5xl space-y-5"
+    <div class="w-full space-y-5"
          x-data="{
              showHeader: false,
              activeTab: '{{ $isStructurePage ? 'structure' : 'general' }}',

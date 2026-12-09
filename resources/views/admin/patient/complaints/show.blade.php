@@ -1,5 +1,5 @@
 <x-layouts.admin title="Tindak Lanjut Aduan Pasien">
-<div class="max-w-4xl space-y-4">
+<div class="w-full space-y-4">
 
     <!-- Tombol Kembali -->
     <div>

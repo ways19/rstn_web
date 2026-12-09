@@ -1,5 +1,5 @@
 <x-layouts.admin title="Tambah Penawaran Brosur">
-<div class="w-full max-w-5xl space-y-4">
+<div class="w-full space-y-4">
     <div>
         <a href="{{ route('admin.offers.index') }}" 
            class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#007b83] transition group select-none">

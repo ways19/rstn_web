@@ -1,5 +1,5 @@
 <x-layouts.admin title="Tindak Lanjut Laporan WBS (SPI)">
-<div class="max-w-5xl space-y-4">
+<div class="w-full space-y-4">
 
     <!-- Tombol Kembali -->
     <div>

@@ -17,7 +17,7 @@
 @endphp
 
 <x-layouts.admin title="Pengaturan Umum RS">
-    <div class="max-w-3xl space-y-5"
+    <div class="w-full space-y-5"
          x-data="{
              tab: 'utama',
              extras: @js($extraContacts),

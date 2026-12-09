@@ -6,7 +6,7 @@
     $initialSource = old('photo_source', $isExternalUrl ? 'url' : 'upload');
 @endphp
 
-<div class="w-full max-w-5xl xl:max-w-6xl space-y-3">
+<div class="w-full space-y-3">
     <!-- Navigasi Kembali ke Daftar Dokter (Atas Card) -->
     <div>
         <a href="{{ route('admin.doctors.index') }}" 

@@ -16,7 +16,7 @@
 @endphp
 
 <x-layouts.admin :title="'Edit Halaman ' . $page->title">
-    <div class="max-w-4xl space-y-5">
+    <div class="w-full space-y-5">
 
         {{-- HEADER --}}
         <x-admin.page-editor-header

@@ -1,5 +1,5 @@
 <x-layouts.admin :title="$isEdit ? 'Edit Arsip SI PUTRI' : 'Tambah Arsip SI PUTRI'">
-    <div class="max-w-3xl space-y-6">
+    <div class="w-full space-y-6">
         <div class="flex items-center justify-between gap-3">
             <div>
                 <h2 class="text-lg font-bold text-slate-900 dark:text-white">

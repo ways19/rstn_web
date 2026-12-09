@@ -1,5 +1,5 @@
 <x-layouts.admin title="Edit Banner">
-<div class="w-full max-w-5xl xl:max-w-6xl space-y-4">
+<div class="w-full space-y-4">
     <!-- Navigasi Kembali ke Daftar Banner (Atas Card) -->
     <div>
         <a href="{{ route('admin.home-content.index', ['tab' => 'banners']) }}" 

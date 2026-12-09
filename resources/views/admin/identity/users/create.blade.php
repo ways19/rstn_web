@@ -1,5 +1,5 @@
 <x-layouts.admin title="Tambah Akun Petugas">
-<div class="max-w-3xl mx-auto space-y-6">
+<div class="w-full space-y-6">
     <div class="flex items-center justify-between">
         <a href="{{ route('admin.users.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center space-x-1 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
