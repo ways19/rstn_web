@@ -29,32 +29,21 @@ class InpatientTariffTest extends TestCase
         $response->assertSee('Pelayanan Gizi');
     }
 
-    public function test_admin_can_view_and_update_inpatient_tariff_via_cms(): void
+    public function test_admin_can_view_and_update_inpatient_tariff_via_pelayanan_menu(): void
     {
         $user = User::factory()->create();
-        Gate::define('manage_pages', fn (User $authUser): bool => $authUser->id === $user->id);
-
-        $page = Page::create([
-            'title' => 'Tarif Rawat Inap',
-            'slug' => 'tarif-rawat-inap',
-            'description' => 'Informasi tarif kamar rawat inap.',
-            'category' => 'Informasi',
-            'content' => 'Inpatient Tariff Structured Content',
-            'is_active' => true,
-        ]);
+        Gate::define('manage_beds', fn (User $authUser): bool => $authUser->id === $user->id);
 
         $this->actingAs($user)
-            ->get(route('admin.pages.edit', $page))
+            ->get(route('admin.inpatient-tariff.index'))
             ->assertOk()
             ->assertSee('Daftar Tarif Kamar')
+            ->assertSee('Tarif Rawat Inap')
             ->assertSee('inpatient_tariff_structured');
 
-        $response = $this->actingAs($user)->put(route('admin.pages.update', $page), [
+        $response = $this->actingAs($user)->put(route('admin.inpatient-tariff.update'), [
             'title' => 'Tarif Rawat Inap',
-            'slug' => 'tarif-rawat-inap',
             'description' => 'Informasi tarif kamar terbaru.',
-            'category' => 'Informasi',
-            'content' => 'Inpatient Tariff Structured Content',
             'is_active' => '1',
             'inpatient_tariff_structured' => '1',
             'tariff' => [
@@ -83,7 +72,7 @@ class InpatientTariffTest extends TestCase
             ],
         ]);
 
-        $response->assertRedirect(route('admin.pages.edit', $page));
+        $response->assertRedirect(route('admin.inpatient-tariff.index'));
 
         $saved = InpatientTariffDataService::get();
         $this->assertCount(1, $saved['rooms']);
@@ -96,5 +85,42 @@ class InpatientTariffTest extends TestCase
             ->assertSee('KELAS VIP BARU (ANGGREK)')
             ->assertSee('Rp. 350.000')
             ->assertSee('Visit Dokter Spesialis');
+    }
+
+    public function test_inpatient_tariff_redirects_from_pages_edit_and_is_excluded_from_pages_index(): void
+    {
+        $user = User::factory()->create();
+        Gate::define('manage_pages', fn (User $authUser): bool => $authUser->id === $user->id);
+
+        $page = Page::create([
+            'title' => 'Tarif Rawat Inap',
+            'slug' => 'tarif-rawat-inap',
+            'description' => 'Informasi tarif kamar rawat inap.',
+            'category' => 'Informasi',
+            'content' => 'Inpatient Tariff Structured Content',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('admin.pages.edit', $page))
+            ->assertRedirect(route('admin.inpatient-tariff.index'));
+
+        $this->actingAs($user)
+            ->get(route('admin.pages.index'))
+            ->assertOk()
+            ->assertDontSee('/tarif-rawat-inap');
+    }
+
+    public function test_unauthorized_user_cannot_access_inpatient_tariff_admin(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('admin.inpatient-tariff.index'))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->put(route('admin.inpatient-tariff.update'), ['title' => 'Tarif Rawat Inap'])
+            ->assertForbidden();
     }
 }

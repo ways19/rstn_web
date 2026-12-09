@@ -1,7 +1,8 @@
-<x-layouts.admin :title="'Edit Halaman ' . $page->title">
+<x-layouts.admin :title="$page->title ?: 'Tarif Rawat Inap'">
     <div
         class="max-w-6xl space-y-5"
         x-data="{
+            showHeader: false,
             activeTab: 'rooms',
             rooms: @js(array_values($tariffData['rooms'] ?? [])),
             notes: @js(array_values($tariffData['notes'] ?? [])),
@@ -40,12 +41,13 @@
 
         {{-- HEADER --}}
         <x-admin.page-editor-header
-            :title="'Edit Halaman ' . $page->title"
+            :title="$page->title ?: 'Tarif Rawat Inap'"
             subtitle="Kelola daftar tarif kamar rawat inap, fasilitas, kapasitas, jumlah tempat tidur, serta catatan pengecualian tarif."
             :public-url="route('information.inpatient-tariff')"
+            :show-back="false"
         />
 
-        <form action="{{ route('admin.pages.update', $page) }}" method="POST" class="space-y-5">
+        <form action="{{ route('admin.inpatient-tariff.update') }}" method="POST" class="space-y-5">
             @csrf
             @method('PUT')
             <input type="hidden" name="inpatient_tariff_structured" value="1">

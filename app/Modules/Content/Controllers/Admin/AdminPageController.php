@@ -40,6 +40,7 @@ class AdminPageController extends Controller
     public function index()
     {
         $pages = $this->pageService->getAll()
+            ->reject(fn ($page) => $page->slug === 'tarif-rawat-inap')
             ->sortBy(function ($page) {
                 $category = strtolower(trim((string) $page->category));
                 $categoryRank = match ($category) {
@@ -304,10 +305,7 @@ class AdminPageController extends Controller
             return view('admin.content.pages.edit-visiting-rules', compact('page', 'visitingData'));
         }
         if ($page->slug === 'tarif-rawat-inap') {
-            $tariffData = InpatientTariffDataService::get();
-            $categories = InpatientTariffDataService::categories();
-
-            return view('admin.content.pages.edit-inpatient-tariff', compact('page', 'tariffData', 'categories'));
+            return redirect()->route('admin.inpatient-tariff.index');
         }
         if ($page->slug === 'unit-pengendalian-gratifikasi') {
             $upgData = UpgDataService::getData($page);
@@ -552,6 +550,59 @@ class AdminPageController extends Controller
         return redirect()
             ->route('admin.pages.edit', $redirectParams)
             ->with('success', 'Halaman berhasil diperbarui.');
+    }
+
+    public function editInpatientTariff(Request $request)
+    {
+        abort_unless($request->user()?->canAny(['manage_beds', 'manage_pages']), 403);
+
+        $page = $this->resolveInpatientTariffPage();
+        $tariffData = InpatientTariffDataService::get();
+        $categories = InpatientTariffDataService::categories();
+
+        return view('admin.content.pages.edit-inpatient-tariff', compact('page', 'tariffData', 'categories'));
+    }
+
+    public function updateInpatientTariff(Request $request)
+    {
+        abort_unless($request->user()?->canAny(['manage_beds', 'manage_pages']), 403);
+
+        $page = $this->resolveInpatientTariffPage();
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        InpatientTariffDataService::save((array) $request->input('tariff', []));
+
+        $this->pageService->updatePage($page, [
+            'title' => $validated['title'],
+            'slug' => 'tarif-rawat-inap',
+            'category' => $page->category ?: 'Informasi',
+            'description' => $validated['description'] ?? null,
+            'content' => $page->content ?: 'Inpatient Tariff Structured Content',
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return redirect()
+            ->route('admin.inpatient-tariff.index')
+            ->with('success', 'Tarif rawat inap berhasil diperbarui.');
+    }
+
+    private function resolveInpatientTariffPage(): Page
+    {
+        return Page::firstOrCreate(
+            ['slug' => 'tarif-rawat-inap'],
+            [
+                'title' => 'Tarif Rawat Inap',
+                'description' => 'Informasi tarif kamar per hari, kapasitas, jumlah tempat tidur, serta fasilitas masing-masing kelas perawatan rawat inap di RSUD R.A.A. Tjokronegoro.',
+                'category' => 'Informasi',
+                'content' => 'Inpatient Tariff Structured Content',
+                'is_active' => true,
+            ]
+        );
     }
 
     public function destroy(Page $page)

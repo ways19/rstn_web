@@ -243,6 +243,12 @@ Route::prefix('admin')
             Route::resource('offers', AdminOfferController::class);
         });
 
+        // Tarif Rawat Inap (Menu Pelayanan RS)
+        Route::get('inpatient-tariff', [AdminPageController::class, 'editInpatientTariff'])
+            ->name('inpatient-tariff.index');
+        Route::put('inpatient-tariff', [AdminPageController::class, 'updateInpatientTariff'])
+            ->name('inpatient-tariff.update');
+
         // Halaman & Konten PPID
         Route::middleware('can:manage_pages')->group(function () {
             Route::resource('pages', AdminPageController::class);

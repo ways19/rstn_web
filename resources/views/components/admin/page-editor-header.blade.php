@@ -3,6 +3,7 @@
     'subtitle' => '',
     'publicUrl' => null,
     'backUrl' => null,
+    'showBack' => true,
     'hasHeaderToggle' => true,
 ])
 
@@ -40,9 +41,11 @@
             </a>
         @endif
 
-        <a href="{{ $backUrl ?: route('admin.pages.index') }}"
-           class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-bold shadow-2xs transition">
-            <span>← Kembali</span>
-        </a>
+        @if($showBack)
+            <a href="{{ $backUrl ?: route('admin.pages.index') }}"
+               class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-bold shadow-2xs transition">
+                <span>← Kembali</span>
+            </a>
+        @endif
     </div>
 </div>

@@ -51,9 +51,9 @@
             mobileSidebarOpen: false,
             userDropdownOpen: false,
             openMenus: {
-                'pelayanan': {{ request()->routeIs('admin.services.*', 'admin.beds.*', 'admin.doctors.*') ? 'true' : 'false' }},
+                'pelayanan': {{ request()->routeIs('admin.services.*', 'admin.beds.*', 'admin.doctors.*', 'admin.inpatient-tariff.*') ? 'true' : 'false' }},
                 'rawat_jalan': {{ request()->routeIs('admin.services.*', 'admin.doctors.*') ? 'true' : 'false' }},
-                'rawat_inap': {{ request()->routeIs('admin.beds.*') ? 'true' : 'false' }},
+                'rawat_inap': {{ request()->routeIs('admin.beds.*', 'admin.inpatient-tariff.*') ? 'true' : 'false' }},
                 'darurat_bedah': false,
 
                 'pasien': {{ request()->routeIs('admin.registrations.*', 'admin.complaints.*') ? 'true' : 'false' }},

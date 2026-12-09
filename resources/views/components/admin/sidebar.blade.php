@@ -50,14 +50,14 @@
             </a>
 
             <!-- Group 2: Pelayanan & Pasien -->
-            @canany(['manage_services', 'manage_beds', 'manage_doctors', 'manage_complaints'])
+            @canany(['manage_services', 'manage_beds', 'manage_doctors', 'manage_pages', 'manage_complaints'])
                 <div class="px-6 pt-5 pb-2 text-xs font-bold text-[#889097] uppercase tracking-wider">
                     Pelayanan & Aduan
                 </div>
             @endcanany
 
-            <!-- MENU GROUP: Pelayanan RS (Clean 2-Level: Layanan, Dokter, Kamar) -->
-            @canany(['manage_services', 'manage_beds', 'manage_doctors'])
+            <!-- MENU GROUP: Pelayanan RS (Clean 2-Level: Layanan, Dokter, Kamar, Tarif Rawat Inap) -->
+            @canany(['manage_services', 'manage_beds', 'manage_doctors', 'manage_pages'])
             <div>
                 <!-- LEVEL 1 BUTTON -->
                 <button type="button" @click="toggle('pelayanan')" 
@@ -96,6 +96,14 @@
                         <span>Kamar & Tempat Tidur</span>
                     </a>
                     @endcan
+
+                    @canany(['manage_beds', 'manage_pages'])
+                    <a href="{{ route('admin.inpatient-tariff.index') }}" 
+                       class="flex items-center space-x-2.5 px-3.5 py-2.5 text-sm transition rounded-lg {{ request()->routeIs('admin.inpatient-tariff.*') ? 'text-white font-bold bg-[#3b7ddd]/20' : 'text-[#adb5bd] hover:text-white hover:bg-slate-800/40' }}">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span>Tarif Rawat Inap</span>
+                    </a>
+                    @endcanany
 
                 </div>
             </div>
