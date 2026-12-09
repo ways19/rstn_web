@@ -69,14 +69,14 @@
             </a>
 
             <!-- Group 2: Pelayanan & Pasien -->
-            @canany(['manage_services', 'manage_beds', 'manage_doctors', 'manage_pages', 'manage_complaints', 'manage_conflict_of_interest'])
+            @canany(['manage_services', 'manage_beds', 'manage_doctors', 'manage_inpatient_tariff', 'manage_complaints', 'manage_inquiries', 'manage_conflict_of_interest', 'manage_wbs', 'manage_gratification'])
                 <div class="px-6 pt-5 pb-2 text-xs font-bold text-[#889097] uppercase tracking-wider">
                     Pelayanan & Aduan
                 </div>
             @endcanany
 
             <!-- MENU GROUP: Pelayanan RS (Clean 2-Level: Layanan, Dokter, Kamar, Tarif Rawat Inap) -->
-            @canany(['manage_services', 'manage_beds', 'manage_doctors', 'manage_pages'])
+            @canany(['manage_services', 'manage_beds', 'manage_doctors', 'manage_inpatient_tariff'])
             <div>
                 <!-- LEVEL 1 BUTTON -->
                 <button type="button" @click="toggle('pelayanan')" 
@@ -116,20 +116,20 @@
                     </a>
                     @endcan
 
-                    @canany(['manage_beds', 'manage_pages'])
+                    @can('manage_inpatient_tariff')
                     <a href="{{ route('admin.inpatient-tariff.index') }}" 
                        class="flex items-center space-x-2.5 px-3.5 py-2.5 text-sm transition rounded-lg {{ request()->routeIs('admin.inpatient-tariff.*') ? 'text-white font-bold bg-[#3b7ddd]/20' : 'text-[#adb5bd] hover:text-white hover:bg-slate-800/40' }}">
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                         <span>Tarif Rawat Inap</span>
                     </a>
-                    @endcanany
+                    @endcan
 
                 </div>
             </div>
             @endcanany
 
-            <!-- MENU GROUP: Aduan Masyarakat (Dropdown Induk dengan 4 Sub-Menu) -->
-            @canany(['manage_complaints', 'manage_conflict_of_interest'])
+            <!-- MENU GROUP: Aduan Masyarakat (Dropdown Induk dengan 5 Sub-Menu) -->
+            @canany(['manage_complaints', 'manage_inquiries', 'manage_conflict_of_interest', 'manage_wbs', 'manage_gratification'])
             @php
                 $newComplaintsCount = \App\Models\Complaint::where('status', 'baru')->count();
                 $newCoiCount = \App\Models\ConflictOfInterest::where('status', 'baru')->count();
@@ -140,8 +140,11 @@
                 $newGratificationCount = \Illuminate\Support\Facades\Schema::hasTable('gratification_reports')
                     ? \App\Models\GratificationReport::where('status', 'baru')->count()
                     : 0;
-                $totalNewAduan = (auth()->user()?->can('manage_complaints') ? ($newComplaintsCount + $newInquiriesCount) : 0)
-                    + (auth()->user()?->can('manage_conflict_of_interest') ? ($newCoiCount + $newWbsCount + $newGratificationCount) : 0);
+                $totalNewAduan = (auth()->user()?->can('manage_complaints') ? $newComplaintsCount : 0)
+                    + (auth()->user()?->can('manage_inquiries') ? $newInquiriesCount : 0)
+                    + (auth()->user()?->can('manage_conflict_of_interest') ? $newCoiCount : 0)
+                    + (auth()->user()?->can('manage_wbs') ? $newWbsCount : 0)
+                    + (auth()->user()?->can('manage_gratification') ? $newGratificationCount : 0);
                 $wbsPage = \App\Models\Page::where('slug', 'whistle-blowing-system')->first();
             @endphp
             <div>
@@ -203,7 +206,7 @@
                     @endcan
 
                     {{-- 3. Whistle Blowing System (WBS) --}}
-                    @can('manage_conflict_of_interest')
+                    @can('manage_wbs')
                     <a href="{{ route('admin.wbs-reports.index') }}" 
                        class="flex items-center justify-between px-3.5 py-2.5 text-sm transition rounded-lg {{ request()->routeIs('admin.wbs-reports.*') ? 'text-white font-bold bg-[#3b7ddd]/20' : 'text-[#adb5bd] hover:text-white hover:bg-slate-800/40' }}">
                         <div class="flex items-center space-x-2.5">
@@ -219,7 +222,7 @@
                     @endcan
 
                     {{-- 4. Laporan Gratifikasi (UPG) --}}
-                    @can('manage_conflict_of_interest')
+                    @can('manage_gratification')
                     <a href="{{ route('admin.gratification-reports.index') }}" 
                        class="flex items-center justify-between px-3.5 py-2.5 text-sm transition rounded-lg {{ request()->routeIs('admin.gratification-reports.*') ? 'text-white font-bold bg-[#3b7ddd]/20' : 'text-[#adb5bd] hover:text-white hover:bg-slate-800/40' }}">
                         <div class="flex items-center space-x-2.5">
@@ -235,7 +238,7 @@
                     @endcan
 
                     {{-- 5. Hubungi Kami --}}
-                    @can('manage_complaints')
+                    @can('manage_inquiries')
                     <a href="{{ route('admin.inquiries.index') }}" 
                        class="flex items-center justify-between px-3.5 py-2.5 text-sm transition rounded-lg {{ request()->routeIs('admin.inquiries.*') ? 'text-white font-bold bg-[#3b7ddd]/20' : 'text-[#adb5bd] hover:text-white hover:bg-slate-800/40' }}">
                         <div class="flex items-center space-x-2.5">
@@ -255,7 +258,7 @@
             @endcanany
 
             <!-- Group 3: Informasi & Publikasi -->
-            @canany(['manage_posts', 'manage_banners', 'manage_pages', 'manage_ppid', 'manage_diklat', 'manage_siputri', 'manage_settings'])
+            @canany(['manage_posts', 'manage_banners', 'manage_about', 'manage_pages', 'manage_ppid_public_info', 'manage_ppid_requests', 'manage_ppid_objections', 'manage_diklat_education', 'manage_diklat_training', 'manage_diklat_attendance', 'manage_siputri'])
                 <div class="px-6 pt-5 pb-2 text-xs font-bold text-[#889097] uppercase tracking-wider">
                     Informasi & Konten
                 </div>
@@ -286,7 +289,7 @@
             @endcan
 
             {{-- MENU UTAMA: Profil RS (Tentang Kami) --}}
-            @can('manage_settings')
+            @can('manage_about')
             <a href="{{ route('admin.about.index') }}"
                @if(request()->routeIs('admin.about.*')) data-sidebar-active="true" @endif
                class="flex items-center space-x-3.5 px-6 py-3.5 text-sm md:text-[15px] transition {{ request()->routeIs('admin.about.*') ? 'adminkit-sidebar-active' : 'hover:text-[#e9ecef] hover:bg-slate-800/30' }}">
@@ -310,7 +313,7 @@
             @endcan
 
             {{-- DROPDOWN: Layanan PPID (Clean 2-Level) --}}
-            @can('manage_ppid')
+            @canany(['manage_ppid_public_info', 'manage_ppid_requests', 'manage_ppid_objections'])
             <div>
                 <button
                     type="button"
@@ -342,6 +345,7 @@
                     class="bg-[#1b2531]/70 border-l-2 border-[#3b7ddd]/40 ml-5 pl-2 space-y-1 py-1"
                     style="display: none;"
                 >
+                    @can('manage_ppid_public_info')
                     <a
                         href="{{ route('admin.pages.index', ['tab' => 'sections']) }}"
                         @if((request()->routeIs('admin.pages.index') && in_array(request('tab'), ['sections', 'documents'])) || request()->routeIs('admin.page-sections.*', 'admin.ppid-documents.*')) data-sidebar-active="true" @endif
@@ -350,7 +354,9 @@
                         <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
                         <span>Kelola Informasi Publik</span>
                     </a>
+                    @endcan
 
+                    @can('manage_ppid_requests')
                     <a
                         href="{{ route('admin.ppid.information.index') }}"
                         @if(request()->routeIs('admin.ppid.information.*', 'admin.ppid.requests.*')) data-sidebar-active="true" @endif
@@ -359,7 +365,9 @@
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                         <span>Permohonan Informasi</span>
                     </a>
+                    @endcan
 
+                    @can('manage_ppid_objections')
                     <a
                         href="{{ route('admin.ppid.objections.index') }}"
                         @if(request()->routeIs('admin.ppid.objections.*')) data-sidebar-active="true" @endif
@@ -368,12 +376,13 @@
                         <span class="w-2 h-2 rounded-full bg-rose-400"></span>
                         <span>Pengajuan Keberatan</span>
                     </a>
+                    @endcan
                 </div>
             </div>
-            @endcan
+            @endcanany
 
             {{-- DROPDOWN: Pendidikan & Pelatihan / Diklat (Clean 2-Level) --}}
-            @can('manage_diklat')
+            @canany(['manage_diklat_education', 'manage_diklat_training', 'manage_diklat_attendance'])
             <div>
                 <button
                     type="button"
@@ -405,6 +414,7 @@
                     class="bg-[#1b2531]/70 border-l-2 border-[#3b7ddd]/40 ml-5 pl-2 space-y-1 py-1"
                     style="display: none;"
                 >
+                    @can('manage_diklat_education')
                     <a
                         href="{{ route('admin.diklat.registrations.education.index') }}"
                         @if(request()->routeIs('admin.diklat.registrations.education.*')) data-sidebar-active="true" @endif
@@ -413,7 +423,9 @@
                         <span class="w-2 h-2 rounded-full bg-teal-400"></span>
                         <span>Pendaftaran Pendidikan</span>
                     </a>
+                    @endcan
 
+                    @can('manage_diklat_training')
                     <a
                         href="{{ route('admin.diklat.registrations.training.index') }}"
                         @if(request()->routeIs('admin.diklat.registrations.training.*')) data-sidebar-active="true" @endif
@@ -422,7 +434,9 @@
                         <span class="w-2 h-2 rounded-full bg-sky-400"></span>
                         <span>Pendaftaran Pelatihan</span>
                     </a>
+                    @endcan
 
+                    @can('manage_diklat_attendance')
                     <a
                         href="{{ route('admin.diklat.attendances.index') }}"
                         @if(request()->routeIs('admin.diklat.attendances.*')) data-sidebar-active="true" @endif
@@ -431,9 +445,10 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                         <span>Rekap Absensi Pelatihan</span>
                     </a>
+                    @endcan
                 </div>
             </div>
-            @endcan
+            @endcanany
 
             {{-- MENU UTAMA: SI PUTRI (Arsip Digital) --}}
             @can('manage_siputri')
@@ -448,7 +463,7 @@
             @endcan
 
             <!-- Group 4: Master & Pengaturan -->
-            @canany(['manage_menus', 'manage_settings', 'manage_users'])
+            @canany(['manage_settings', 'manage_menus', 'manage_users', 'manage_roles'])
                 <div class="px-6 pt-5 pb-2 text-xs font-bold text-[#889097] uppercase tracking-wider">
                     Master & Pengaturan
                 </div>
@@ -467,40 +482,20 @@
             </a>
             @endcan
 
-            {{-- DROPDOWN: Modul & Navigasi (Clean 2-Level) --}}
+            {{-- DIRECT LINK: Navigasi Website Publik --}}
             @can('manage_menus')
-            <div>
-                <button type="button" @click="toggle('modul_nav')"
-                        class="w-full flex items-center justify-between px-6 py-3.5 text-sm md:text-[15px] transition text-left hover:text-[#e9ecef] hover:bg-slate-800/30 cursor-pointer"
-                        :class="openMenus['modul_nav'] ? 'text-[#e9ecef] font-semibold' : ''">
-                    <div class="flex items-center space-x-3.5">
-                        <svg class="w-5 h-5 text-[#889097]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                        </svg>
-                        <span>Modul &amp; Navigasi</span>
-                    </div>
-                    <svg class="w-4 h-4 transition-transform duration-200" :class="openMenus['modul_nav'] ? 'rotate-90 text-[#3b7ddd]' : 'text-slate-500'" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                </button>
-
-                <div x-show="openMenus['modul_nav']" x-transition class="bg-[#1b2531]/70 border-l-2 border-[#3b7ddd]/40 ml-5 pl-2 space-y-1 py-1" style="display: none;">
-                    <a href="{{ route('admin.modules.index') }}"
-                       @if(request()->routeIs('admin.modules*')) data-sidebar-active="true" @endif
-                       class="flex items-center space-x-2.5 px-3.5 py-2.5 text-sm transition rounded-lg {{ request()->routeIs('admin.modules*') ? 'text-white font-bold bg-[#3b7ddd]/20' : 'text-[#adb5bd] hover:text-white hover:bg-slate-800/40' }}">
-                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                        <span>Pengelolaan Modul</span>
-                    </a>
-                    <a href="{{ route('admin.menus.index') }}"
-                       @if(request()->routeIs('admin.menus*')) data-sidebar-active="true" @endif
-                       class="flex items-center space-x-2.5 px-3.5 py-2.5 text-sm transition rounded-lg {{ request()->routeIs('admin.menus*') ? 'text-white font-bold bg-[#3b7ddd]/20' : 'text-[#adb5bd] hover:text-white hover:bg-slate-800/40' }}">
-                        <span class="w-2 h-2 rounded-full bg-teal-400"></span>
-                        <span>Pengelolaan Menu (Navigasi)</span>
-                    </a>
-                </div>
-            </div>
+            <a href="{{ route('admin.menus.index') }}"
+               @if(request()->routeIs('admin.menus*')) data-sidebar-active="true" @endif
+               class="flex items-center space-x-3.5 px-6 py-3.5 text-sm md:text-[15px] transition {{ request()->routeIs('admin.menus*') ? 'adminkit-sidebar-active' : 'hover:text-[#e9ecef] hover:bg-slate-800/30' }}">
+                <svg class="w-5 h-5 {{ request()->routeIs('admin.menus*') ? 'text-[#3b7ddd]' : 'text-[#889097]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+                <span>Navigasi Website</span>
+            </a>
             @endcan
 
             {{-- DROPDOWN: Petugas & Hak Akses (Clean 2-Level) --}}
-            @can('manage_users')
+            @canany(['manage_users', 'manage_roles'])
             <div>
                 <button type="button" @click="toggle('rbac')"
                         class="w-full flex items-center justify-between px-6 py-3.5 text-sm md:text-[15px] transition text-left hover:text-[#e9ecef] hover:bg-slate-800/30 cursor-pointer"
@@ -515,21 +510,25 @@
                 </button>
 
                 <div x-show="openMenus['rbac']" x-transition class="bg-[#1b2531]/70 border-l-2 border-[#3b7ddd]/40 ml-5 pl-2 space-y-1 py-1" style="display: none;">
+                    @can('manage_users')
                     <a href="{{ route('admin.users.index') }}"
                        @if(request()->routeIs('admin.users*')) data-sidebar-active="true" @endif
                        class="flex items-center space-x-2.5 px-3.5 py-2.5 text-sm transition rounded-lg {{ request()->routeIs('admin.users*') ? 'text-white font-bold bg-[#3b7ddd]/20' : 'text-[#adb5bd] hover:text-white hover:bg-slate-800/40' }}">
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                         <span>Manajemen Petugas &amp; Admin</span>
                     </a>
+                    @endcan
+                    @can('manage_roles')
                     <a href="{{ route('admin.roles.index') }}"
                        @if(request()->routeIs('admin.roles*')) data-sidebar-active="true" @endif
                        class="flex items-center space-x-2.5 px-3.5 py-2.5 text-sm transition rounded-lg {{ request()->routeIs('admin.roles*') ? 'text-white font-bold bg-[#3b7ddd]/20' : 'text-[#adb5bd] hover:text-white hover:bg-slate-800/40' }}">
                         <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
                         <span>Peran &amp; Hak Akses (RBAC)</span>
                     </a>
+                    @endcan
                 </div>
             </div>
-            @endcan
+            @endcanany
 
         </nav>
 

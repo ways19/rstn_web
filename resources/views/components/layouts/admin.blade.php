@@ -76,7 +76,6 @@
                     'admin.diklat.registrations.*',
                     'admin.diklat.attendances.*'
                 ) ? 'true' : 'false' }},
-                'modul_nav': {{ request()->routeIs('admin.modules.*', 'admin.menus.*') ? 'true' : 'false' }},
                 'rbac': {{ request()->routeIs('admin.users.*', 'admin.roles.*') ? 'true' : 'false' }}
             },
             
@@ -90,7 +89,7 @@
         
             toggle(key) {
                 const groups = {
-                    utama: ['pelayanan', 'aduan', 'menu_ppid', 'menu_diklat', 'modul_nav', 'rbac'],
+                    utama: ['pelayanan', 'aduan', 'menu_ppid', 'menu_diklat', 'rbac'],
                     pelayanan: ['rawat_jalan', 'rawat_inap', 'darurat_bedah'],
                 };
 

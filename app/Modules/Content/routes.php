@@ -35,6 +35,10 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+// Halaman Dinamis CMS (dibuat lewat Daftar Halaman)
+Route::get('/halaman/{slug}', [PublicInformationController::class, 'showPage'])
+    ->name('pages.show');
+
 // Penawaran & Brosur Promo
 Route::get('/penawaran', [PublicOfferController::class, 'index'])
     ->name('offers.index');
@@ -244,10 +248,12 @@ Route::prefix('admin')
         });
 
         // Tarif Rawat Inap (Menu Pelayanan RS)
-        Route::get('inpatient-tariff', [AdminPageController::class, 'editInpatientTariff'])
-            ->name('inpatient-tariff.index');
-        Route::put('inpatient-tariff', [AdminPageController::class, 'updateInpatientTariff'])
-            ->name('inpatient-tariff.update');
+        Route::middleware('can:manage_inpatient_tariff')->group(function () {
+            Route::get('inpatient-tariff', [AdminPageController::class, 'editInpatientTariff'])
+                ->name('inpatient-tariff.index');
+            Route::put('inpatient-tariff', [AdminPageController::class, 'updateInpatientTariff'])
+                ->name('inpatient-tariff.update');
+        });
 
         // Daftar Halaman & Tab Informasi Publik PPID (authorization dicek per tab di controller)
         Route::get('pages', [AdminPageController::class, 'index'])->name('pages.index');
@@ -398,8 +404,8 @@ Route::prefix('admin')
         | Admin Pendidikan & Pelatihan (Diklat): Pendaftaran & Absensi
         |--------------------------------------------------------------------------
         */
-        Route::middleware('can:manage_diklat')->group(function () {
-            // Pendaftaran Pendidikan
+        // Pendaftaran Pendidikan
+        Route::middleware('can:manage_diklat_education')->group(function () {
             Route::get(
                 'diklat/pendaftaran-pendidikan',
                 [AdminDiklatRegistrationController::class, 'index']
@@ -420,8 +426,10 @@ Route::prefix('admin')
                 'diklat/pendaftaran-pendidikan/{registration}/surat-permohonan',
                 [AdminDiklatRegistrationController::class, 'previewApplicationLetter']
             )->name('diklat.registrations.education.application-letter');
+        });
 
-            // Pendaftaran Pelatihan
+        // Pendaftaran Pelatihan
+        Route::middleware('can:manage_diklat_training')->group(function () {
             Route::get(
                 'diklat/pendaftaran-pelatihan',
                 [AdminDiklatRegistrationController::class, 'trainingIndex']
@@ -441,19 +449,21 @@ Route::prefix('admin')
                 'diklat/pendaftaran-pelatihan/{registration}/bukti-pembayaran',
                 [AdminDiklatRegistrationController::class, 'previewPaymentProof']
             )->name('diklat.registrations.training.payment-proof');
+        });
 
-            Route::get(
-                'diklat/pendaftaran/{registration}/dokumen/{type}/{index?}',
-                [AdminDiklatRegistrationController::class, 'previewDocument']
-            )->name('diklat.registrations.document');
+        // Preview Dokumen Pendaftaran Diklat (bisa diakses oleh pendidikan maupun pelatihan)
+        Route::get(
+            'diklat/pendaftaran/{registration}/dokumen/{type}/{index?}',
+            [AdminDiklatRegistrationController::class, 'previewDocument']
+        )->name('diklat.registrations.document');
 
-            // Rekap absensi seluruh program
+        // Rekap Absensi Pelatihan
+        Route::middleware('can:manage_diklat_attendance')->group(function () {
             Route::get(
                 'diklat/absensi',
                 [AdminDiklatAttendanceController::class, 'index']
             )->name('diklat.attendances.index');
 
-            // Rekap absensi berdasarkan program
             Route::get(
                 'diklat/absensi/{program}',
                 [AdminDiklatAttendanceController::class, 'show']
@@ -465,8 +475,8 @@ Route::prefix('admin')
         | Admin Layanan PPID (Informasi Publik, Dokumen, Permohonan & Keberatan)
         |--------------------------------------------------------------------------
         */
-        Route::middleware('can:manage_ppid')->group(function () {
-            // Section & informasi halaman PPID
+        // Kelola Informasi Publik & Dokumen PPID
+        Route::middleware('can:manage_ppid_public_info')->group(function () {
             Route::post(
                 'pages/{page}/sections',
                 [AdminPageController::class, 'storeSection']
@@ -477,7 +487,6 @@ Route::prefix('admin')
                 [AdminPageController::class, 'storeInformation']
             )->name('pages.information.store');
 
-            // Pengaturan urutan section & dokumen di dalamnya
             Route::post(
                 'page-sections/reorder',
                 [AdminPageSectionController::class, 'reorder']
@@ -493,13 +502,14 @@ Route::prefix('admin')
                 AdminPageSectionController::class
             )->except(['index', 'show']);
 
-            // Dokumen PPID
             Route::resource(
                 'ppid-documents',
                 AdminPpidDocumentController::class
             );
+        });
 
-            // Permohonan informasi PPID
+        // Permohonan Informasi PPID
+        Route::middleware('can:manage_ppid_requests')->group(function () {
             Route::get(
                 'ppid/permohonan',
                 [
@@ -524,7 +534,6 @@ Route::prefix('admin')
                 ]
             )->name('ppid.requests.show');
 
-            // Preview dokumen identitas pemohon
             Route::get(
                 'ppid/permohonan/{ppidInformationRequest}/dokumen-identitas',
                 [
@@ -540,8 +549,10 @@ Route::prefix('admin')
                     'update',
                 ]
             )->name('ppid.requests.update');
+        });
 
-            // Pengajuan Keberatan PPID
+        // Pengajuan Keberatan PPID
+        Route::middleware('can:manage_ppid_objections')->group(function () {
             Route::get(
                 'ppid/keberatan',
                 [

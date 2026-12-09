@@ -1,31 +1,21 @@
-<x-layouts.admin title="Pengelolaan Menu Navigasi">
+<x-layouts.admin title="Navigasi Website Publik">
 <div class="space-y-6">
 
-    <!-- Location Switch Tabs & Action Header -->
+    <!-- Action Header -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div class="flex items-center space-x-2 p-1 bg-slate-100 rounded-xl">
-            <a href="{{ route('admin.menus.index', ['location' => 'public']) }}"
-               class="px-5 py-2.5 rounded-lg text-sm font-bold transition flex items-center space-x-2 {{ $location === 'public' ? 'bg-white text-[#3b7ddd] shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
-                <span>Menu Web Publik</span>
-                <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $location === 'public' ? 'bg-blue-50 text-[#3b7ddd]' : 'bg-slate-200 text-slate-600' }}">
-                    {{ $stats['total_public'] }}
+        <div>
+            <div class="flex items-center space-x-2.5">
+                <h2 class="text-base font-bold text-slate-800">Menu Navigasi Website Publik</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-[#3b7ddd]">
+                    {{ $stats['total_public'] }} Menu
                 </span>
-            </a>
-
-            <a href="{{ route('admin.menus.index', ['location' => 'admin']) }}"
-               class="px-5 py-2.5 rounded-lg text-sm font-bold transition flex items-center space-x-2 {{ $location === 'admin' ? 'bg-white text-[#3b7ddd] shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
-                <span>Menu Sidebar Admin</span>
-                <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $location === 'admin' ? 'bg-blue-50 text-[#3b7ddd]' : 'bg-slate-200 text-slate-600' }}">
-                    {{ $stats['total_admin'] }}
-                </span>
-            </a>
+            </div>
+            <p class="text-sm text-slate-500 mt-1">Atur susunan menu utama dan submenu yang tampil pada navbar website publik.</p>
         </div>
 
-        <a href="{{ route('admin.menus.create', ['location' => $location]) }}" class="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#3b7ddd] hover:bg-[#2b65b6] text-white text-sm font-bold rounded-xl shadow-sm transition">
+        <a href="{{ route('admin.menus.create') }}" class="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#3b7ddd] hover:bg-[#2b65b6] text-white text-sm font-bold rounded-xl shadow-sm transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            <span>Tambah Menu {{ ucfirst($location) }}</span>
+            <span>Tambah Menu Website</span>
         </a>
     </div>
 

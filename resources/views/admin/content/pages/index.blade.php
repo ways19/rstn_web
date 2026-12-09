@@ -208,8 +208,12 @@
                                         'lapor-benturan-kepentingan' => route('aduan.lapor.benturan.kepentingan'),
                                         'whistle-blowing-system' => route('aduan.whistle.blowing.system'),
                                         'unit-pengendalian-gratifikasi' => route('aduan.upg'),
-                                        default => url($page->slug),
+                                        'media/edukasi-kesehatan', 'edukasi-kesehatan' => route('media.education'),
+                                        'media/galeri', 'galeri-foto-video' => route('media.gallery'),
+                                        'media/perpustakaan', 'perpustakaan' => route('media.library'),
+                                        default => route('pages.show', $page->slug),
                                     };
+                                    $isCustomPage = $previewUrl === route('pages.show', $page->slug);
                                     $previewPath = parse_url($previewUrl, PHP_URL_PATH) ?: ('/' . ltrim($page->slug, '/'));
                                     $editUrl = match($page->slug) {
                                         'media/edukasi-kesehatan' => route('admin.media.education'),
@@ -264,6 +268,28 @@
                                                 </svg>
                                                 <span>Edit</span>
                                             </a>
+
+                                            @if($isCustomPage)
+                                                <form
+                                                    action="{{ route('admin.pages.destroy', $page) }}"
+                                                    method="POST"
+                                                    class="inline-block"
+                                                    onsubmit="return confirm('Hapus halaman {{ addslashes($page->title) }} secara permanen?')"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button
+                                                        type="submit"
+                                                        title="Hapus Halaman"
+                                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:border-rose-600 hover:text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+                                                    >
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                        </svg>
+                                                        <span>Hapus</span>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>

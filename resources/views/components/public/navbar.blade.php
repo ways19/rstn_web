@@ -19,7 +19,7 @@
                 $pubNavItems = \App\Models\Menu::where('location', 'public')
                     ->whereNull('parent_id')
                     ->where('is_active', true)
-                    ->with(['activeChildren'])
+                    ->with(['page', 'activeChildren.page'])
                     ->orderBy('order')
                     ->get();
             @endphp

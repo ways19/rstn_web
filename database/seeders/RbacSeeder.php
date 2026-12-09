@@ -12,29 +12,43 @@ class RbacSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Sinkronisasi Daftar Permission (selaras 1-to-1 dengan menu CMS)
+        // 1. Sinkronisasi Daftar Permission (1 menu = 1 hak akses agar bebas dipilih satu per satu)
         $permissions = [
             // Pelayanan RS
-            ['name' => 'manage_services', 'label' => 'Kelola Layanan & Poliklinik', 'group' => 'Pelayanan RS'],
-            ['name' => 'manage_doctors', 'label' => 'Kelola Dokter & Jadwal Praktik', 'group' => 'Pelayanan RS'],
-            ['name' => 'manage_beds', 'label' => 'Pantau Kamar (SIMRS) & Kelola Tarif Rawat Inap', 'group' => 'Pelayanan RS'],
+            ['name' => 'manage_services', 'label' => 'Layanan & Poliklinik', 'group' => 'Pelayanan RS'],
+            ['name' => 'manage_doctors', 'label' => 'Dokter & Jadwal Praktik', 'group' => 'Pelayanan RS'],
+            ['name' => 'manage_beds', 'label' => 'Kamar & Tempat Tidur (Live SIMRS)', 'group' => 'Pelayanan RS'],
+            ['name' => 'manage_inpatient_tariff', 'label' => 'Tarif Rawat Inap', 'group' => 'Pelayanan RS'],
 
-            // Aduan & Pengawasan (SPI)
-            ['name' => 'manage_complaints', 'label' => 'Kelola Pengaduan Layanan Umum & Hubungi Kami', 'group' => 'Aduan & Pengawasan (SPI)'],
-            ['name' => 'manage_conflict_of_interest', 'label' => 'Kelola Laporan SPI (Benturan Kepentingan, WBS & UPG)', 'group' => 'Aduan & Pengawasan (SPI)'],
+            // Aduan & Pengawasan
+            ['name' => 'manage_complaints', 'label' => 'Pengaduan Layanan Umum', 'group' => 'Aduan & Pengawasan'],
+            ['name' => 'manage_inquiries', 'label' => 'Hubungi Kami (Tanya Admin)', 'group' => 'Aduan & Pengawasan'],
+            ['name' => 'manage_conflict_of_interest', 'label' => 'Lapor Benturan Kepentingan', 'group' => 'Aduan & Pengawasan'],
+            ['name' => 'manage_wbs', 'label' => 'Whistle Blowing System (WBS)', 'group' => 'Aduan & Pengawasan'],
+            ['name' => 'manage_gratification', 'label' => 'Laporan Gratifikasi (UPG)', 'group' => 'Aduan & Pengawasan'],
 
             // Informasi & Konten
-            ['name' => 'manage_pages', 'label' => 'Kelola Daftar Halaman & Media (Edukasi, Galeri, Perpustakaan)', 'group' => 'Informasi & Konten'],
-            ['name' => 'manage_banners', 'label' => 'Kelola Konten Beranda, Banner & Penawaran', 'group' => 'Informasi & Konten'],
-            ['name' => 'manage_posts', 'label' => 'Kelola Berita Rumah Sakit & Edukasi PKRS', 'group' => 'Informasi & Konten'],
-            ['name' => 'manage_ppid', 'label' => 'Kelola Layanan PPID (Informasi Publik, Dokumen, Permohonan & Keberatan)', 'group' => 'Informasi & Konten'],
-            ['name' => 'manage_diklat', 'label' => 'Kelola Pendidikan & Pelatihan (Pendaftaran & Absensi Diklat)', 'group' => 'Informasi & Konten'],
-            ['name' => 'manage_siputri', 'label' => 'Kelola SI PUTRI (Arsip Digital & Survei)', 'group' => 'Informasi & Konten'],
+            ['name' => 'manage_banners', 'label' => 'Konten Beranda (Slider Banner & Penawaran)', 'group' => 'Informasi & Konten'],
+            ['name' => 'manage_posts', 'label' => 'Berita Rumah Sakit & Edukasi PKRS', 'group' => 'Informasi & Konten'],
+            ['name' => 'manage_about', 'label' => 'Profil RS (Tentang Kami)', 'group' => 'Informasi & Konten'],
+            ['name' => 'manage_pages', 'label' => 'Daftar Halaman & Media (Edukasi, Galeri, Perpustakaan)', 'group' => 'Informasi & Konten'],
+            ['name' => 'manage_siputri', 'label' => 'SI PUTRI (Arsip Digital & Survei)', 'group' => 'Informasi & Konten'],
 
-            // Master & Sistem
-            ['name' => 'manage_settings', 'label' => 'Kelola Pengaturan Sistem, Profil RS & Zona Integritas', 'group' => 'Master & Sistem'],
-            ['name' => 'manage_menus', 'label' => 'Kelola Modul & Navigasi Website', 'group' => 'Master & Sistem'],
-            ['name' => 'manage_users', 'label' => 'Kelola Manajemen Petugas & Hak Akses (RBAC)', 'group' => 'Master & Sistem'],
+            // Layanan PPID
+            ['name' => 'manage_ppid_public_info', 'label' => 'PPID: Kelola Informasi Publik & Dokumen', 'group' => 'Layanan PPID'],
+            ['name' => 'manage_ppid_requests', 'label' => 'PPID: Permohonan Informasi', 'group' => 'Layanan PPID'],
+            ['name' => 'manage_ppid_objections', 'label' => 'PPID: Pengajuan Keberatan', 'group' => 'Layanan PPID'],
+
+            // Pendidikan & Pelatihan (Diklat)
+            ['name' => 'manage_diklat_education', 'label' => 'Diklat: Pendaftaran Pendidikan', 'group' => 'Pendidikan & Pelatihan (Diklat)'],
+            ['name' => 'manage_diklat_training', 'label' => 'Diklat: Pendaftaran Pelatihan', 'group' => 'Pendidikan & Pelatihan (Diklat)'],
+            ['name' => 'manage_diklat_attendance', 'label' => 'Diklat: Rekap Absensi Pelatihan', 'group' => 'Pendidikan & Pelatihan (Diklat)'],
+
+            // Master & Pengaturan
+            ['name' => 'manage_settings', 'label' => 'Identitas & Kontak Website (dan Zona Integritas)', 'group' => 'Master & Pengaturan'],
+            ['name' => 'manage_menus', 'label' => 'Navigasi Website Publik', 'group' => 'Master & Pengaturan'],
+            ['name' => 'manage_users', 'label' => 'Manajemen Petugas & Admin', 'group' => 'Master & Pengaturan'],
+            ['name' => 'manage_roles', 'label' => 'Peran & Hak Akses (RBAC)', 'group' => 'Master & Pengaturan'],
         ];
 
         $activePermissionNames = [];
@@ -62,12 +76,17 @@ class RbacSeeder extends Seeder
             ['label' => 'Bidang Pelayanan Medis', 'description' => 'Mengelola layanan & poliklinik, dokter & jadwal praktik, monitoring kamar (SIMRS), serta tarif rawat inap.']
         );
         $petugasPelayanan->permissions()->sync(
-            Permission::whereIn('name', ['manage_services', 'manage_doctors', 'manage_beds'])->pluck('id')
+            Permission::whereIn('name', [
+                'manage_services',
+                'manage_doctors',
+                'manage_beds',
+                'manage_inpatient_tariff',
+            ])->pluck('id')
         );
 
         $petugasHumas = Role::updateOrCreate(
             ['name' => 'petugas_humas'],
-            ['label' => 'Humas & PKRS', 'description' => 'Mengelola berita rumah sakit, konten beranda, daftar halaman, dan pengaduan layanan umum.']
+            ['label' => 'Humas & PKRS', 'description' => 'Mengelola berita rumah sakit, konten beranda, daftar halaman, pengaduan layanan umum, dan hubungi kami.']
         );
         $petugasHumas->permissions()->sync(
             Permission::whereIn('name', [
@@ -75,6 +94,7 @@ class RbacSeeder extends Seeder
                 'manage_banners',
                 'manage_pages',
                 'manage_complaints',
+                'manage_inquiries',
             ])->pluck('id')
         );
 
@@ -83,7 +103,11 @@ class RbacSeeder extends Seeder
             ['label' => 'Satuan Pengawas Internal (SPI / UPG)', 'description' => 'Mengelola laporan benturan kepentingan, Whistle Blowing System (WBS), dan laporan gratifikasi (UPG).']
         );
         $petugasSpi->permissions()->sync(
-            Permission::whereIn('name', ['manage_conflict_of_interest'])->pluck('id')
+            Permission::whereIn('name', [
+                'manage_conflict_of_interest',
+                'manage_wbs',
+                'manage_gratification',
+            ])->pluck('id')
         );
 
         $petugasPpid = Role::updateOrCreate(
@@ -91,7 +115,11 @@ class RbacSeeder extends Seeder
             ['label' => 'Admin Layanan PPID', 'description' => 'Mengelola informasi publik, dokumen PPID, permohonan informasi, dan pengajuan keberatan.']
         );
         $petugasPpid->permissions()->sync(
-            Permission::whereIn('name', ['manage_ppid'])->pluck('id')
+            Permission::whereIn('name', [
+                'manage_ppid_public_info',
+                'manage_ppid_requests',
+                'manage_ppid_objections',
+            ])->pluck('id')
         );
 
         $petugasDiklat = Role::updateOrCreate(
@@ -99,7 +127,11 @@ class RbacSeeder extends Seeder
             ['label' => 'Admin Pendidikan & Pelatihan (Diklat)', 'description' => 'Mengelola pendaftaran pendidikan, pendaftaran pelatihan, dan rekap absensi pelatihan.']
         );
         $petugasDiklat->permissions()->sync(
-            Permission::whereIn('name', ['manage_diklat'])->pluck('id')
+            Permission::whereIn('name', [
+                'manage_diklat_education',
+                'manage_diklat_training',
+                'manage_diklat_attendance',
+            ])->pluck('id')
         );
 
         $petugasSiputri = Role::updateOrCreate(

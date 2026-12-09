@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Route;
-use App\Models\Page;
 
 class Menu extends Model
 {
@@ -59,17 +58,31 @@ class Menu extends Model
             }
         }
 
+        if ($this->url && $this->url !== '#') {
+            return $this->url;
+        }
+
+        if ($this->page_id && $this->page) {
+            return $this->page->publicUrl();
+        }
+
         return $this->url ?? '#';
     }
 
     public function isActiveRoute(): bool
     {
         if ($this->route_name && Route::has($this->route_name)) {
-            return request()->routeIs($this->route_name . '*');
+            return request()->routeIs($this->route_name.'*');
         }
 
         if ($this->url && $this->url !== '#') {
-            return request()->is(ltrim($this->url, '/') . '*');
+            return request()->is(ltrim($this->url, '/').'*');
+        }
+
+        if ($this->page_id && $this->page) {
+            $path = parse_url($this->page->publicUrl(), PHP_URL_PATH);
+
+            return $path ? request()->is(ltrim($path, '/').'*') : false;
         }
 
         return false;

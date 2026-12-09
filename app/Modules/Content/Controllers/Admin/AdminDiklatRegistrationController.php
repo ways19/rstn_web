@@ -3,13 +3,12 @@
 namespace App\Modules\Content\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\DiklatRegistration;
 use App\Models\DiklatProgram;
+use App\Models\DiklatRegistration;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-
 
 class AdminDiklatRegistrationController extends Controller
 {
@@ -21,7 +20,7 @@ class AdminDiklatRegistrationController extends Controller
         $registrations = DiklatRegistration::with('program')
             ->whereHas('program', function ($query) {
                 $query->whereRaw(
-                    "LOWER(TRIM(category)) NOT IN (?, ?)",
+                    'LOWER(TRIM(category)) NOT IN (?, ?)',
                     ['pelatihan', 'orientasi']
                 );
             })
@@ -34,8 +33,6 @@ class AdminDiklatRegistrationController extends Controller
         );
     }
 
-
-    
     /**
      * Menampilkan detail satu pendaftar program pendidikan.
      */
@@ -48,7 +45,7 @@ class AdminDiklatRegistrationController extends Controller
         );
 
         abort_if(
-            !$registration->program ||
+            ! $registration->program ||
             in_array($category, ['pelatihan', 'orientasi']),
             404
         );
@@ -59,8 +56,6 @@ class AdminDiklatRegistrationController extends Controller
         );
     }
 
-
-    
     public function update(Request $request, DiklatRegistration $registration)
     {
         $validated = $request->validate([
@@ -77,7 +72,7 @@ class AdminDiklatRegistrationController extends Controller
         $category = strtolower(trim($registration->program?->category ?? ''));
 
         abort_if(
-            !$registration->program ||
+            ! $registration->program ||
             in_array($category, ['pelatihan', 'orientasi']),
             404
         );
@@ -105,7 +100,6 @@ class AdminDiklatRegistrationController extends Controller
         return back()->with('success', 'Perubahan pendaftaran berhasil disimpan.');
     }
 
-    
     /**
      * Menampilkan daftar pendaftar program pelatihan.
      */
@@ -117,7 +111,7 @@ class AdminDiklatRegistrationController extends Controller
 
         // Ambil seluruh program kategori Pelatihan.
         $programs = DiklatProgram::query()
-            ->whereRaw("LOWER(TRIM(category)) = ?", ['pelatihan'])
+            ->whereRaw('LOWER(TRIM(category)) = ?', ['pelatihan'])
             ->withCount('registrations')
             ->orderBy('name')
             ->get();
@@ -126,7 +120,7 @@ class AdminDiklatRegistrationController extends Controller
         $registrations = DiklatRegistration::with('program')
             ->whereHas('program', function ($query) {
                 $query->whereRaw(
-                    "LOWER(TRIM(category)) = ?",
+                    'LOWER(TRIM(category)) = ?',
                     ['pelatihan']
                 );
             })
@@ -158,7 +152,6 @@ class AdminDiklatRegistrationController extends Controller
         );
     }
 
-
     /**
      * Menampilkan detail pendaftar program pelatihan.
      */
@@ -171,7 +164,7 @@ class AdminDiklatRegistrationController extends Controller
         );
 
         abort_if(
-            !$registration->program || $category !== 'pelatihan',
+            ! $registration->program || $category !== 'pelatihan',
             404
         );
 
@@ -204,7 +197,7 @@ class AdminDiklatRegistrationController extends Controller
         );
 
         abort_if(
-            !$registration->program || $category !== 'pelatihan',
+            ! $registration->program || $category !== 'pelatihan',
             404
         );
 
@@ -233,7 +226,6 @@ class AdminDiklatRegistrationController extends Controller
             ->with('success', 'Perubahan pendaftaran pelatihan berhasil disimpan.');
     }
 
-
     /**
      * Menampilkan bukti pembayaran pendaftaran pelatihan berbayar.
      */
@@ -242,7 +234,7 @@ class AdminDiklatRegistrationController extends Controller
         $path = $registration->payment_proof_path;
 
         abort_if(
-            !$path || !Storage::disk('local')->exists($path),
+            ! $path || ! Storage::disk('local')->exists($path),
             404,
             'Bukti pembayaran tidak ditemukan.'
         );
@@ -263,7 +255,7 @@ class AdminDiklatRegistrationController extends Controller
             Storage::disk('local')->path($path),
             [
                 'Content-Type' => $mimeType,
-                'Content-Disposition' => 'inline; filename="Bukti-Pembayaran-' . $registration->registration_number . '.' . $extension . '"',
+                'Content-Disposition' => 'inline; filename="Bukti-Pembayaran-'.$registration->registration_number.'.'.$extension.'"',
                 'X-Content-Type-Options' => 'nosniff',
             ]
         );
@@ -281,7 +273,7 @@ class AdminDiklatRegistrationController extends Controller
         );
 
         abort_if(
-            !$registration->program ||
+            ! $registration->program ||
             in_array($category, ['pelatihan', 'orientasi']),
             404
         );
@@ -289,14 +281,14 @@ class AdminDiklatRegistrationController extends Controller
         $path = $registration->application_letter_path;
 
         abort_if(
-            !$path || !Storage::disk('local')->exists($path),
+            ! $path || ! Storage::disk('local')->exists($path),
             404,
             'Dokumen surat permohonan tidak ditemukan.'
         );
 
         return Storage::disk('local')->response(
             $path,
-            'Surat-Permohonan-' . $registration->registration_number . '.pdf',
+            'Surat-Permohonan-'.$registration->registration_number.'.pdf',
             [
                 'Content-Type' => 'application/pdf',
                 'Content-Disposition' => 'inline',
@@ -310,6 +302,8 @@ class AdminDiklatRegistrationController extends Controller
      */
     public function previewDocument(DiklatRegistration $registration, string $type, ?int $index = null)
     {
+        abort_unless(request()->user()?->canAny(['manage_diklat_education', 'manage_diklat_training']), 403);
+
         $fieldMap = [
             'surat-permohonan' => ['path' => 'application_letter_path', 'title' => 'Surat-Permohonan'],
             'daftar-peserta' => ['path' => 'participant_list_path', 'title' => 'Daftar-Peserta'],
@@ -324,7 +318,7 @@ class AdminDiklatRegistrationController extends Controller
 
         if ($type === 'pas-foto') {
             $photos = $registration->id_photos;
-            if (!empty($photos)) {
+            if (! empty($photos)) {
                 $idx = $index !== null ? (int) $index : 0;
                 $path = $photos[$idx] ?? $photos[0] ?? null;
             } else {
@@ -334,7 +328,7 @@ class AdminDiklatRegistrationController extends Controller
             $path = $registration->{$fieldMap[$type]['path']};
         }
 
-        abort_if(!$path || !Storage::disk('local')->exists($path), 404, 'Berkas dokumen tidak ditemukan.');
+        abort_if(! $path || ! Storage::disk('local')->exists($path), 404, 'Berkas dokumen tidak ditemukan.');
 
         $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         $mimeType = match ($extension) {
@@ -352,16 +346,15 @@ class AdminDiklatRegistrationController extends Controller
             ob_end_clean();
         }
 
-        $photoSuffix = ($type === 'pas-foto' && $index !== null) ? '-' . ($index + 1) : '';
+        $photoSuffix = ($type === 'pas-foto' && $index !== null) ? '-'.($index + 1) : '';
 
         return response()->file(
             Storage::disk('local')->path($path),
             [
                 'Content-Type' => $mimeType,
-                'Content-Disposition' => 'inline; filename="' . $fieldMap[$type]['title'] . $photoSuffix . '-' . $registration->registration_number . '.' . $extension . '"',
+                'Content-Disposition' => 'inline; filename="'.$fieldMap[$type]['title'].$photoSuffix.'-'.$registration->registration_number.'.'.$extension.'"',
                 'X-Content-Type-Options' => 'nosniff',
             ]
         );
     }
-
 }

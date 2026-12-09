@@ -32,7 +32,7 @@ class InpatientTariffTest extends TestCase
     public function test_admin_can_view_and_update_inpatient_tariff_via_pelayanan_menu(): void
     {
         $user = User::factory()->create();
-        Gate::define('manage_beds', fn (User $authUser): bool => $authUser->id === $user->id);
+        Gate::define('manage_inpatient_tariff', fn (User $authUser): bool => $authUser->id === $user->id);
 
         $this->actingAs($user)
             ->get(route('admin.inpatient-tariff.index'))

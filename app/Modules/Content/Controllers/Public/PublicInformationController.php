@@ -73,6 +73,18 @@ class PublicInformationController extends Controller
     }
 
     /**
+     * Halaman Dinamis CMS (/halaman/{slug})
+     */
+    public function showPage(string $slug)
+    {
+        $page = Page::where('slug', $slug)
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        return view('public.information.page-show', compact('page'));
+    }
+
+    /**
      * Tarif Kamar & Fasilitas Rawat Inap
      */
     public function inpatientTariff()

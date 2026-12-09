@@ -42,7 +42,7 @@ class AdminPageController extends Controller
         $tab = (string) $request->query('tab', 'pages');
 
         if (in_array($tab, ['sections', 'documents'], true)) {
-            abort_unless($request->user()?->canAny(['manage_ppid', 'manage_pages']), 403);
+            abort_unless($request->user()?->canAny(['manage_ppid_public_info', 'manage_pages']), 403);
         } else {
             abort_unless($request->user()?->can('manage_pages'), 403);
         }
@@ -562,7 +562,7 @@ class AdminPageController extends Controller
 
     public function editInpatientTariff(Request $request)
     {
-        abort_unless($request->user()?->canAny(['manage_beds', 'manage_pages']), 403);
+        abort_unless($request->user()?->can('manage_inpatient_tariff'), 403);
 
         $page = $this->resolveInpatientTariffPage();
         $tariffData = InpatientTariffDataService::get();
@@ -573,7 +573,7 @@ class AdminPageController extends Controller
 
     public function updateInpatientTariff(Request $request)
     {
-        abort_unless($request->user()?->canAny(['manage_beds', 'manage_pages']), 403);
+        abort_unless($request->user()?->can('manage_inpatient_tariff'), 403);
 
         $page = $this->resolveInpatientTariffPage();
 
