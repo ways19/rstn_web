@@ -122,7 +122,7 @@
                             </div>
 
                             <a
-                                href="https://wa.me/{{ $siteContact['whatsapp_href'] }}?text=Halo%20Humas%20RSUD%20R.A.A.%20Tjokronegoro,%20saya%20ingin%20menyampaikan%20pengaduan%20layanan..."
+                                href="https://wa.me/{{ $siteContact['humas_whatsapp_href'] }}?text=Halo%20Humas%20RSUD%20R.A.A.%20Tjokronegoro,%20saya%20ingin%20menyampaikan%20pengaduan%20layanan..."
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-xs hover:shadow-md transition cursor-pointer select-none"
@@ -130,7 +130,7 @@
                                 <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                                     <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.15c-1.49 0-2.95-.4-4.22-1.16l-.3-.18-3.13.82.84-3.05-.2-.31a8.17 8.17 0 01-1.25-4.36c0-4.52 3.68-8.2 8.2-8.2 2.19 0 4.25.85 5.8 2.4 1.55 1.55 2.4 3.61 2.4 5.8 0 4.52-3.68 8.2-8.14 8.24z"/>
                                 </svg>
-                                <span>Hubungi via WhatsApp ({{ $siteContact['whatsapp'] }})</span>
+                                <span>Hubungi via WhatsApp ({{ $siteContact['humas_whatsapp'] }})</span>
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                 </svg>

@@ -84,6 +84,11 @@ Route::get(
 )->name('information.visiting-rules');
 
 Route::get(
+    '/tarif-rawat-inap',
+    [PublicInformationController::class, 'inpatientTariff']
+)->name('information.inpatient-tariff');
+
+Route::get(
     '/faq',
     [PublicInformationController::class, 'faq']
 )->name('information.faq');

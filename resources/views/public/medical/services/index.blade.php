@@ -25,7 +25,11 @@
         ],
         'penunjang' => [
             'title' => 'Penunjang Medis',
-            'description' => 'Layanan diagnostik dan penunjang medis 24 jam meliputi laboratorium klinik, radiologi digital, instalasi farmasi, dan instalasi gizi.',
+            'description' => 'Layanan penunjang medis meliputi instalasi farmasi, laboratorium klinik, radiologi digital, dan rehabilitasi medik.',
+        ],
+        'penunjang-non-medis' => [
+            'title' => 'Penunjang Non Medis',
+            'description' => 'Layanan penunjang non medis meliputi Instalasi Sanitasi (CSSD, Laundry, Kesling) dan Instalasi Gizi rumah sakit.',
         ],
     ];
 
@@ -102,6 +106,8 @@
                 matchCat = (svc.category === 'unggulan');
             } else if (cat === 'penunjang') {
                 matchCat = (svc.category === 'penunjang');
+            } else if (cat === 'penunjang-non-medis') {
+                matchCat = (svc.category === 'penunjang-non-medis');
             }
             if (!matchCat) return false;
 
@@ -178,16 +184,16 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
         <!-- Toolbar 1 Baris (Single-Line Modern Toolbar): Kategori + Dropdown Lainnya + Search -->
-        <div class="bg-white p-2.5 sm:px-3.5 sm:py-2.5 rounded-2xl shadow-xs border border-slate-200/90 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3 relative z-30">
+        <div class="bg-white p-2.5 sm:px-3 sm:py-2.5 rounded-2xl shadow-xs border border-slate-200/90 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 relative z-30">
             <!-- Kiri: Tombol Kategori & Dropdown Lainnya dalam 1 Baris -->
-            <div class="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap lg:flex-nowrap py-0.5">
+            <div class="flex items-center gap-1 min-w-0 flex-1 flex-wrap lg:flex-nowrap py-0.5">
                 <button
                     type="button"
                     @click="setCategory('semua')"
                     :class="activeCategory === 'semua' 
                         ? 'bg-[#007b83] text-white shadow-xs font-bold' 
                         : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold'"
-                    class="px-3 py-1.5 rounded-xl text-xs transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
+                    class="px-2.5 py-1.5 rounded-xl text-[11px] transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
                 >
                     Semua ({{ count($allServices ?? $services) }})
                 </button>
@@ -198,7 +204,7 @@
                     :class="activeCategory === 'unggulan' 
                         ? 'bg-[#007b83] text-white shadow-xs font-bold' 
                         : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold'"
-                    class="px-3 py-1.5 rounded-xl text-xs transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
+                    class="px-2.5 py-1.5 rounded-xl text-[11px] transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
                 >
                     Layanan Unggulan
                 </button>
@@ -206,7 +212,7 @@
                 <!-- Gawat Darurat (Langsung ke Halaman Detail IGD 24 Jam) -->
                 <a
                     href="{{ route('services.detail', 'igd-24-jam') }}"
-                    class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
+                    class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
                 >
                     Gawat Darurat
                 </a>
@@ -217,7 +223,7 @@
                     :class="activeCategory === 'rawat-jalan' 
                         ? 'bg-[#007b83] text-white shadow-xs font-bold' 
                         : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold'"
-                    class="px-3 py-1.5 rounded-xl text-xs transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
+                    class="px-2.5 py-1.5 rounded-xl text-[11px] transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
                 >
                     Rawat Jalan
                 </button>
@@ -228,7 +234,7 @@
                     :class="activeCategory === 'rawat-inap' 
                         ? 'bg-[#007b83] text-white shadow-xs font-bold' 
                         : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold'"
-                    class="px-3 py-1.5 rounded-xl text-xs transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
+                    class="px-2.5 py-1.5 rounded-xl text-[11px] transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
                 >
                     Rawat Inap
                 </button>
@@ -239,9 +245,20 @@
                     :class="activeCategory === 'penunjang' 
                         ? 'bg-[#007b83] text-white shadow-xs font-bold' 
                         : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold'"
-                    class="px-3 py-1.5 rounded-xl text-xs transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
+                    class="px-2.5 py-1.5 rounded-xl text-[11px] transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
                 >
                     Penunjang Medis
+                </button>
+
+                <button
+                    type="button"
+                    @click="setCategory('penunjang-non-medis')"
+                    :class="activeCategory === 'penunjang-non-medis' 
+                        ? 'bg-[#007b83] text-white shadow-xs font-bold' 
+                        : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold'"
+                    class="px-2.5 py-1.5 rounded-xl text-[11px] transition-all duration-150 whitespace-nowrap cursor-pointer select-none shrink-0"
+                >
+                    Penunjang Non Medis
                 </button>
 
                 <!-- Dropdown Lainnya (Klik langsung masuk ke halaman detail layanan) -->
@@ -249,7 +266,7 @@
                     <button
                         type="button"
                         @click.stop="openDropdown = !openDropdown"
-                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer select-none"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold transition-all duration-150 whitespace-nowrap cursor-pointer select-none"
                     >
                         <span>Lainnya</span>
                         <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="openDropdown ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -311,7 +328,7 @@
             </div>
 
             <!-- Kanan: Kolom Pencarian Ringkas (Fleksibel & Responsif di Dalam Container) -->
-            <div class="relative w-full lg:w-56 xl:w-60 shrink-0">
+            <div class="relative w-full lg:w-44 xl:w-52 shrink-0">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <svg class="w-3.5 h-3.5 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -400,23 +417,34 @@
                     <span class="ml-1 hidden sm:inline">&mdash; Klik ruangan untuk melihat fasilitas &amp; detail kelas perawatan</span>
                 </div>
 
-                <!-- Tombol Cek Ketersediaan Kamar / Tempat Tidur -->
-                <a
-                    href="{{ route('information') }}"
-                    class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-[#007b83] text-[#007b83] hover:text-white border border-teal-200/90 hover:border-[#007b83] text-xs font-bold transition-all duration-200 shadow-2xs group shrink-0"
-                >
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <svg class="w-4 h-4 text-[#007b83] group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                    </svg>
-                    <span>Cek Ketersediaan Kamar (Bed)</span>
-                    <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
-                    </svg>
-                </a>
+                <!-- Tombol Aksi Rawat Inap: Tarif & Cek Ketersediaan Kamar -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <a
+                        href="{{ route('information.inpatient-tariff') }}"
+                        class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-[#007b83] border border-slate-200/90 hover:border-[#007b83]/60 text-xs font-bold transition-all duration-200 shadow-2xs shrink-0"
+                    >
+                        <svg class="w-4 h-4 text-[#007b83]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+                        </svg>
+                        <span>Lihat Tarif Rawat Inap</span>
+                    </a>
+                    <a
+                        href="{{ route('information') }}"
+                        class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-[#007b83] text-[#007b83] hover:text-white border border-teal-200/90 hover:border-[#007b83] text-xs font-bold transition-all duration-200 shadow-2xs group shrink-0"
+                    >
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        <svg class="w-4 h-4 text-[#007b83] group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                        <span>Cek Ketersediaan Kamar (Bed)</span>
+                        <svg class="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
@@ -462,8 +490,8 @@
             </div>
         </div>
 
-        <!-- Services Grid (Card untuk Semua Layanan, Layanan Unggulan, dan Penunjang Medis) -->
-        <div x-show="activeCategory === 'semua' || activeCategory === 'unggulan' || activeCategory === 'penunjang'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <!-- Services Grid (Card untuk Semua Layanan, Layanan Unggulan, Penunjang Medis, dan Penunjang Non Medis) -->
+        <div x-show="activeCategory === 'semua' || activeCategory === 'unggulan' || activeCategory === 'penunjang' || activeCategory === 'penunjang-non-medis'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             <template x-for="svc in filteredServices" :key="svc.id">
                 <article class="bg-white rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 border border-slate-200/80 flex flex-col justify-between group">
                     <div class="relative h-40 sm:h-44 overflow-hidden bg-slate-100">
@@ -473,9 +501,6 @@
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             loading="lazy"
                         >
-                        <div class="absolute top-2.5 right-2.5 z-10" x-show="svc.tag">
-                            <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/95 text-[#007b83] shadow-xs backdrop-blur-xs" x-text="svc.tag"></span>
-                        </div>
                     </div>
                     <div class="p-4 sm:p-5 flex-grow flex flex-col justify-between">
                         <div>
@@ -510,7 +535,7 @@
         </div>
 
         <!-- Empty State -->
-        <div x-show="(activeCategory === 'semua' || activeCategory === 'unggulan' || activeCategory === 'penunjang') && filteredServices.length === 0" class="text-center py-16 bg-white rounded-3xl border border-slate-200 shadow-sm">
+        <div x-show="(activeCategory === 'semua' || activeCategory === 'unggulan' || activeCategory === 'penunjang' || activeCategory === 'penunjang-non-medis') && filteredServices.length === 0" class="text-center py-16 bg-white rounded-3xl border border-slate-200 shadow-sm">
             <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-teal-50 text-[#007b83] flex items-center justify-center font-bold">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />

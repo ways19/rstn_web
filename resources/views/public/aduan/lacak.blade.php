@@ -10,8 +10,6 @@
     <div class="bg-slate-50 border-b border-slate-200/60">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <nav class="flex items-center gap-2 py-2.5 sm:py-3 text-xs sm:text-sm" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}" class="font-medium text-slate-500 hover:text-[#007b83] transition">Beranda</a>
-                <span class="text-slate-300">&rsaquo;</span>
                 <a href="{{ route('aduan.pengaduan.online.pasien') }}" class="font-medium text-slate-500 hover:text-[#007b83] transition">Aduan</a>
                 <span class="text-slate-300">&rsaquo;</span>
                 <span class="font-semibold text-[#007b83]">Lacak Tiket Pengaduan</span>

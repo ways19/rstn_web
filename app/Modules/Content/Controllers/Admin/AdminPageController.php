@@ -16,6 +16,7 @@ use App\Modules\Content\Requests\PageRequest;
 use App\Modules\Content\Services\DiklatProfileDataService;
 use App\Modules\Content\Services\EmergencyReferralDataService;
 use App\Modules\Content\Services\FaqDataService;
+use App\Modules\Content\Services\InpatientTariffDataService;
 use App\Modules\Content\Services\PageSectionService;
 use App\Modules\Content\Services\PageService;
 use App\Modules\Content\Services\PpidDocumentService;
@@ -70,14 +71,15 @@ class AdminPageController extends Controller
                     'rujukan-gawat-darurat' => 1,
                     'alur-pendaftaran' => 2,
                     'tata-tertib-jam-berkunjung' => 3,
-                    'faq' => 4,
-                    'diklat' => 5,
-                    'pendidikan-pelatihan' => 6,
-                    'fasilitas' => 7,
-                    'akreditasi' => 8,
-                    'dokumentasi' => 9,
-                    'indikator-mutu' => 10,
-                    'zona-integritas' => 11,
+                    'tarif-rawat-inap' => 4,
+                    'faq' => 5,
+                    'diklat' => 6,
+                    'pendidikan-pelatihan' => 7,
+                    'fasilitas' => 8,
+                    'akreditasi' => 9,
+                    'dokumentasi' => 10,
+                    'indikator-mutu' => 11,
+                    'zona-integritas' => 12,
                     // Aduan
                     'pengaduan-online-pasien' => 1,
                     'lapor-benturan-kepentingan' => 2,
@@ -301,6 +303,12 @@ class AdminPageController extends Controller
 
             return view('admin.content.pages.edit-visiting-rules', compact('page', 'visitingData'));
         }
+        if ($page->slug === 'tarif-rawat-inap') {
+            $tariffData = InpatientTariffDataService::get();
+            $categories = InpatientTariffDataService::categories();
+
+            return view('admin.content.pages.edit-inpatient-tariff', compact('page', 'tariffData', 'categories'));
+        }
         if ($page->slug === 'unit-pengendalian-gratifikasi') {
             $upgData = UpgDataService::getData($page);
             $upgDocuments = UpgDocument::orderByDesc('year')
@@ -505,6 +513,9 @@ class AdminPageController extends Controller
         }
         if ($page->slug === 'tata-tertib-jam-berkunjung' && $request->boolean('visiting_rules_structured')) {
             VisitingRulesDataService::save((array) $request->input('visiting', []));
+        }
+        if ($page->slug === 'tarif-rawat-inap' && $request->boolean('inpatient_tariff_structured')) {
+            InpatientTariffDataService::save((array) $request->input('tariff', []));
         }
         if ($page->slug === 'unit-pengendalian-gratifikasi' && $request->boolean('upg_structured')) {
             $data['content'] = UpgDataService::encode((array) $request->input('upg', []));

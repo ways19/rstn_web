@@ -329,7 +329,7 @@
     </section>
 
     {{-- 7. JAJARAN MANAJEMEN, PEJABAT STRUKTURAL & DIREKSI (BAGAN INTERAKTIF & DETAIL PROFIL) --}}
-    <section id="pejabat" class="pt-3 sm:pt-5 pb-10 sm:pb-14 bg-gradient-to-b from-slate-50 via-slate-100/50 to-white dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 border-b border-slate-100 dark:border-slate-800 relative overflow-hidden"
+    <section id="pejabat" class="pt-3 sm:pt-5 pb-6 sm:pb-8 bg-gradient-to-b from-slate-50 via-slate-100/50 to-white dark:from-slate-950 dark:via-slate-900/60 dark:to-slate-950 border-b border-slate-100 dark:border-slate-800 relative overflow-hidden"
              x-data="{
                 pejabatTab: 'pejabat',
                 openOrgChartModal: false,
@@ -1110,7 +1110,7 @@
     </section>
 
     {{-- 8. MAKLUMAT PELAYANAN (RINGKAS, BERSIH & MODERN) --}}
-    <section class="py-6 sm:py-10 bg-slate-50/70 dark:bg-slate-950/70 border-t border-slate-200/60 dark:border-slate-800">
+    <section class="pt-5 sm:pt-6 pb-6 sm:pb-10 bg-slate-50/70 dark:bg-slate-950/70 border-t border-slate-200/60 dark:border-slate-800">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3.5 text-center" x-data="{ openModal: false }">
             <div class="space-y-1">
                 <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Maklumat Pelayanan</h2>
@@ -1237,7 +1237,7 @@
                             </p>
                         </div>
                         <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-                            <a href="https://wa.me/{{ $siteContact['whatsapp_href'] }}"
+                            <a href="https://wa.me/{{ $siteContact['humas_whatsapp_href'] }}"
                                target="_blank"
                                rel="noopener noreferrer"
                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs transition whitespace-nowrap">

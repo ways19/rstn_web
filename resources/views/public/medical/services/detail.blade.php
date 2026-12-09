@@ -24,6 +24,10 @@
                     <a href="{{ route('home') }}" class="font-medium text-slate-500 hover:text-[#007b83]">Beranda</a>
                 @else
                     <a href="{{ route('services') }}" class="font-medium text-slate-500 hover:text-[#007b83]">Layanan</a>
+                    @if($service->category === 'penunjang-non-medis')
+                        <span class="text-slate-300">&rsaquo;</span>
+                        <a href="{{ route('services', ['kategori' => 'penunjang-non-medis']) }}" class="font-medium text-slate-500 hover:text-[#007b83]">Penunjang Non Medis</a>
+                    @endif
                     @if(! empty($service->parent))
                         <span class="text-slate-300">&rsaquo;</span>
                         <a href="{{ $parentUrl }}" class="font-medium text-slate-500 hover:text-[#007b83]">{{ $service->parent->title }}</a>
@@ -42,7 +46,8 @@
 @if(! empty($subServices) && (is_countable($subServices) ? count($subServices) > 0 : $subServices->isNotEmpty()))
 @php
     $isRawatInap = ($service->slug === 'rawat-inap' || $service->category === 'rawat-inap');
-    $subTypeLabel = $isRawatInap ? 'Ruangan Rawat Inap' : 'Poliklinik';
+    $isRawatJalan = ($service->slug === 'rawat-jalan' || $service->category === 'rawat-jalan');
+    $subTypeLabel = $isRawatInap ? 'Ruangan Rawat Inap' : ($isRawatJalan ? 'Poliklinik' : 'Unit Layanan');
 @endphp
 <!-- Daftar Sub-Layanan / Poliklinik / Ruangan (Card Simpel Tanpa Banner Foto) -->
 <section class="pt-5 sm:pt-6 pb-14 bg-slate-50" x-data="{

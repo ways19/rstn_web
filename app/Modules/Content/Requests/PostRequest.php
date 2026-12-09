@@ -22,7 +22,7 @@ class PostRequest extends FormRequest
             'image_url' => ['nullable', 'string', 'max:2000'],
             'image_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
             'image_source' => ['nullable', 'string', 'in:upload,url'],
-            'published_at' => ['nullable', 'date'],
+            'event_date' => ['nullable', 'date'],
             'is_published' => ['nullable', 'boolean'],
         ];
     }

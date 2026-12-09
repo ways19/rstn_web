@@ -63,6 +63,7 @@ class AppServiceProvider extends ServiceProvider
                             'ppid_email',
                             'ppid_phone',
                             'igd_whatsapp',
+                            'humas_whatsapp',
                             'visiting_whatsapp',
                             'diklat_whatsapp',
                             'siputri_whatsapp',
@@ -147,6 +148,10 @@ class AppServiceProvider extends ServiceProvider
                 $igdWaDigits = $igdWa !== '' ? preg_replace('/[^0-9]/', '', $igdWa) : '';
                 $igdWaHref = $igdWaDigits !== '' ? (str_starts_with($igdWaDigits, '0') ? ('62' . substr($igdWaDigits, 1)) : $igdWaDigits) : '';
 
+                $humasWa = !empty($raw['humas_whatsapp']) ? trim((string) $raw['humas_whatsapp']) : '0853-2937-8495';
+                $humasWaDigits = preg_replace('/[^0-9]/', '', $humasWa);
+                $humasWaHref = str_starts_with($humasWaDigits, '0') ? ('62' . substr($humasWaDigits, 1)) : $humasWaDigits;
+
                 $visitingWa = trim((string) ($raw['visiting_whatsapp'] ?? ''));
                 $visitingWaDigits = $visitingWa !== '' ? preg_replace('/[^0-9]/', '', $visitingWa) : '';
                 $visitingWaHref = $visitingWaDigits !== '' ? (str_starts_with($visitingWaDigits, '0') ? ('62' . substr($visitingWaDigits, 1)) : $visitingWaDigits) : '';
@@ -178,6 +183,8 @@ class AppServiceProvider extends ServiceProvider
                     'ppid_phone_href' => preg_replace('/[^0-9+]/', '', $ppidPhone),
                     'igd_whatsapp' => $igdWa,
                     'igd_whatsapp_href' => $igdWaHref,
+                    'humas_whatsapp' => $humasWa,
+                    'humas_whatsapp_href' => $humasWaHref,
                     'visiting_whatsapp' => $visitingWa,
                     'visiting_whatsapp_href' => $visitingWaHref,
                     'diklat_whatsapp' => $diklatWa,

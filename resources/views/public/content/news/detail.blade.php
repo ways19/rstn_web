@@ -10,6 +10,8 @@
         $parentTitle = $isEdu ? 'Edukasi Kesehatan' : 'Berita';
         $parentRoute = $isEdu ? route('media.education') : route('news');
         $articleAuthor = $isEdu ? 'Tim Promosi Kesehatan Rumah Sakit (PKRS)' : 'Humas RSUD R.A.A. Tjokronegoro';
+        $publicationAt = $item['published_at'] ?? $item['created_at'];
+        $hasPublicationTime = $publicationAt && $publicationAt->format('H:i:s') !== '00:00:00';
         $articleImage = !empty($item['image'])
             ? (preg_match('#^https?://#i', (string) $item['image']) ? $item['image'] : asset(ltrim((string) $item['image'], '/')))
             : asset('logo.png');
@@ -63,7 +65,9 @@
                 <a href="{{ $parentRoute }}" class="font-medium text-slate-500 hover:text-[#007b83] transition">{{ $parentTitle }}</a>
                 <span class="text-slate-300 dark:text-slate-600">&rsaquo;</span>
                 <span class="font-semibold text-[#007b83] dark:text-teal-400 truncate max-w-md">{{ $item['title'] }}</span>
-                <span class="ml-2 rounded-full border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/40 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-[#007b83] dark:text-teal-300">{{ $item['category'] }}</span>
+                @if($isEdu)
+                    <span class="ml-2 rounded-full border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-900/40 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-[#007b83] dark:text-teal-300">{{ $item['category'] }}</span>
+                @endif
             </nav>
         </div>
     </div>
@@ -79,8 +83,8 @@
                         <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 dark:text-white leading-tight">
                             {{ $item['title'] }}
                         </h1>
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                            <span>Tanggal: {{ $item['date'] }}</span>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                            <span>{{ $publicationAt->translatedFormat('d M Y') }}{{ $hasPublicationTime ? ' • ' . $publicationAt->format('H:i') . ' WIB' : '' }}</span>
                             <span>&bull;</span>
                             <span>Oleh: {{ $isEdu ? 'Tim Promosi Kesehatan Rumah Sakit (PKRS)' : 'Humas RSUD R.A.A. Tjokronegoro' }}</span>
                         </div>
@@ -91,12 +95,6 @@
                     </div>
 
                     <div class="prose max-w-none text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed space-y-4">
-                        @if(!empty($item['excerpt']))
-                            <p class="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-200 leading-relaxed italic border-l-4 border-[#007b83] pl-4 bg-slate-50 dark:bg-slate-800/60 py-3 rounded-r-xl">
-                                {{ $item['excerpt'] }}
-                            </p>
-                        @endif
-                        
                         <div class="leading-relaxed whitespace-pre-line">
                             {{ $item['content'] }}
                         </div>

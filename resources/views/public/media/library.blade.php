@@ -10,8 +10,6 @@
     <div class="bg-white dark:bg-slate-900 border-b border-slate-200/70 dark:border-slate-800">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <nav class="flex items-center gap-2 py-2.5 text-xs sm:text-sm" aria-label="Breadcrumb">
-                <a href="{{ route('home') }}" class="font-medium text-slate-500 hover:text-[#007b83] transition">Beranda</a>
-                <span class="text-slate-300 dark:text-slate-600">&rsaquo;</span>
                 <span class="font-medium text-slate-500">Media</span>
                 <span class="text-slate-300 dark:text-slate-600">&rsaquo;</span>
                 <span class="font-semibold text-[#007b83] dark:text-teal-400">Perpustakaan Digital</span>

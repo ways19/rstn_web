@@ -48,7 +48,7 @@
                         <article class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 border border-slate-200/90 dark:border-slate-700 flex flex-col justify-between group">
                             
                             {{-- Foto / Thumbnail Berita --}}
-                            <div class="relative h-40 overflow-hidden bg-slate-100 dark:bg-slate-700">
+                            <a href="{{ route('news.detail', $item->slug) }}" class="relative h-40 overflow-hidden bg-slate-100 dark:bg-slate-700 block">
                                 @if($item->image)
                                     <img src="{{ Str::startsWith($item->image, ['http://', 'https://', '/']) ? $item->image : asset($item->image) }}" 
                                          alt="{{ $item->title }}" 
@@ -59,13 +59,14 @@
                                          alt="{{ $item->title }}" 
                                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 @endif
-                            </div>
+                            </a>
 
                             {{-- Isi Konten Berita --}}
                             <div class="p-4 flex-grow flex flex-col justify-between space-y-3">
                                 <div class="space-y-1.5">
+                                    @php($publicationAt = $item->published_at ?? $item->created_at)
                                     <span class="text-[11px] text-slate-400 dark:text-slate-500 font-medium block">
-                                        {{ $item->published_at ? $item->published_at->format('d M Y • H:i') . ' WIB' : $item->created_at->format('d M Y • H:i') . ' WIB' }}
+                                        {{ $publicationAt->translatedFormat('d M Y') . ($publicationAt->format('H:i:s') !== '00:00:00' ? ', ' . $publicationAt->format('H:i') . ' WIB' : '') }}
                                     </span>
                                     <h2 class="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-[#007b83] dark:group-hover:text-teal-400 transition">
                                         <a href="{{ route('news.detail', $item->slug) }}">

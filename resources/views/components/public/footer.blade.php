@@ -39,6 +39,7 @@
                     <li><a href="{{ route('doctors') }}" class="hover:text-white hover:underline transition">Dokter Spesialis</a></li>
                     <li><a href="{{ route('information.registration-flow') }}" class="hover:text-white hover:underline transition">Alur Pendaftaran</a></li>
                     <li><a href="{{ route('information') }}" class="hover:text-white hover:underline transition">Ketersediaan Tempat Tidur</a></li>
+                    <li><a href="{{ route('information.inpatient-tariff') }}" class="hover:text-white hover:underline transition">Tarif Rawat Inap</a></li>
                     <li><a href="{{ route('news') }}" class="hover:text-white hover:underline transition">Berita &amp; Informasi PKRS</a></li>
                 </ul>
             </div>

@@ -68,6 +68,7 @@
                             <option value="darurat" {{ $selectedCat == 'darurat' ? 'selected' : '' }}>Gawat Darurat (24 Jam)</option>
                             <option value="unggulan" {{ $selectedCat == 'unggulan' ? 'selected' : '' }}>Layanan Unggulan</option>
                             <option value="penunjang" {{ $selectedCat == 'penunjang' ? 'selected' : '' }}>Penunjang Medis</option>
+                            <option value="penunjang-non-medis" {{ $selectedCat == 'penunjang-non-medis' ? 'selected' : '' }}>Penunjang Non Medis</option>
                         </select>
                         <div x-show="category === 'unggulan'" x-transition class="mt-2 px-3 py-1.5 rounded-xl bg-amber-50/90 border border-amber-200/80 text-amber-900 flex items-center gap-1.5 text-xs shadow-2xs">
                             <span class="text-amber-600 shrink-0 text-xs">⭐</span>

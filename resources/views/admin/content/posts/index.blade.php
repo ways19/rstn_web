@@ -133,27 +133,18 @@
 
         <form action="{{ route('admin.posts.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-xs">
             @csrf
+            <input type="hidden" name="category" value="Berita RS">
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                <div class="md:col-span-6">
+                <div class="md:col-span-8">
                     <label class="block font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Judul Berita *</label>
                     <input type="text" name="title" required value="{{ old('title') }}" placeholder="Judul berita atau siaran pers..."
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-[#007b83] outline-none">
                 </div>
 
-                <div class="md:col-span-3">
-                    <label class="block font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Kategori Berita</label>
-                    <select name="category"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-[#007b83] outline-none">
-                        @foreach(['Berita RS', 'Berita Layanan', 'Berita Kegiatan', 'Siaran Pers', 'Pengumuman'] as $catOpt)
-                            <option value="{{ $catOpt }}" {{ old('category', 'Berita RS') === $catOpt ? 'selected' : '' }}>{{ $catOpt }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="md:col-span-3">
-                    <label class="block font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Tanggal Publikasi</label>
-                    <input type="date" name="published_at" value="{{ old('published_at', date('Y-m-d')) }}"
+                <div class="md:col-span-4">
+                    <label for="create_event_date" class="block font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Tanggal Kegiatan</label>
+                    <input id="create_event_date" type="date" name="event_date" value="{{ old('event_date') }}"
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs focus:ring-2 focus:ring-[#007b83] outline-none">
                 </div>
             </div>
@@ -288,7 +279,7 @@
 
     {{-- DAFTAR BERITA RS --}}
     @php
-        $hasActiveFilter = $search !== '' || $category !== 'all' || $period !== 'all' || $status !== 'all';
+        $hasActiveFilter = $search !== '' || $period !== 'all' || $status !== 'all';
     @endphp
     <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
 
@@ -335,16 +326,7 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 lg:flex items-center gap-2 shrink-0">
-                    {{-- Filter Kategori --}}
-                    <select name="kategori" onchange="this.form.submit()"
-                            class="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-700 dark:text-slate-200 focus:bg-white focus:border-[#007b83] outline-none cursor-pointer">
-                        <option value="all" @selected($category === 'all')>Semua Kategori</option>
-                        @foreach($newsCategories as $cat)
-                            <option value="{{ $cat }}" @selected($category === $cat)>{{ $cat }}</option>
-                        @endforeach
-                    </select>
-
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex items-center gap-2 shrink-0">
                     {{-- Filter Periode Rilis --}}
                     <select name="periode" onchange="this.form.submit()"
                             class="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-700 dark:text-slate-200 focus:bg-white focus:border-[#007b83] outline-none cursor-pointer">
@@ -370,16 +352,14 @@
             <table class="w-full table-fixed divide-y divide-slate-100 dark:divide-slate-700 text-left text-xs">
                 <colgroup>
                     <col class="w-auto">
-                    <col style="width: 92px;">
-                    <col style="width: 98px;">
-                    <col style="width: 72px;">
-                    <col style="width: 82px;">
+                    <col style="width: 105px;">
+                    <col style="width: 78px;">
+                    <col style="width: 84px;">
                     <col style="width: 148px;">
                 </colgroup>
                 <thead class="bg-slate-50 dark:bg-slate-900 text-slate-500 font-bold uppercase tracking-wider">
                     <tr>
                         <th class="pl-6 pr-3 py-3">Judul Berita</th>
-                        <th class="px-2 py-3 text-center">Kategori</th>
                         <th class="px-2 py-3 text-center">Tanggal</th>
                         <th class="px-2 py-3 text-center">Pembaca</th>
                         <th class="px-2 py-3 text-center">Status</th>
@@ -388,9 +368,6 @@
                 </thead>
                 <tbody class="divide-y divide-slate-50 dark:divide-slate-700/60">
                     @forelse($posts as $post)
-                        @php
-                            $postCategory = $post->category ?: 'Berita RS';
-                        @endphp
                         <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-900/50 transition">
                             <td class="pl-6 pr-3 py-3 align-middle">
                                 <div class="flex items-center gap-3 min-w-0">
@@ -402,11 +379,6 @@
                                         <span class="text-[11px] text-slate-400 font-mono block truncate mt-0.5" title="/berita/{{ $post->slug }}">/berita/{{ $post->slug }}</span>
                                     </div>
                                 </div>
-                            </td>
-                            <td class="px-2 py-3 align-middle text-center">
-                                <span class="inline-block max-w-full truncate px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-50 text-[#007b83] dark:bg-teal-900/40 dark:text-teal-300 border border-teal-100 dark:border-teal-800/60" title="{{ $postCategory }}">
-                                    {{ $postCategory }}
-                                </span>
                             </td>
                             <td class="px-2 py-3 align-middle text-center text-slate-600 dark:text-slate-300 whitespace-nowrap">
                                 @if($post->published_at)
@@ -437,7 +409,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-12 text-center text-slate-400">
+                            <td colspan="5" class="px-6 py-12 text-center text-slate-400">
                                 {{ $hasActiveFilter ? 'Tidak ada berita yang cocok dengan pencarian atau filter yang dipilih.' : 'Belum ada rilis berita rumah sakit.' }}
                             </td>
                         </tr>

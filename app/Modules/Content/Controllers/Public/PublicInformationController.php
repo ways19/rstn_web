@@ -16,6 +16,7 @@ use App\Modules\Content\Requests\StoreConflictOfInterestRequest;
 use App\Modules\Content\Requests\StoreWhistleblowingRequest;
 use App\Modules\Content\Services\EmergencyReferralDataService;
 use App\Modules\Content\Services\FaqDataService;
+use App\Modules\Content\Services\InpatientTariffDataService;
 use App\Modules\Content\Services\QualityIndicatorDataService;
 use App\Modules\Content\Services\RegistrationFlowDataService;
 use App\Modules\Content\Services\ZonaIntegritasDataService;
@@ -69,6 +70,21 @@ class PublicInformationController extends Controller
         )->where('is_active', true)->firstOrFail();
 
         return view('public.information.visiting-rules', compact('page'));
+    }
+
+    /**
+     * Tarif Kamar & Fasilitas Rawat Inap
+     */
+    public function inpatientTariff()
+    {
+        $page = Page::where('slug', 'tarif-rawat-inap')
+            ->where('is_active', true)
+            ->first();
+
+        $tariffData = InpatientTariffDataService::get();
+        $categories = InpatientTariffDataService::categories();
+
+        return view('public.information.inpatient-tariff', compact('page', 'tariffData', 'categories'));
     }
 
     /**

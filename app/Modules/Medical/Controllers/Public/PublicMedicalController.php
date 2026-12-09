@@ -8,6 +8,7 @@ use App\Modules\Medical\Services\BedService;
 use App\Modules\Medical\Services\DoctorService;
 use App\Modules\Medical\Services\ServiceService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PublicMedicalController extends Controller
 {
@@ -52,6 +53,7 @@ class PublicMedicalController extends Controller
         $rawatJalanPolis = $rawatJalanService
             ? $rawatJalanService->activeChildren()->get()->map(function ($child) {
                 $theme = $child->getTheme();
+
                 return [
                     'id' => $child->id,
                     'title' => $child->title,
@@ -69,6 +71,7 @@ class PublicMedicalController extends Controller
         $rawatInapRooms = $rawInapService
             ? $rawInapService->activeChildren()->get()->map(function ($child) {
                 $theme = $child->getTheme();
+
                 return [
                     'id' => $child->id,
                     'title' => $child->title,
@@ -152,6 +155,7 @@ class PublicMedicalController extends Controller
     public function doctorDetail(int|string $identifier)
     {
         $doctor = $this->doctorService->getDoctorDetail($identifier);
+
         return view('public.medical.doctors.detail', compact('doctor'));
     }
 
@@ -166,7 +170,7 @@ class PublicMedicalController extends Controller
         $beds = $simrsData['beds'] ?? [];
         $summary = $simrsData['summary'] ?? [];
         $classes = $simrsData['classes'] ?? [];
-        $lastUpdated = $simrsData['last_updated'] ?? now()->format('d M Y, H:i') . ' WIB';
+        $lastUpdated = $simrsData['last_updated'] ?? now()->format('d M Y, H:i').' WIB';
         $isLive = $simrsData['is_live'] ?? false;
         $isFallback = $simrsData['is_fallback'] ?? false;
 
@@ -211,6 +215,7 @@ class PublicMedicalController extends Controller
             'unggulan' => 'Layanan Unggulan',
             'darurat' => 'IGD & Gawat Darurat',
             'penunjang' => 'Penunjang Medis',
+            'penunjang-non-medis' => 'Penunjang Non Medis',
             'bedah-sentral' => 'Bedah Sentral',
         ];
 
@@ -242,7 +247,7 @@ class PublicMedicalController extends Controller
 
                 return [
                     'src' => $src,
-                    'label' => trim((string) ($item['label'] ?? '')) ?: ('Sudut ' . ($idx + 1)),
+                    'label' => trim((string) ($item['label'] ?? '')) ?: ('Sudut '.($idx + 1)),
                     'is_embed' => $isEmbed,
                     'is_iframe_html' => str_contains($src, '<iframe'),
                 ];
@@ -274,7 +279,7 @@ class PublicMedicalController extends Controller
                 'category' => $catLabel,
                 'tag' => $service->tag ?: '',
                 'meta' => implode(' · ', array_unique($metaParts)),
-                'excerpt' => $service->excerpt ?: \Illuminate\Support\Str::limit(strip_tags((string) $service->description), 220),
+                'excerpt' => $service->excerpt ?: Str::limit(strip_tags((string) $service->description), 220),
                 'facilities' => is_array($service->facilities) ? array_values($service->facilities) : [],
                 'thumb' => $thumb,
                 'detail_url' => route('services.detail', $service->slug),

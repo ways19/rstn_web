@@ -8,22 +8,23 @@ class Post extends Model
 {
     protected $fillable = [
         'title', 'slug', 'category', 'excerpt',
-        'content', 'image', 'published_at', 'views', 'is_published'
+        'content', 'image', 'event_date', 'published_at', 'views', 'is_published',
     ];
 
     protected $casts = [
+        'event_date' => 'date',
         'published_at' => 'datetime',
         'is_published' => 'boolean',
     ];
 
-    public function getDateAttribute()
+    public function getDateAttribute(): string
     {
-        return $this->published_at ? $this->published_at->format('d M Y • H:i') . ' WIB' : '';
+        return $this->published_at ? $this->published_at->translatedFormat('d M Y') : '';
     }
 
     public function getUrlAttribute(): string
     {
-        $isEdu = stripos($this->category, 'Artikel') !== false 
+        $isEdu = stripos($this->category, 'Artikel') !== false
             || stripos($this->category, 'Edukasi') !== false;
 
         if ($isEdu) {
@@ -35,7 +36,7 @@ class Post extends Model
 
     public static function formatImageUrl(?string $value): ?string
     {
-        if (!$value) {
+        if (! $value) {
             return null;
         }
 
@@ -49,7 +50,7 @@ class Post extends Model
 
     public function getImageAttribute($value): ?string
     {
-        if (!$value) {
+        if (! $value) {
             return null;
         }
 
@@ -66,6 +67,6 @@ class Post extends Model
             $cleanPath = substr($cleanPath, 8);
         }
 
-        return asset('storage/' . $cleanPath);
+        return asset('storage/'.$cleanPath);
     }
 }

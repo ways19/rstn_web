@@ -47,29 +47,24 @@
         </div>
 
         @if($isEducation)
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Kategori Artikel *</label>
-                    <select name="category" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#007b83] bg-white">
-                        <option value="Artikel Kesehatan" @selected(old('category', 'Artikel Kesehatan') === 'Artikel Kesehatan')>Artikel Kesehatan</option>
-                        <option value="Edukasi PKRS" @selected(old('category') === 'Edukasi PKRS')>Edukasi PKRS</option>
-                        <option value="Kegiatan & Edukasi" @selected(old('category') === 'Kegiatan & Edukasi')>Kegiatan &amp; Edukasi</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Tanggal Publikasi</label>
-                    <input type="date" name="published_at" value="{{ old('published_at', date('Y-m-d')) }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#007b83] bg-white">
-                </div>
+            <div>
+                <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Kategori Artikel *</label>
+                <select name="category" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#007b83] bg-white">
+                    <option value="Artikel Kesehatan" @selected(old('category', 'Artikel Kesehatan') === 'Artikel Kesehatan')>Artikel Kesehatan</option>
+                    <option value="Edukasi PKRS" @selected(old('category') === 'Edukasi PKRS')>Edukasi PKRS</option>
+                    <option value="Kegiatan & Edukasi" @selected(old('category') === 'Kegiatan & Edukasi')>Kegiatan &amp; Edukasi</option>
+                </select>
             </div>
         @else
             <input type="hidden" name="category" value="Berita RS">
-
-            <div>
-                <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Tanggal Publikasi</label>
-                <input type="date" name="published_at" value="{{ old('published_at', date('Y-m-d')) }}" class="w-full sm:w-72 px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#007b83] bg-white">
-            </div>
         @endif
+
+        @unless($isEducation)
+            <div>
+                <label for="event_date" class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Tanggal Kegiatan</label>
+                <input id="event_date" type="date" name="event_date" value="{{ old('event_date') }}" class="w-full sm:w-72 px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-[#007b83] bg-white">
+            </div>
+        @endunless
 
         <div>
             <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">{{ $isEducation ? 'Ringkasan Artikel *' : 'Ringkasan Berita *' }}</label>

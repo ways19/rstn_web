@@ -229,7 +229,7 @@
                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:border-[#007b83] font-bold text-xs transition">
                         <span>📞 {{ $siteContact['phone'] }}</span>
                     </a>
-                    <a href="https://wa.me/{{ $siteContact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer"
+                    <a href="https://wa.me/{{ $siteContact['humas_whatsapp_href'] }}" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
                         <span>💬 WhatsApp CS</span>
                     </a>

@@ -172,7 +172,7 @@
                        class="px-4 py-2.5 rounded-xl bg-[#007b83] hover:bg-[#005b64] text-white font-bold text-xs shadow-xs transition">
                         {{ $ctaContactLabel }}
                     </a>
-                    <a href="https://wa.me/{{ $siteContact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer"
+                    <a href="https://wa.me/{{ $siteContact['humas_whatsapp_href'] }}" target="_blank" rel="noopener noreferrer"
                        class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
                         {{ $ctaWhatsappLabel }}
                     </a>

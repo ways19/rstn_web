@@ -200,6 +200,18 @@
                                 </div>
                             </div>
 
+                            @if(!empty($siteContact['humas_whatsapp_href']))
+                                <div class="flex items-start gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654z"/></svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="font-bold text-slate-900 dark:text-white block">WhatsApp Humas &amp; Pengaduan</span>
+                                        <a href="https://wa.me/{{ $siteContact['humas_whatsapp_href'] }}" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline">{{ $siteContact['humas_whatsapp'] }}</a>
+                                    </div>
+                                </div>
+                            @endif
+
                             {{-- Kontak & Kanal Tambahan dari Pengaturan Umum CMS --}}
                             @foreach($siteContact['extra_contacts'] ?? [] as $extra)
                                 <div class="flex items-start gap-3">
@@ -236,9 +248,9 @@
                             </p>
                         </div>
                         <div class="flex flex-wrap gap-2.5">
-                            <a href="https://wa.me/{{ $siteContact['whatsapp_href'] }}" target="_blank" rel="noopener noreferrer"
+                            <a href="https://wa.me/{{ $siteContact['humas_whatsapp_href'] }}" target="_blank" rel="noopener noreferrer"
                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-                                <span>💬 WhatsApp Informasi</span>
+                                <span>💬 WhatsApp Humas</span>
                             </a>
                             <a href="{{ route('aduan.pengaduan.online.pasien') }}"
                                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition">

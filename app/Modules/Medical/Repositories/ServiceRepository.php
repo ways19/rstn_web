@@ -6,6 +6,7 @@ use App\Models\Service;
 use App\Modules\Common\Repositories\BaseRepository;
 use App\Modules\Medical\Contracts\ServiceRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Str;
 
 class ServiceRepository extends BaseRepository implements ServiceRepositoryInterface
 {
@@ -56,6 +57,11 @@ class ServiceRepository extends BaseRepository implements ServiceRepositoryInter
             'rawat-inap' => ['category' => 'rawat-inap', 'slugs' => ['rawat-inap']],
             'unggulan' => ['category' => 'unggulan'],
             'penunjang' => ['category' => 'penunjang'],
+            'penunjang-non-medis' => ['category' => 'penunjang-non-medis'],
+            'sanitasi' => ['slugs' => ['sanitasi']],
+            'cssd' => ['slugs' => ['cssd']],
+            'laundry' => ['slugs' => ['laundry']],
+            'kesling' => ['slugs' => ['kesling']],
             'bedah-sentral' => ['slugs' => ['bedah-sentral']],
             'ibs' => ['slugs' => ['bedah-sentral']],
             'hemodialisa' => ['slugs' => ['hemodialisa']],
@@ -84,7 +90,7 @@ class ServiceRepository extends BaseRepository implements ServiceRepositoryInter
         } else {
             $query->where(function ($q) use ($category) {
                 $q->where('category', $category)
-                  ->orWhere('slug', $category);
+                    ->orWhere('slug', $category);
             });
         }
 
@@ -110,7 +116,7 @@ class ServiceRepository extends BaseRepository implements ServiceRepositoryInter
 
         // Fallback jika diakses menggunakan slug dari judul lengkap (misal: poliklinik-rawat-jalan vs rawat-jalan)
         return $this->model->get()->first(function (Service $item) use ($slug) {
-            $titleSlug = \Illuminate\Support\Str::slug($item->title);
+            $titleSlug = Str::slug($item->title);
 
             return $titleSlug === $slug
                 || str_contains($slug, $item->slug)

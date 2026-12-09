@@ -59,7 +59,7 @@
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         <!-- Header -->
-        <div class="border-b border-slate-100 pb-4 sm:pb-5">
+        <div class="border-b border-slate-100 pb-4 sm:pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div class="space-y-2">
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                     Ketersediaan Tempat Tidur (Bed Monitoring)
@@ -68,6 +68,15 @@
                     Informasi ketersediaan bed rawat inap terhubung langsung secara real-time dengan sistem SIMRS rumah sakit untuk kemudahan pasien &amp; keluarga.
                 </p>
             </div>
+            <a
+                href="{{ route('information.inpatient-tariff') }}"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-50 hover:bg-[#007b83] text-[#007b83] hover:text-white border border-teal-200/90 hover:border-[#007b83] text-xs font-bold transition shadow-2xs shrink-0 self-start sm:self-auto"
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
+                </svg>
+                <span>Lihat Tarif Kamar Rawat Inap</span>
+            </a>
         </div>
 
         <!-- 4 KPI Summary Cards -->

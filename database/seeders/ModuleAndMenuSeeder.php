@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\AppModule;
 use App\Models\Menu;
 use App\Models\Permission;
+use Illuminate\Database\Seeder;
 
 class ModuleAndMenuSeeder extends Seeder
 {
@@ -15,13 +15,13 @@ class ModuleAndMenuSeeder extends Seeder
         Permission::updateOrCreate(['name' => 'manage_menus'], [
             'name' => 'manage_menus',
             'label' => 'Kelola Menu Navigasi (Publik & Admin)',
-            'group' => 'Sistem & Konfigurasi'
+            'group' => 'Sistem & Konfigurasi',
         ]);
 
         Permission::updateOrCreate(['name' => 'manage_modules'], [
             'name' => 'manage_modules',
             'label' => 'Kelola Modul & Ekosistem Sistem',
-            'group' => 'Sistem & Konfigurasi'
+            'group' => 'Sistem & Konfigurasi',
         ]);
 
         // 1. Seed Modules into app_modules
@@ -168,9 +168,10 @@ class ModuleAndMenuSeeder extends Seeder
         Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Rujukan Gawat Darurat', 'url' => '/rujukan-gawat-darurat', 'order' => 1]);
         Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Alur Pendaftaran', 'url' => '/alur-pendaftaran', 'order' => 2]);
         Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Tata Tertib Jam Berkunjung', 'url' => '/tata-tertib-jam-berkunjung', 'order' => 3]);
-        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'FAQ', 'url' => '/faq', 'order' => 4]);
-        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Pendidikan & Pelatihan (Diklat)', 'url' => '/diklat', 'order' => 5]);
-        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Zona Integritas', 'url' => '/zona-integritas', 'order' => 6]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Tarif Rawat Inap', 'url' => '/tarif-rawat-inap', 'order' => 4]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'FAQ', 'url' => '/faq', 'order' => 5]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Pendidikan & Pelatihan (Diklat)', 'url' => '/diklat', 'order' => 6]);
+        Menu::create(['location' => 'public', 'parent_id' => $mInformasi->id, 'title' => 'Zona Integritas', 'url' => '/zona-integritas', 'order' => 7]);
 
         // 5. PPID
 
@@ -204,9 +205,9 @@ class ModuleAndMenuSeeder extends Seeder
             'url' => '/ppid/permohonan/permintaan',
             'order' => 3,
         ]);
-        
+
         // 6. Aduan
-        
+
         Menu::create([
             'location' => 'public',
             'parent_id' => $mAduan->id,
@@ -238,7 +239,6 @@ class ModuleAndMenuSeeder extends Seeder
             'url' => '/aduan/whistle-blowing-system-wbs',
             'order' => 3,
         ]);
-
 
         // 7. Media
         $mMedia = Menu::create([

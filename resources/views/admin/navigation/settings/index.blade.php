@@ -111,15 +111,31 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">WA Humas &amp; Pengaduan</label>
+                        <input type="text" name="humas_whatsapp" value="{{ $settings['humas_whatsapp'] ?? '0853-2937-8495' }}"
+                               placeholder="0853-2937-8495"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-[#007b83]">
+                        <p class="text-[11px] text-slate-400 mt-1">Digunakan pada tombol WA Humas, Pengaduan, Tarif, FAQ, &amp; Informasi.</p>
+                    </div>
+                    <div>
                         <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">WA IGD / UGD</label>
                         <input type="text" name="igd_whatsapp" value="{{ $settings['igd_whatsapp'] ?? '' }}"
                                placeholder="Kosongkan jika hanya pakai telepon IGD"
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-[#007b83]">
                     </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">WA Layanan Diklat</label>
                         <input type="text" name="diklat_whatsapp" value="{{ $settings['diklat_whatsapp'] ?? '' }}"
                                placeholder="Ikut WA Center RS"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-[#007b83]">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">WA Layanan Kunjungan (Jam Berkunjung)</label>
+                        <input type="text" name="visiting_whatsapp" value="{{ $settings['visiting_whatsapp'] ?? '' }}"
+                               placeholder="Kosongkan untuk tetap tampil Telepon Utama RS"
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-[#007b83]">
                     </div>
                 </div>
@@ -152,13 +168,6 @@
                                placeholder="Ikut Telepon Utama RS"
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-[#007b83]">
                     </div>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">WA Layanan Kunjungan (Tata Tertib Jam Berkunjung)</label>
-                    <input type="text" name="visiting_whatsapp" value="{{ $settings['visiting_whatsapp'] ?? '' }}"
-                           placeholder="Kosongkan untuk tetap tampil Telepon Utama RS"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm focus:outline-none focus:border-[#007b83]">
                 </div>
             </div>
 

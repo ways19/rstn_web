@@ -66,6 +66,11 @@
                     class="px-2.5 sm:px-3 py-1.5 rounded-lg transition whitespace-nowrap cursor-pointer select-none">
                 Penunjang Medis
             </button>
+            <button type="button" @click="activeTab = 'penunjang-non-medis'"
+                    :class="activeTab === 'penunjang-non-medis' ? 'bg-[#007b83] text-white font-bold shadow-2xs' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 border border-slate-200 dark:border-slate-800'"
+                    class="px-2.5 sm:px-3 py-1.5 rounded-lg transition whitespace-nowrap cursor-pointer select-none">
+                Penunjang Non Medis
+            </button>
         </div>
 
         <!-- Search Box -->
