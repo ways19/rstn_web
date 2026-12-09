@@ -419,7 +419,8 @@ class PublicInformationController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        $facilities = Facility::where('is_active', true)
+        $facilities = Facility::with('photos')
+            ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();

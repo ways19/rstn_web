@@ -14,7 +14,7 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
             <nav
-                class="flex items-center gap-2 py-5 text-sm"
+                class="flex items-center gap-2 py-3 text-sm"
                 aria-label="Breadcrumb"
             >
 
@@ -66,15 +66,22 @@
         
        
         document.addEventListener('DOMContentLoaded', function () {
-            const root = document.querySelector('.diklat-dokumentasi');
+            const root = document.querySelector('.diklat-dokumentasi') || document.querySelector('main');
             if (!root) return;
 
-            const grid = root.querySelector('#dokumentasi-grid');
-            const pagination = root.querySelector('#dokumentasi-pagination');
-            const status = root.querySelector('#dokumentasi-filter-status');
+            const grid = root.querySelector('#dokumentasi-grid, .diklat-dokumentasi__grid');
+            let pagination = root.querySelector('#dokumentasi-pagination, .dokumentasi-pagination');
+            const status = root.querySelector('#dokumentasi-filter-status, .dokumentasi-filter__status');
             const buttons = root.querySelectorAll('.dokumentasi-filter__item');
 
-            if (!grid || !pagination) return;
+            if (!grid) return;
+
+            if (!pagination) {
+                pagination = document.createElement('div');
+                pagination.id = 'dokumentasi-pagination';
+                pagination.className = 'dokumentasi-pagination';
+                grid.insertAdjacentElement('afterend', pagination);
+            }
 
             const cards = Array.from(
                 grid.querySelectorAll('.diklat-dokumentasi__card')
@@ -83,6 +90,25 @@
             const perPage = 6;
             let selectedCategory = 'semua';
             let currentPage = 1;
+
+            function resolveFilter(button) {
+                const raw = (
+                    button.dataset.filter ||
+                    button.dataset.category ||
+                    button.getAttribute('data-filter') ||
+                    button.getAttribute('data-category') ||
+                    ''
+                ).trim().toLowerCase();
+
+                if (raw && raw !== 'all') return raw;
+                if (raw === 'all') return 'semua';
+
+                const text = (button.textContent || '').toLowerCase();
+                if (text.includes('orientasi')) return 'orientasi';
+                if (text.includes('pelatihan')) return 'pelatihan';
+                if (text.includes('kunjungan') || text.includes('studi banding')) return 'kunjungan';
+                return 'semua';
+            }
 
             function getFilteredCards() {
                 return cards.filter(function (card) {
@@ -169,11 +195,9 @@
             }
 
             buttons.forEach(function (button) {
-                button.addEventListener('click', function () {
-                    selectedCategory = (
-                        button.dataset.filter || 'semua'
-                    ).trim().toLowerCase();
-
+                button.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    selectedCategory = resolveFilter(button);
                     currentPage = 1;
 
                     buttons.forEach(function (item) {

@@ -83,6 +83,15 @@
                                     loading="lazy"
                                 >
 
+                                @if ($facilityGallery->count() > 1)
+                                    <span class="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-slate-900/75 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-xs">
+                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                        <span>{{ $facilityGallery->count() }} Foto</span>
+                                    </span>
+                                @endif
+
                                 <div class="facility-photo-overlay">
                                     @if ($facility->label)
                                         <span class="facility-photo-label">
@@ -180,119 +189,138 @@
 
     {{-- JavaScript lightbox --}}
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const lightbox = document.getElementById('facility-lightbox');
-            const image = document.getElementById('facility-lightbox-image');
-            const title = document.getElementById('facility-lightbox-title');
-            const counter = document.getElementById('facility-lightbox-counter');
-            const thumbnails = document.getElementById('facility-lightbox-thumbnails');
-            const closeButton = document.getElementById('facility-lightbox-close');
-            const prevButton = document.getElementById('facility-lightbox-prev');
-            const nextButton = document.getElementById('facility-lightbox-next');
+        (function () {
+            function initFacilityLightbox() {
+                const lightbox = document.getElementById('facility-lightbox');
+                const image = document.getElementById('facility-lightbox-image');
+                const title = document.getElementById('facility-lightbox-title');
+                const counter = document.getElementById('facility-lightbox-counter');
+                const thumbnails = document.getElementById('facility-lightbox-thumbnails');
+                const closeButton = document.getElementById('facility-lightbox-close');
+                const prevButton = document.getElementById('facility-lightbox-prev');
+                const nextButton = document.getElementById('facility-lightbox-next');
 
-            if (!lightbox || !image || !thumbnails) return;
+                if (!lightbox || !image || !thumbnails || lightbox.dataset.initialized === '1') return;
+                lightbox.dataset.initialized = '1';
 
-            let photos = [];
-            let currentIndex = 0;
-            let previousFocus = null;
+                let photos = [];
+                let currentIndex = 0;
+                let previousFocus = null;
 
-            function showPhoto(index) {
-                if (!photos.length) return;
+                function showPhoto(index) {
+                    if (!photos.length) return;
 
-                currentIndex = (index + photos.length) % photos.length;
-                image.src = photos[currentIndex];
-                image.alt = title.textContent + ' - Foto ' + (currentIndex + 1);
-                counter.textContent = 'Foto ' + (currentIndex + 1) + ' dari ' + photos.length;
+                    currentIndex = (index + photos.length) % photos.length;
+                    image.src = photos[currentIndex];
+                    image.alt = title.textContent + ' - Foto ' + (currentIndex + 1);
+                    counter.textContent = 'Foto ' + (currentIndex + 1) + ' dari ' + photos.length;
 
-                thumbnails.querySelectorAll('button').forEach((button, i) => {
-                    const active = i === currentIndex;
-                    button.classList.toggle('ring-2', active);
-                    button.classList.toggle('ring-white', active);
-                    button.setAttribute('aria-pressed', active ? 'true' : 'false');
-                });
-            }
+                    const showNav = photos.length > 1;
+                    prevButton.classList.toggle('hidden', !showNav);
+                    nextButton.classList.toggle('hidden', !showNav);
 
-            function openGallery(card) {
-                try {
-                    photos = JSON.parse(card.dataset.facilityGallery || '[]');
-                } catch (error) {
-                    photos = [];
-                }
-
-                photos = photos.filter(photo => typeof photo === 'string' && photo);
-                if (!photos.length) return;
-
-                previousFocus = document.activeElement;
-                title.textContent = card.dataset.facilityTitle || 'Fasilitas';
-                thumbnails.replaceChildren();
-
-                photos.forEach((photo, index) => {
-                    const button = document.createElement('button');
-                    const thumb = document.createElement('img');
-
-                    button.type = 'button';
-                    button.className = 'shrink-0 overflow-hidden rounded border border-white/30';
-                    button.setAttribute('aria-label', 'Lihat foto ' + (index + 1));
-                    button.setAttribute('aria-pressed', 'false');
-
-                    thumb.src = photo;
-                    thumb.alt = '';
-                    thumb.loading = 'lazy';
-                    thumb.className = 'h-14 w-20 object-cover';
-
-                    button.appendChild(thumb);
-                    button.addEventListener('click', () => showPhoto(index));
-                    thumbnails.appendChild(button);
-                });
-
-                showPhoto(0);
-                lightbox.classList.remove('hidden');
-                lightbox.classList.add('flex');
-                document.body.style.overflow = 'hidden';
-                closeButton.focus();
-            }
-
-            function closeGallery() {
-                lightbox.classList.add('hidden');
-                lightbox.classList.remove('flex');
-                image.src = '';
-                document.body.style.overflow = '';
-
-                if (previousFocus && typeof previousFocus.focus === 'function') {
-                    previousFocus.focus();
-                }
-            }
-
-            document.querySelectorAll('.facility-gallery-trigger[data-facility-gallery]')
-                .forEach(card => {
-                    card.addEventListener('click', () => openGallery(card));
-
-                    card.addEventListener('keydown', event => {
-                        if (event.target !== card) return;
-
-                        if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault();
-                            openGallery(card);
-                        }
+                    thumbnails.querySelectorAll('button').forEach((button, i) => {
+                        const active = i === currentIndex;
+                        button.classList.toggle('ring-2', active);
+                        button.classList.toggle('ring-white', active);
+                        button.setAttribute('aria-pressed', active ? 'true' : 'false');
                     });
+                }
+
+                function openGallery(card) {
+                    try {
+                        photos = JSON.parse(card.dataset.facilityGallery || '[]');
+                    } catch (error) {
+                        photos = [];
+                    }
+
+                    photos = photos.filter(photo => typeof photo === 'string' && photo);
+                    if (!photos.length) return;
+
+                    previousFocus = document.activeElement;
+                    title.textContent = card.dataset.facilityTitle || 'Fasilitas';
+                    thumbnails.replaceChildren();
+
+                    photos.forEach((photo, index) => {
+                        const button = document.createElement('button');
+                        const thumb = document.createElement('img');
+
+                        button.type = 'button';
+                        button.className = 'shrink-0 overflow-hidden rounded border border-white/30 cursor-pointer';
+                        button.setAttribute('aria-label', 'Lihat foto ' + (index + 1));
+                        button.setAttribute('aria-pressed', 'false');
+
+                        thumb.src = photo;
+                        thumb.alt = '';
+                        thumb.loading = 'lazy';
+                        thumb.className = 'h-14 w-20 object-cover';
+
+                        button.appendChild(thumb);
+                        button.addEventListener('click', () => showPhoto(index));
+                        thumbnails.appendChild(button);
+                    });
+
+                    showPhoto(0);
+                    lightbox.classList.remove('hidden');
+                    lightbox.classList.add('flex');
+                    document.body.style.overflow = 'hidden';
+                    closeButton.focus();
+                }
+
+                function closeGallery() {
+                    lightbox.classList.add('hidden');
+                    lightbox.classList.remove('flex');
+                    image.src = '';
+                    document.body.style.overflow = '';
+
+                    if (previousFocus && typeof previousFocus.focus === 'function') {
+                        previousFocus.focus();
+                    }
+                }
+
+                document.querySelectorAll('.facility-gallery-trigger[data-facility-gallery]')
+                    .forEach(card => {
+                        card.addEventListener('click', () => openGallery(card));
+
+                        card.addEventListener('keydown', event => {
+                            if (event.target !== card) return;
+
+                            if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                openGallery(card);
+                            }
+                        });
+                    });
+
+                closeButton.addEventListener('click', closeGallery);
+                prevButton.addEventListener('click', () => showPhoto(currentIndex - 1));
+                nextButton.addEventListener('click', () => showPhoto(currentIndex + 1));
+
+                lightbox.addEventListener('click', event => {
+                    if (event.target === lightbox) closeGallery();
                 });
 
-            closeButton.addEventListener('click', closeGallery);
-            prevButton.addEventListener('click', () => showPhoto(currentIndex - 1));
-            nextButton.addEventListener('click', () => showPhoto(currentIndex + 1));
+                if (window.__facilityLightboxKeydown) {
+                    document.removeEventListener('keydown', window.__facilityLightboxKeydown);
+                }
 
-            lightbox.addEventListener('click', event => {
-                if (event.target === lightbox) closeGallery();
-            });
+                window.__facilityLightboxKeydown = function (event) {
+                    if (lightbox.classList.contains('hidden')) return;
 
-            document.addEventListener('keydown', event => {
-                if (lightbox.classList.contains('hidden')) return;
+                    if (event.key === 'Escape') closeGallery();
+                    if (event.key === 'ArrowLeft') showPhoto(currentIndex - 1);
+                    if (event.key === 'ArrowRight') showPhoto(currentIndex + 1);
+                };
 
-                if (event.key === 'Escape') closeGallery();
-                if (event.key === 'ArrowLeft') showPhoto(currentIndex - 1);
-                if (event.key === 'ArrowRight') showPhoto(currentIndex + 1);
-            });
-        });
+                document.addEventListener('keydown', window.__facilityLightboxKeydown);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initFacilityLightbox, { once: true });
+            } else {
+                initFacilityLightbox();
+            }
+        })();
     </script>
 
 </x-layouts.app>

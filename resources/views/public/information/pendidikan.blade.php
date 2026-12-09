@@ -70,9 +70,8 @@
     {{-- MODAL PDF VIEWER BROSUR PELATIHAN --}}
     @include('public.information.partials.diklat-brochure-modal')
 
-   @push('scripts')
-        {{-- Tampilkan tombol riwayat jika ada token pendaftaran --}}
-        <script>
+    {{-- Tampilkan tombol riwayat jika ada token pendaftaran --}}
+    <script>
         (function () {
             const historySection = document.getElementById('diklat-history-section');
 
@@ -95,6 +94,5 @@
                 console.error('Gagal membaca riwayat pendaftaran:', error);
             }
         })();
-        </script>
-    @endpush
+    </script>
 </x-layouts.app>

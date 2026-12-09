@@ -118,16 +118,20 @@ function closeDiklatBrochureModal() {
     document.body.style.overflow = '';
 }
 
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeDiklatBrochureModal();
-    }
-});
+if (!window.__diklatBrochureModalBound) {
+    window.__diklatBrochureModalBound = true;
 
-document.addEventListener('click', function(e) {
-    const modal = document.getElementById('diklat-brochure-modal');
-    if (modal && e.target === modal) {
-        closeDiklatBrochureModal();
-    }
-});
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeDiklatBrochureModal();
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        const modal = document.getElementById('diklat-brochure-modal');
+        if (modal && e.target === modal) {
+            closeDiklatBrochureModal();
+        }
+    });
+}
 </script>

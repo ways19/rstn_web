@@ -256,14 +256,37 @@
                     main.innerHTML = newMain.innerHTML;
                     if (doc.title) document.title = doc.title;
 
-                    // Jalankan inline script di dalam <main> jika ada
-                    main.querySelectorAll('script').forEach(function (oldScript) {
-                        const newScript = document.createElement('script');
-                        Array.from(oldScript.attributes).forEach(function (attr) {
-                            newScript.setAttribute(attr.name, attr.value);
+                    // Jalankan inline script di dalam <main> jika ada,
+                    // sekaligus jalankan listener DOMContentLoaded yang didaftarkan script baru tersebut
+                    const pendingReadyCallbacks = [];
+                    const originalDocAddEventListener = document.addEventListener.bind(document);
+                    document.addEventListener = function (type, listener, options) {
+                        if (type === 'DOMContentLoaded' && typeof listener === 'function') {
+                            pendingReadyCallbacks.push(listener);
+                            return;
+                        }
+                        return originalDocAddEventListener(type, listener, options);
+                    };
+
+                    try {
+                        main.querySelectorAll('script').forEach(function (oldScript) {
+                            const newScript = document.createElement('script');
+                            Array.from(oldScript.attributes).forEach(function (attr) {
+                                newScript.setAttribute(attr.name, attr.value);
+                            });
+                            newScript.textContent = oldScript.textContent;
+                            oldScript.parentNode.replaceChild(newScript, oldScript);
                         });
-                        newScript.textContent = oldScript.textContent;
-                        oldScript.parentNode.replaceChild(newScript, oldScript);
+                    } finally {
+                        document.addEventListener = originalDocAddEventListener;
+                    }
+
+                    pendingReadyCallbacks.forEach(function (callback) {
+                        try {
+                            callback(new Event('DOMContentLoaded'));
+                        } catch (cbErr) {
+                            console.error('Smooth submenu init error:', cbErr);
+                        }
                     });
 
                     if (window.Alpine && typeof window.Alpine.initTree === 'function') {
