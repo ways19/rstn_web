@@ -71,34 +71,12 @@
 
                 'cms_menu': false,
 
-                'menu_ppid': {{ (request()->routeIs('admin.ppid.information.*', 'admin.ppid.objections.*', 'admin.ppid-documents.*', 'admin.page-sections.*') || (request()->routeIs('admin.pages.index') && in_array(request('tab'), ['sections', 'documents']))) ? 'true' : 'false' }},
-                'ppid_info_publik': {{ (request()->routeIs('admin.ppid-documents.*', 'admin.page-sections.*') || (request()->routeIs('admin.pages.index') && in_array(request('tab'), ['sections', 'documents']))) ? 'true' : 'false' }},
-                'ppid_permohonan_menu': {{ request()->routeIs('admin.ppid.information.*', 'admin.ppid.objections.*') ? 'true' : 'false' }},
-
+                'menu_ppid': {{ (request()->routeIs('admin.ppid.information.*', 'admin.ppid.requests.*', 'admin.ppid.objections.*', 'admin.ppid-documents.*', 'admin.page-sections.*') || (request()->routeIs('admin.pages.index') && in_array(request('tab'), ['sections', 'documents']))) ? 'true' : 'false' }},
                 'menu_diklat': {{ request()->routeIs(
                     'admin.diklat.registrations.*',
                     'admin.diklat.attendances.*'
                 ) ? 'true' : 'false' }},
-                'diklat_pendaftaran': {{ request()->routeIs(
-                    'admin.diklat.registrations.education.*',
-                    'admin.diklat.registrations.training.*'
-                ) ? 'true' : 'false' }},
-                'diklat_absensi': {{ request()->routeIs('admin.diklat.attendances.*') ? 'true' : 'false' }},
-
-                'halaman_ppid': false,
-                'ppid_profil': false,
-                'ppid_informasi': false,
-                'ppid_permohonan': false,
-
-                'pengaturan': {{ request()->routeIs(
-                    'admin.settings.*',
-                    'admin.users.*',
-                    'admin.roles.*',
-                    'admin.modules.*',
-                    'admin.menus.*'
-                ) ? 'true' : 'false' }},
                 'modul_nav': {{ request()->routeIs('admin.modules.*', 'admin.menus.*') ? 'true' : 'false' }},
-                'sistem': {{ request()->routeIs('admin.settings.*') ? 'true' : 'false' }},
                 'rbac': {{ request()->routeIs('admin.users.*', 'admin.roles.*') ? 'true' : 'false' }}
             },
             
@@ -112,28 +90,14 @@
         
             toggle(key) {
                 const groups = {
-                    utama: ['pelayanan', 'aduan', 'ppid', 'cms_menu', 'menu_ppid', 'menu_diklat', 'pengaturan'],
+                    utama: ['pelayanan', 'aduan', 'menu_ppid', 'menu_diklat', 'modul_nav', 'rbac'],
                     pelayanan: ['rawat_jalan', 'rawat_inap', 'darurat_bedah'],
-                    ppid: ['publikasi', 'info_publik'],
-                    cms_menu: [],
-                    menu_ppid: ['ppid_info_publik', 'ppid_permohonan_menu'],
-                    menu_diklat: ['diklat_pendaftaran', 'diklat_absensi'],
-                    pengaturan: ['modul_nav', 'sistem', 'rbac'],
                 };
 
                 const parentMap = {
                     rawat_jalan: 'pelayanan',
                     rawat_inap: 'pelayanan',
                     darurat_bedah: 'pelayanan',
-                    publikasi: 'ppid',
-                    info_publik: 'ppid',
-                    ppid_info_publik: 'menu_ppid',
-                    ppid_permohonan_menu: 'menu_ppid',
-                    diklat_pendaftaran: 'menu_diklat',
-                    diklat_absensi: 'menu_diklat',
-                    modul_nav: 'pengaturan',
-                    sistem: 'pengaturan',
-                    rbac: 'pengaturan',
                 };
 
                 const parent = parentMap[key];

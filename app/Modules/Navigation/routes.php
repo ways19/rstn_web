@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Navigation\Controllers\AdminHomeContentController;
+use App\Modules\Navigation\Controllers\AdminHospitalProfileController;
 use App\Modules\Navigation\Controllers\AdminMenuController;
 use App\Modules\Navigation\Controllers\AdminModuleController;
 use App\Modules\Navigation\Controllers\AdminSettingController;
@@ -18,26 +19,32 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicHomeController::class, 'home'])->name('home');
 Route::get('/pencarian', [PublicSearchController::class, 'index'])->name('search');
 Route::get('/tentang-kami', [PublicHomeController::class, 'about'])->name('about');
-Route::get('/profil/pejabatIndex', fn() => redirect()->to('/tentang-kami#pejabat'));
-Route::get('/profil/pejabat', fn() => redirect()->to('/tentang-kami#pejabat'));
+Route::get('/profil/pejabatIndex', fn () => redirect()->to('/tentang-kami#pejabat'));
+Route::get('/profil/pejabat', fn () => redirect()->to('/tentang-kami#pejabat'));
 Route::get('/sitemap.xml', [PublicHomeController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PublicHomeController::class, 'robots'])->name('robots');
 
 // Admin CMS Routes
 Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
+    // Pengaturan Konten Beranda
+    Route::middleware('can:manage_banners')->group(function () {
+        Route::get('home-content', [AdminHomeContentController::class, 'index'])->name('home-content.index');
+        Route::post('home-content', [AdminHomeContentController::class, 'update'])->name('home-content.update');
+    });
+
+    // Pengaturan Sistem & Profil RS
     Route::middleware('can:manage_settings')->group(function () {
         // Pengaturan Profil RS
         Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [AdminSettingController::class, 'update'])->name('settings.update');
 
         // CMS Halaman Tentang Rumah Sakit (/tentang-kami)
-        Route::get('about', [\App\Modules\Navigation\Controllers\AdminHospitalProfileController::class, 'index'])->name('about.index');
-        Route::post('about', [\App\Modules\Navigation\Controllers\AdminHospitalProfileController::class, 'update'])->name('about.update');
+        Route::get('about', [AdminHospitalProfileController::class, 'index'])->name('about.index');
+        Route::post('about', [AdminHospitalProfileController::class, 'update'])->name('about.update');
+    });
 
-        // Pengaturan Konten Unggulan Beranda (Layanan, Dokter, Berita)
-        Route::get('home-content', [AdminHomeContentController::class, 'index'])->name('home-content.index');
-        Route::post('home-content', [AdminHomeContentController::class, 'update'])->name('home-content.update');
-
+    // Pengelolaan Modul & Menu Navigasi
+    Route::middleware('can:manage_menus')->group(function () {
         // Pengelolaan Modul Sistem
         Route::get('modules', [AdminModuleController::class, 'index'])->name('modules.index');
         Route::get('modules/{module}/edit', [AdminModuleController::class, 'edit'])->name('modules.edit');

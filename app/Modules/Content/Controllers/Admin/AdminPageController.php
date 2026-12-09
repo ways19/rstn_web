@@ -37,8 +37,16 @@ class AdminPageController extends Controller
         protected PageSectionService $sectionService
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
+        $tab = (string) $request->query('tab', 'pages');
+
+        if (in_array($tab, ['sections', 'documents'], true)) {
+            abort_unless($request->user()?->canAny(['manage_ppid', 'manage_pages']), 403);
+        } else {
+            abort_unless($request->user()?->can('manage_pages'), 403);
+        }
+
         $pages = $this->pageService->getAll()
             ->reject(fn ($page) => $page->slug === 'tarif-rawat-inap')
             ->sortBy(function ($page) {

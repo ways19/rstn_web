@@ -3,7 +3,7 @@
     <!-- Header Card -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
         <div>
-            <h2 class="text-base font-bold text-slate-800">Daftar Akun Pengguna SIMRS</h2>
+            <h2 class="text-base font-bold text-slate-800">Daftar Akun Petugas CMS</h2>
             <p class="text-sm text-slate-500 mt-1">Kelola kredensial petugas dan tentukan peran (role) untuk tiap staf pengelola modul.</p>
         </div>
         <div class="flex items-center space-x-3">

@@ -249,9 +249,12 @@ Route::prefix('admin')
         Route::put('inpatient-tariff', [AdminPageController::class, 'updateInpatientTariff'])
             ->name('inpatient-tariff.update');
 
-        // Halaman & Konten PPID
+        // Daftar Halaman & Tab Informasi Publik PPID (authorization dicek per tab di controller)
+        Route::get('pages', [AdminPageController::class, 'index'])->name('pages.index');
+
+        // Halaman & Media
         Route::middleware('can:manage_pages')->group(function () {
-            Route::resource('pages', AdminPageController::class);
+            Route::resource('pages', AdminPageController::class)->except(['index']);
 
             // Sub Halaman Media (Edukasi Kesehatan, Galeri, Perpustakaan)
             Route::prefix('media')->name('media.')->group(function () {
@@ -368,12 +371,34 @@ Route::prefix('admin')
                 [AdminFacilityController::class, 'edit']
             )->name('pages.facilities.edit');
 
-            /*
-            |--------------------------------------------------------------------------
-            | Admin Pendaftaran Diklat
-            |--------------------------------------------------------------------------
-            */
+            // CRUD Program Diklat (dikelola dari halaman Diklat)
+            Route::post(
+                'pages/{page}/diklat-programs',
+                [AdminDiklatProgramController::class, 'store']
+            )->name('pages.diklat-programs.store');
 
+            Route::get(
+                'pages/{page}/diklat-programs/{program}/edit',
+                [AdminDiklatProgramController::class, 'edit']
+            )->name('pages.diklat-programs.edit');
+
+            Route::put(
+                'pages/{page}/diklat-programs/{program}',
+                [AdminDiklatProgramController::class, 'update']
+            )->name('pages.diklat-programs.update');
+
+            Route::delete(
+                'pages/{page}/diklat-programs/{program}',
+                [AdminDiklatProgramController::class, 'destroy']
+            )->name('pages.diklat-programs.destroy');
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin Pendidikan & Pelatihan (Diklat): Pendaftaran & Absensi
+        |--------------------------------------------------------------------------
+        */
+        Route::middleware('can:manage_diklat')->group(function () {
             // Pendaftaran Pendidikan
             Route::get(
                 'diklat/pendaftaran-pendidikan',
@@ -422,33 +447,6 @@ Route::prefix('admin')
                 [AdminDiklatRegistrationController::class, 'previewDocument']
             )->name('diklat.registrations.document');
 
-            // CRUD Program Diklat
-            Route::post(
-                'pages/{page}/diklat-programs',
-                [AdminDiklatProgramController::class, 'store']
-            )->name('pages.diklat-programs.store');
-
-            Route::get(
-                'pages/{page}/diklat-programs/{program}/edit',
-                [AdminDiklatProgramController::class, 'edit']
-            )->name('pages.diklat-programs.edit');
-
-            Route::put(
-                'pages/{page}/diklat-programs/{program}',
-                [AdminDiklatProgramController::class, 'update']
-            )->name('pages.diklat-programs.update');
-
-            Route::delete(
-                'pages/{page}/diklat-programs/{program}',
-                [AdminDiklatProgramController::class, 'destroy']
-            )->name('pages.diklat-programs.destroy');
-
-            /*
-            |--------------------------------------------------------------------------
-            | Admin Absensi Diklat
-            |--------------------------------------------------------------------------
-            */
-
             // Rekap absensi seluruh program
             Route::get(
                 'diklat/absensi',
@@ -460,8 +458,15 @@ Route::prefix('admin')
                 'diklat/absensi/{program}',
                 [AdminDiklatAttendanceController::class, 'show']
             )->name('diklat.attendances.show');
+        });
 
-            // Section & informasi halaman
+        /*
+        |--------------------------------------------------------------------------
+        | Admin Layanan PPID (Informasi Publik, Dokumen, Permohonan & Keberatan)
+        |--------------------------------------------------------------------------
+        */
+        Route::middleware('can:manage_ppid')->group(function () {
+            // Section & informasi halaman PPID
             Route::post(
                 'pages/{page}/sections',
                 [AdminPageController::class, 'storeSection']
@@ -535,32 +540,32 @@ Route::prefix('admin')
                     'update',
                 ]
             )->name('ppid.requests.update');
+
+            // Pengajuan Keberatan PPID
+            Route::get(
+                'ppid/keberatan',
+                [
+                    AdminPpidObjectionController::class,
+                    'index',
+                ]
+            )->name('ppid.objections.index');
+
+            Route::get(
+                'ppid/keberatan/{ppidObjection}',
+                [
+                    AdminPpidObjectionController::class,
+                    'show',
+                ]
+            )->name('ppid.objections.show');
+
+            Route::patch(
+                'ppid/keberatan/{ppidObjection}',
+                [
+                    AdminPpidObjectionController::class,
+                    'update',
+                ]
+            )->name('ppid.objections.update');
         });
-
-        // Pengajuan Keberatan PPID
-        Route::get(
-            'ppid/keberatan',
-            [
-                AdminPpidObjectionController::class,
-                'index',
-            ]
-        )->name('ppid.objections.index');
-
-        Route::get(
-            'ppid/keberatan/{ppidObjection}',
-            [
-                AdminPpidObjectionController::class,
-                'show',
-            ]
-        )->name('ppid.objections.show');
-
-        Route::patch(
-            'ppid/keberatan/{ppidObjection}',
-            [
-                AdminPpidObjectionController::class,
-                'update',
-            ]
-        )->name('ppid.objections.update');
     });
 
 // Aduan
@@ -648,7 +653,7 @@ Route::get('/si-putri/{archive}/unduh', [PublicSiPutriController::class, 'downlo
     ->name('siputri.download');
 
 // SI PUTRI (CMS Admin)
-Route::prefix('admin')->middleware(['auth', 'can:manage_pages'])->name('admin.')->group(function () {
+Route::prefix('admin')->middleware(['auth', 'can:manage_siputri'])->name('admin.')->group(function () {
     Route::get('si-putri', [AdminSiPutriController::class, 'index'])->name('siputri.index');
     Route::get('si-putri/create', [AdminSiPutriController::class, 'create'])->name('siputri.create');
     Route::post('si-putri', [AdminSiPutriController::class, 'store'])->name('siputri.store');

@@ -32,7 +32,7 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::patch('registrations/{registration}/status', [AdminRegistrationController::class, 'updateStatus'])->name('registrations.status');
     });
 
-    // Saran & Aduan Masyarakat
+    // Saran & Aduan Masyarakat + Tanya Admin (Hubungi Kami)
     Route::middleware('can:manage_complaints')->group(function () {
         Route::get('complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');
         Route::get('complaints/{complaint}', [AdminComplaintController::class, 'show'])->name('complaints.show');
@@ -41,6 +41,15 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::get('complaints/{complaint}/preview', [AdminComplaintController::class, 'previewAttachment'])->name('complaints.preview');
         Route::get('complaints/{complaint}/download', [AdminComplaintController::class, 'downloadAttachment'])->name('complaints.download');
 
+        // Tanya Admin (Hubungi Kami)
+        Route::get('tanya-admin', [AdminInquiryController::class, 'index'])->name('inquiries.index');
+        Route::get('tanya-admin/{inquiry}', [AdminInquiryController::class, 'show'])->name('inquiries.show');
+        Route::match(['put', 'patch'], 'tanya-admin/{inquiry}', [AdminInquiryController::class, 'update'])->name('inquiries.update');
+        Route::delete('tanya-admin/{inquiry}', [AdminInquiryController::class, 'destroy'])->name('inquiries.destroy');
+    });
+
+    // Laporan Pengawasan Internal (SPI: Benturan Kepentingan, WBS, Gratifikasi/UPG)
+    Route::middleware('can:manage_conflict_of_interest')->group(function () {
         // Laporan & Deklarasi Benturan Kepentingan (SPI)
         Route::get('benturan-kepentingan', [AdminConflictReportController::class, 'index'])->name('conflict-reports.index');
         Route::get('benturan-kepentingan/{conflictReport}', [AdminConflictReportController::class, 'show'])->name('conflict-reports.show');
@@ -62,11 +71,5 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
         Route::delete('laporan-gratifikasi/{gratificationReport}', [AdminGratificationReportController::class, 'destroy'])->name('gratification-reports.destroy');
         Route::get('laporan-gratifikasi/{gratificationReport}/preview', [AdminGratificationReportController::class, 'previewAttachment'])->name('gratification-reports.preview');
         Route::get('laporan-gratifikasi/{gratificationReport}/download', [AdminGratificationReportController::class, 'downloadAttachment'])->name('gratification-reports.download');
-
-        // Tanya Admin (Hubungi Kami)
-        Route::get('tanya-admin', [AdminInquiryController::class, 'index'])->name('inquiries.index');
-        Route::get('tanya-admin/{inquiry}', [AdminInquiryController::class, 'show'])->name('inquiries.show');
-        Route::match(['put', 'patch'], 'tanya-admin/{inquiry}', [AdminInquiryController::class, 'update'])->name('inquiries.update');
-        Route::delete('tanya-admin/{inquiry}', [AdminInquiryController::class, 'destroy'])->name('inquiries.destroy');
     });
 });
