@@ -4,6 +4,7 @@ namespace App\Modules\Navigation\Services;
 
 use App\Models\Menu;
 use App\Modules\Navigation\Contracts\MenuRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 class MenuService
@@ -11,6 +12,11 @@ class MenuService
     public function __construct(
         protected MenuRepositoryInterface $menuRepository
     ) {}
+
+    public function getPaginatedMenus(string $location = 'public', ?string $search = null, int $perPage = 10): LengthAwarePaginator
+    {
+        return $this->menuRepository->paginateWithFilter($location, $search, $perPage);
+    }
 
     public function getTreeByLocation(string $location = 'public'): Collection
     {

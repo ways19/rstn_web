@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 // Public Routes
 Route::get('/', [PublicHomeController::class, 'home'])->name('home');
 Route::get('/tentang-kami', [PublicHomeController::class, 'about'])->name('about');
+Route::get('/profil', [PublicHomeController::class, 'about'])->name('profile');
 Route::get('/sitemap.xml', [PublicHomeController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PublicHomeController::class, 'robots'])->name('robots');
 

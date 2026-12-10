@@ -65,17 +65,17 @@
 
                     <div class="flex items-center gap-2 mb-2">
                         <div class="relative flex-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden min-h-[46px]">
-                            <img :src="captchaSrc" alt="Captcha" class="h-10 w-auto rounded object-contain select-none">
-                            <div x-show="loading" class="absolute inset-0 bg-white/70 dark:bg-slate-900/70 flex items-center justify-center">
+                            <img id="captcha-img" src="{{ $captchaImage ?? '' }}" :src="captchaSrc" alt="Captcha" class="h-10 w-auto rounded object-contain select-none">
+                            <div x-show="loading" id="captcha-loader" style="display: none;" class="absolute inset-0 bg-white/70 dark:bg-slate-900/70 flex items-center justify-center">
                                 <svg class="animate-spin h-5 w-5 text-[#3b7ddd]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                                 </svg>
                             </div>
                         </div>
-                        <button type="button" @click="refresh()" title="Muat ulang kode captcha"
+                        <button type="button" @click="refresh()" onclick="window.refreshCaptchaFallback && window.refreshCaptchaFallback()" title="Muat ulang kode captcha"
                                 class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#3b7ddd] hover:border-[#3b7ddd]/50 dark:hover:border-[#3b7ddd]/50 transition shadow-xs cursor-pointer">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform" :class="{ 'animate-spin': loading }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg id="captcha-refresh-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform" :class="{ 'animate-spin': loading }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>
                         </button>
@@ -105,4 +105,30 @@
             RSUD R.A.A. Tjokronegoro Purworejo &bull; AdminKit Theme
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        window.refreshCaptchaFallback = function() {
+            if (window.Alpine) return;
+            const img = document.getElementById('captcha-img');
+            const loader = document.getElementById('captcha-loader');
+            const icon = document.getElementById('captcha-refresh-icon');
+            if (loader) loader.style.display = 'flex';
+            if (icon) icon.classList.add('animate-spin');
+            
+            fetch('{{ route('captcha.refresh') }}')
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.captcha && img) {
+                        img.src = data.captcha;
+                    }
+                })
+                .catch(err => console.error('Gagal memperbarui captcha:', err))
+                .finally(() => {
+                    if (loader) loader.style.display = 'none';
+                    if (icon) icon.classList.remove('animate-spin');
+                });
+        };
+    </script>
+    @endpush
 </x-layouts.guest>

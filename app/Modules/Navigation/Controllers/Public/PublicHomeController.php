@@ -40,32 +40,17 @@ class PublicHomeController extends Controller
     }
 
     /**
-     * Profil & Tentang Kami
+     * Profil & Tentang Kami (Dinamis dari Jenis Referensi & Referensi)
      */
     public function about()
     {
-        $directors = [
-            [
-                'name' => 'dr. Tolkha Amaruddin, Sp.THT-KL., M.Kes',
-                'role' => 'Direktur RSUD R.A.A. Tjokronegoro',
-                'photo' => 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
-                'quote' => 'Melayani dengan sepenuh hati, profesional, dan mengutamakan keselamatan serta kenyamanan pasien.'
-            ],
-            [
-                'name' => 'dr. Nurcholis, Sp.A',
-                'role' => 'Kepala Bidang Pelayanan Medis',
-                'photo' => 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=600&q=80',
-                'quote' => 'Menjaga standar kualitas dan keselamatan pasien sebagai prioritas utama setiap tindakan.'
-            ],
-            [
-                'name' => 'Sri Wahyuni, S.Kep., Ners., M.M.',
-                'role' => 'Kepala Bagian Keperawatan & Penunjang',
-                'photo' => 'https://images.unsplash.com/photo-1594824813601-e2a2202611a5?auto=format&fit=crop&w=600&q=80',
-                'quote' => 'Sentuhan kasih dan kepedulian tulus mengiringi setiap proses pemulihan.'
-            ],
-        ];
+        $jenis = \App\Models\JenisReferensi::with(['activeReferensi.page'])
+            ->where('slug', 'tentang-rs')
+            ->first();
 
-        return view('public.home.about', compact('directors'));
+        $tabs = $jenis?->activeReferensi ?? collect();
+
+        return view('public.home.about', compact('jenis', 'tabs'));
     }
 
     /**

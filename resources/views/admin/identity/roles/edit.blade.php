@@ -1,4 +1,4 @@
-<x-layouts.admin title="Ubah Role &amp; Hak Akses">
+<x-layouts.admin title="Ubah Role & Hak Akses">
 <div class="max-w-4xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
         <a href="{{ route('admin.roles.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center space-x-1 transition">

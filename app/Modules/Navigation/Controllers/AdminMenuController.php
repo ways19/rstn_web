@@ -22,10 +22,60 @@ class AdminMenuController extends Controller
             $location = 'public';
         }
 
-        $menus = $this->menuService->getTreeByLocation($location);
-        $stats = $this->menuService->getStats();
+        $search = $request->query('search');
+        $perPage = (int) $request->query('per_page', 10);
+        if (! in_array($perPage, [5, 10, 25, 50, 100])) {
+            $perPage = 10;
+        }
 
-        return view('admin.navigation.menus.index', compact('menus', 'location', 'stats'));
+        $menus = $this->menuService->getPaginatedMenus($location, $search, $perPage);
+        $menus->appends([
+            'location' => $location,
+            'search' => $search,
+            'per_page' => $perPage,
+        ]);
+
+        $stats = $this->menuService->getStats();
+        $publicParents = $this->menuService->getParentsByLocation('public');
+        $adminParents = $this->menuService->getParentsByLocation('admin');
+        $permissions = Permission::all();
+
+        $buildParentList = function ($parents) {
+            $list = [];
+            foreach ($parents as $p) {
+                $list[] = [
+                    'id' => $p->id,
+                    'title' => $p->title . ' (Level 1)',
+                    'level' => 1,
+                    'parent_id' => null,
+                ];
+                if ($p->relationLoaded('children') || isset($p->children)) {
+                    foreach ($p->children as $c) {
+                        $list[] = [
+                            'id' => $c->id,
+                            'title' => '└─ ' . $c->title . ' (Level 2)',
+                            'level' => 2,
+                            'parent_id' => $p->id,
+                        ];
+                    }
+                }
+            }
+            return $list;
+        };
+
+        $publicParentsList = $buildParentList($publicParents);
+        $adminParentsList = $buildParentList($adminParents);
+
+        return view('admin.navigation.menus.index', compact(
+            'menus',
+            'location',
+            'stats',
+            'search',
+            'perPage',
+            'publicParentsList',
+            'adminParentsList',
+            'permissions'
+        ));
     }
 
     public function create(Request $request)

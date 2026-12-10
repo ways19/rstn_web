@@ -1,4 +1,4 @@
-<x-layouts.app title="Berita, Artikel &amp; Edukasi Kesehatan — RSUD R.A.A. Tjokronegoro" meta-description="Publikasi resmi, berita kegiatan, siaran pers, dan tips kesehatan dari dokter spesialis RSUD R.A.A. Tjokronegoro Purworejo.">
+<x-layouts.app title="Berita, Artikel & Edukasi Kesehatan — RSUD R.A.A. Tjokronegoro" meta-description="Publikasi resmi, berita kegiatan, siaran pers, dan tips kesehatan dari dokter spesialis RSUD R.A.A. Tjokronegoro Purworejo.">
 <!-- Header Banner -->
 <section class="bg-gradient-to-r from-slate-900 to-[#005b64] text-white py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

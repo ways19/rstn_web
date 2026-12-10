@@ -4,6 +4,7 @@ namespace App\Modules\Patient\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Medical\Services\DoctorService;
+use App\Modules\Navigation\Services\SettingService;
 use App\Modules\Patient\Requests\StorePublicComplaintRequest;
 use App\Modules\Patient\Requests\StorePublicRegistrationRequest;
 use App\Modules\Patient\Services\ComplaintService;
@@ -14,7 +15,8 @@ class PublicPatientController extends Controller
     public function __construct(
         protected RegistrationService $registrationService,
         protected DoctorService $doctorService,
-        protected ComplaintService $complaintService
+        protected ComplaintService $complaintService,
+        protected SettingService $settingService
     ) {}
 
     /**
@@ -60,7 +62,8 @@ class PublicPatientController extends Controller
      */
     public function contact()
     {
-        return view('public.patient.contact.index');
+        $settings = $this->settingService->getAllSettings();
+        return view('public.patient.contact.index', compact('settings'));
     }
 
     /**

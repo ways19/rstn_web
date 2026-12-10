@@ -1,4 +1,4 @@
-<x-layouts.admin title="Manajemen Berita &amp; Artikel">
+<x-layouts.admin title="Manajemen Berita & Artikel">
 <div class="space-y-6">
     <div class="flex justify-between items-center">
         <p class="text-xs text-slate-500">Kelola artikel berita, rilis kegiatan rumah sakit, dan edukasi kesehatan untuk masyarakat.</p>

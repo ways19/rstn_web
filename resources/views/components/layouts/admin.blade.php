@@ -50,8 +50,8 @@
               'pasien': {{ request()->routeIs('admin.registrations*', 'admin.complaints*') ? 'true' : 'false' }},
               'antrean': {{ request()->routeIs('admin.registrations*') ? 'true' : 'false' }},
               'aduan': {{ request()->routeIs('admin.complaints*') ? 'true' : 'false' }},
-              'ppid': {{ request()->routeIs('admin.posts*') ? 'true' : 'false' }},
-              'publikasi': {{ request()->routeIs('admin.posts*') ? 'true' : 'false' }},
+              'ppid': {{ request()->routeIs('admin.posts*', 'admin.banners*', 'admin.pages*', 'admin.referensi*') ? 'true' : 'false' }},
+              'publikasi': {{ request()->routeIs('admin.posts*', 'admin.pages*', 'admin.referensi*') ? 'true' : 'false' }},
               'info_publik': false,
               'pengaturan': {{ request()->routeIs('admin.settings*', 'admin.banners*', 'admin.doctors*', 'admin.users*', 'admin.roles*', 'admin.modules*', 'admin.menus*') ? 'true' : 'false' }},
               'modul_nav': {{ request()->routeIs('admin.modules*', 'admin.menus*') ? 'true' : 'false' }},
@@ -95,26 +95,8 @@
 
         <!-- Main Content View -->
         <main class="flex-grow p-6 lg:p-8">
-            <!-- Global Flash Alert Messages -->
-            @if(session('success'))
-                <div class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-4 rounded-2xl flex items-center justify-between shadow-sm">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold">✓</div>
-                        <span class="font-medium text-sm md:text-base">{{ session('success') }}</span>
-                    </div>
-                    <button type="button" @click="$el.parentElement.remove()" class="text-emerald-500 hover:text-emerald-800 text-sm font-bold cursor-pointer">✕</button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="mb-6 bg-rose-50 border border-rose-200 text-rose-800 px-5 py-4 rounded-2xl flex items-center justify-between shadow-sm">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold">!</div>
-                        <span class="font-medium text-sm md:text-base">{{ session('error') }}</span>
-                    </div>
-                    <button type="button" @click="$el.parentElement.remove()" class="text-rose-500 hover:text-rose-800 text-sm font-bold cursor-pointer">✕</button>
-                </div>
-            @endif
+            <!-- Global Toast Notifications -->
+            <x-admin.toast />
 
             {{ $slot }}
         </main>

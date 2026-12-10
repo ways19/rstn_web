@@ -1,4 +1,4 @@
-<x-layouts.admin title="Pengaduan &amp; Saran Pasien">
+<x-layouts.admin title="Pengaduan & Saran Pasien">
 <div class="space-y-6">
     <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
         <table class="min-w-full divide-y divide-slate-100 text-left text-xs">

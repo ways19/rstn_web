@@ -1,4 +1,4 @@
-<x-layouts.app title="Informasi Publik &amp; Ketersediaan Tempat Tidur — RSUD R.A.A. Tjokronegoro" meta-description="Ketersediaan tempat tidur rawat inap terkini, tata tertib jam besuk, hak &amp; kewajiban pasien, dan FAQ di RSUD R.A.A. Tjokronegoro Purworejo.">
+<x-layouts.app title="Informasi Publik & Ketersediaan Tempat Tidur — RSUD R.A.A. Tjokronegoro" meta-description="Ketersediaan tempat tidur rawat inap terkini, tata tertib jam besuk, hak & kewajiban pasien, dan FAQ di RSUD R.A.A. Tjokronegoro Purworejo.">
 <!-- Header Banner -->
 <section class="bg-gradient-to-r from-slate-900 to-[#005b64] text-white py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

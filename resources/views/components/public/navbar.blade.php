@@ -1,16 +1,25 @@
 <!-- Main Navigation Header (Public) styled like RSCM -->
 <header class="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-xs border-b border-slate-100 dark:border-slate-800 transition-colors duration-200">
-    <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-20">
-            <!-- Left: Hospital Logo & Brand Title (Clean Horizontal Layout) -->
-            <a href="{{ route('home') }}" class="flex items-center space-x-3 group flex-shrink-0">
-                <img src="{{ asset('logo.png') }}" alt="Logo RSUD R.A.A. Tjokronegoro" class="h-10 sm:h-11 w-auto object-contain transition-transform group-hover:scale-105 flex-shrink-0" onerror="this.src='https://ui-avatars.com/api/?name=RSTN&background=0e9384&color=fff'">
-                <div class="flex flex-col justify-center">
-                    <span class="font-bold text-[#0e9384] dark:text-teal-400 text-[14px] sm:text-[15px] tracking-tight leading-tight whitespace-nowrap group-hover:text-teal-700 dark:group-hover:text-teal-300 transition">
+    <div class="max-w-screen-2xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 sm:h-20">
+            <!-- Left: Hospital Logo & Brand Title (Responsive: RSTN on mobile, full name on sm+) -->
+            <a href="{{ route('home') }}" class="flex items-center space-x-2 sm:space-x-3 group min-w-0">
+                <img src="{{ asset('logo.png') }}" alt="Logo RSUD R.A.A. Tjokronegoro" class="h-9 sm:h-11 w-auto object-contain transition-transform group-hover:scale-105 flex-shrink-0" onerror="this.src='https://ui-avatars.com/api/?name=RSTN&background=0e9384&color=fff'">
+                <div class="flex flex-col justify-center min-w-0">
+                    <!-- Desktop / Tablet (> 640px) -->
+                    <span class="hidden sm:inline font-bold text-[#0e9384] dark:text-teal-400 text-[14px] sm:text-[15px] tracking-tight leading-tight whitespace-nowrap group-hover:text-teal-700 dark:group-hover:text-teal-300 transition">
                         RSUD R.A.A. Tjokronegoro
                     </span>
-                    <span class="font-bold text-slate-500 dark:text-slate-400 text-[9.5px] sm:text-[10px] tracking-wider uppercase leading-tight whitespace-nowrap mt-0.5">
+                    <span class="hidden sm:inline font-bold text-slate-500 dark:text-slate-400 text-[9.5px] sm:text-[10px] tracking-wider uppercase leading-tight whitespace-nowrap mt-0.5">
                         KABUPATEN PURWOREJO
+                    </span>
+
+                    <!-- Mobile (< 640px) -->
+                    <span class="sm:hidden font-bold text-[#0e9384] dark:text-teal-400 text-sm tracking-tight leading-tight whitespace-nowrap group-hover:text-teal-700 dark:group-hover:text-teal-300 transition">
+                        RSTN
+                    </span>
+                    <span class="sm:hidden font-bold text-slate-500 dark:text-slate-400 text-[8.5px] tracking-wider uppercase leading-tight whitespace-nowrap mt-0.5">
+                        PURWOREJO
                     </span>
                 </div>
             </a>
@@ -118,13 +127,13 @@
             </div>
 
             <!-- Mobile Actions (Theme Toggle, Daftar, Hamburger) -->
-            <div class="flex items-center space-x-2 lg:hidden">
+            <div class="flex items-center space-x-1.5 sm:space-x-2 lg:hidden flex-shrink-0">
                 <x-theme-toggle size="sm" />
 
-                <a href="{{ route('registration') }}" class="px-3 py-1.5 text-xs font-semibold text-white bg-[#0e9384] rounded-lg shadow-sm">
+                <a href="{{ route('registration') }}" class="px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-white bg-[#0e9384] hover:bg-[#0b7a6d] rounded-lg shadow-sm whitespace-nowrap transition">
                     Daftar
                 </a>
-                <button @click="mobileMenuOpen = !mobileMenuOpen" type="button" class="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:text-[#0e9384] dark:hover:text-teal-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer" aria-label="Buka Menu Navigasi">
+                <button @click="mobileMenuOpen = !mobileMenuOpen" type="button" class="p-1.5 sm:p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:text-[#0e9384] dark:hover:text-teal-400 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none cursor-pointer flex-shrink-0" aria-label="Buka Menu Navigasi">
                     <svg x-show="!mobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                     <svg x-show="mobileMenuOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display:none;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
@@ -152,6 +161,20 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </button>
         </form>
+
+        <!-- Quick Links: Tentang RS & Berita Blog (Khusus Mobile) -->
+        <div class="grid grid-cols-2 gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <a href="{{ route('about') }}" 
+               class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl text-xs font-bold transition border {{ request()->routeIs('about') ? 'bg-[#0e9384] text-white border-[#0e9384] shadow-xs' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700' }}">
+                <svg class="w-4 h-4 {{ request()->routeIs('about') ? 'text-white' : 'text-[#0e9384]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                <span>Tentang RS</span>
+            </a>
+            <a href="{{ route('news') }}" 
+               class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-xl text-xs font-bold transition border {{ request()->routeIs('news*') ? 'bg-[#0e9384] text-white border-[#0e9384] shadow-xs' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700' }}">
+                <svg class="w-4 h-4 {{ request()->routeIs('news*') ? 'text-white' : 'text-[#0e9384]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+                <span>Berita & Blog</span>
+            </a>
+        </div>
 
         <div class="flex flex-col space-y-1 font-medium text-slate-700 dark:text-slate-200 text-sm">
             @foreach($pubNavItems as $navItem)

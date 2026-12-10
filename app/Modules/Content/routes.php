@@ -26,4 +26,11 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
     Route::middleware('can:manage_banners')->group(function () {
         Route::resource('banners', AdminBannerController::class);
     });
+
+    // Pengelolaan Halaman Statis & Dokumen Terpusat (Pages)
+    Route::resource('pages', \App\Modules\Content\Controllers\AdminPageController::class);
+
+    // Pengelolaan Tab Dinamis (jenis_referensi & referensi)
+    Route::post('referensi/jenis', [\App\Modules\Content\Controllers\AdminReferensiController::class, 'storeJenis'])->name('referensi.jenis.store');
+    Route::resource('referensi', \App\Modules\Content\Controllers\AdminReferensiController::class);
 });

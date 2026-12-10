@@ -1,4 +1,4 @@
-<x-layouts.app title="Layanan Medis &amp; Fasilitas — RSUD R.A.A. Tjokronegoro" meta-description="Daftar layanan medis lengkap RSUD R.A.A. Tjokronegoro Purworejo: IGD 24 Jam, Rawat Jalan Spesialis, Rawat Inap, Hemodialisa, Radiologi Digital, Bedah Sentral, dan Laboratorium.">
+<x-layouts.app title="Layanan Medis & Fasilitas — RSUD R.A.A. Tjokronegoro" meta-description="Daftar layanan medis lengkap RSUD R.A.A. Tjokronegoro Purworejo: IGD 24 Jam, Rawat Jalan Spesialis, Rawat Inap, Hemodialisa, Radiologi Digital, Bedah Sentral, dan Laboratorium.">
 <!-- Header Banner -->
 <section class="bg-gradient-to-r from-slate-900 to-[#005b64] text-white py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
