@@ -12,13 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('diklat_programs', function (Blueprint $table) {
-            $table->string('image')->nullable()->after('flyer_image');
+            $table->string('image')->nullable();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('diklat_programs', function (Blueprint $table) {
