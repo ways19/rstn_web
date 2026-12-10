@@ -17,7 +17,7 @@ interface PostRepositoryInterface extends BaseRepositoryInterface
 
     public function getPopularPublished(int $limit = 3): Collection;
 
-    public function getRelatedPosts(int $excludeId, int $limit = 3): Collection;
+    public function getRelatedPosts(int $excludeId, int $limit = 3, ?bool $isEducation = null): Collection;
 
     public function paginatePublished(int $perPage = 6, ?string $category = null, ?string $search = null): LengthAwarePaginator;
 

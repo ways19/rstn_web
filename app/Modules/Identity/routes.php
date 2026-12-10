@@ -25,6 +25,9 @@ Route::prefix('admin')->group(function () {
     Route::middleware('auth')->name('admin.')->group(function () {
         Route::middleware('can:manage_users')->group(function () {
             Route::resource('users', AdminUserController::class);
+        });
+
+        Route::middleware('can:manage_roles')->group(function () {
             Route::resource('roles', AdminRoleController::class);
         });
     });

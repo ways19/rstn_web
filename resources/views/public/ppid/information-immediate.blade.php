@@ -1,0 +1,180 @@
+<x-layouts.app
+    title="Informasi Serta Merta — RSUD R.A.A. Tjokronegoro"
+    meta-description="{{ $page->description ?? 'Informasi serta merta RSUD R.A.A. Tjokronegoro.' }}"
+>
+
+    <x-page-header
+        :title="$page->title"
+        :description="$page->description"
+    />
+
+    {{-- Submenu PPID --}}
+    <x-submenus.ppid-information active="immediate" />
+
+    {{-- Breadcrumb --}}
+    <div class="bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <nav
+                class="flex items-center gap-2 py-5 text-sm"
+                aria-label="Breadcrumb"
+            >
+                <a
+                    href="{{ route('ppid.profile') }}"
+                    class="font-medium text-slate-500 hover:text-[#007b83]"
+                >
+                    PPID
+                </a>
+
+                <span class="text-slate-300">›</span>
+
+                <a href="{{ route('ppid.information') }}" class="font-medium text-slate-500 hover:text-[#007b83]">
+                    Informasi Publik
+                </a>
+
+                <span class="text-slate-300">›</span>
+
+                <span class="font-semibold text-[#007b83]">
+                    {{ $page->title }}
+                </span>
+            </nav>
+
+        </div>
+    </div>
+
+    {{-- Konten --}}
+    <section class="bg-slate-50 pb-16 pt-2">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="space-y-6">
+
+                {{-- Info Bar Periode Informasi (Ringkas & Seimbang) --}}
+                @php
+                    $level1Sections = $sections->where('level', 1);
+                    $totalImmediateDocs = $sections->sum(fn ($s) => $s->placements->filter(fn ($pl) => $pl->document !== null)->count());
+                @endphp
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#007b83] border border-teal-200/80 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-extrabold text-slate-900">Periode Informasi Tahun {{ date('Y') }}</span>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 text-[11px] font-bold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    Diumumkan Serta Merta
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">
+                                Daftar informasi publik yang wajib diumumkan secara serta merta oleh PPID RSUD R.A.A. Tjokronegoro.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-center min-w-20">
+                            <span class="block text-sm font-black text-slate-900 leading-none">{{ $level1Sections->count() }}</span>
+                            <span class="block text-[10px] font-semibold text-slate-500 mt-1">Bagian</span>
+                        </div>
+                        <div class="px-3.5 py-2 rounded-xl bg-teal-50/70 border border-teal-200/80 text-center min-w-20">
+                            <span class="block text-sm font-black text-[#007b83] leading-none">{{ $totalImmediateDocs }}</span>
+                            <span class="block text-[10px] font-semibold text-teal-700 mt-1">Dokumen</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Struktur informasi --}}
+                @forelse($sections as $section)
+
+                    <div class="{{ $section->level == 1 ? 'pt-2' : 'mt-1 pl-2 sm:pl-4' }}">
+
+                        {{-- Level 1 --}}
+                        @if ($section->level == 1)
+
+                            <div class="mb-3 flex items-center gap-3">
+                                <span class="h-6 w-1 shrink-0 rounded-full bg-[#007b83]"></span>
+
+                                <h2 class="text-base font-bold uppercase tracking-wide text-[#172033] sm:text-lg">
+                                    {{ $section->title }}
+                                </h2>
+                            </div>
+
+                        {{-- Level 2 --}}
+                        @else
+
+                            <div class="mb-2 flex items-center gap-2">
+                                <span class="text-lg font-bold text-[#007b83]">
+                                    ›
+                                </span>
+
+                                <h3 class="text-sm font-bold uppercase text-[#007b83] sm:text-[15px]">
+                                    {{ $section->title }}
+                                </h3>
+                            </div>
+
+                        @endif
+
+                        {{-- Dokumen dalam section --}}
+                        @if ($section->placements->count())
+
+                            <div
+                                class="divide-y divide-slate-100
+                                {{ $section->level == 1
+                                    ? 'rounded-xl border border-slate-200 bg-white shadow-sm'
+                                    : 'ml-3 border-l-2 border-[#007b83] pl-3 sm:ml-5'
+                                }}"
+                            >
+
+                                @foreach($section->placements->sortBy('sort_order') as $placement)
+                                    @if ($placement->document)
+                                        @include('public.ppid.partials.document-row', ['document' => $placement->document])
+                                    @endif
+                                @endforeach
+
+                            </div>
+
+                        @else
+
+                            <div
+                                class="{{
+                                    $section->level == 1
+                                        ? 'rounded-xl border border-slate-200 bg-white px-5 py-5 text-sm text-slate-500 shadow-sm'
+                                        : 'ml-3 border-l-2 border-[#007b83] py-2 pl-4 text-sm text-slate-500 sm:ml-5'
+                                }}"
+                            >
+                                Belum ada dokumen pada section ini.
+                            </div>
+
+                        @endif
+
+                    </div>
+
+                @empty
+
+                    <div class="rounded-2xl border border-slate-200 bg-white px-6 py-10 text-center shadow-sm">
+                        <p class="text-sm text-slate-500">
+                            Belum ada informasi yang tersedia.
+                        </p>
+                    </div>
+
+                @endforelse
+
+                {{-- Catatan --}}
+                <div class="rounded-2xl border border-[#cfe9e7] bg-[#f7fbfb] px-6 py-5 sm:px-8">
+                    <p class="text-sm leading-6 text-slate-600">
+                        Informasi serta merta akan diperbarui sesuai dengan informasi
+                        yang wajib disampaikan kepada masyarakat.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    @include('public.ppid.partials.document-preview-modal')
+
+</x-layouts.app>

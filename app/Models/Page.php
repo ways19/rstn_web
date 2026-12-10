@@ -3,11 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Page extends Model
 {
     protected $fillable = [
-        'title', 'slug', 'category', 'content', 'file_attachment', 'is_active'
+        'title',
+        'slug',
+        'category',
+        'description',
+        'content',
+        'file_attachment',
+        'is_active',
     ];
 
     protected $casts = [

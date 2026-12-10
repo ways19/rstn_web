@@ -13,9 +13,9 @@ class ComplaintService
         protected ComplaintRepositoryInterface $complaintRepository
     ) {}
 
-    public function getPaginatedComplaints(int $perPage = 15): LengthAwarePaginator
+    public function getPaginatedComplaints(int $perPage = 15, ?string $status = null, ?string $search = null): LengthAwarePaginator
     {
-        return $this->complaintRepository->paginateLatest($perPage);
+        return $this->complaintRepository->paginateLatest($perPage, $status, $search);
     }
 
     public function getLatestComplaints(int $limit = 5): Collection
@@ -40,7 +40,7 @@ class ComplaintService
 
     public function createComplaint(array $data): Complaint
     {
-        $ticketNumber = 'TKT-' . date('Ymd') . '-' . rand(1000, 9999);
+        $ticketNumber = 'TKT-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -6));
 
         /** @var Complaint $complaint */
         $complaint = $this->complaintRepository->create(array_merge($data, [

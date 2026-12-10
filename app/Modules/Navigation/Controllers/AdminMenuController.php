@@ -4,6 +4,7 @@ namespace App\Modules\Navigation\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Menu;
+use App\Models\Page;
 use App\Models\Permission;
 use App\Modules\Navigation\Requests\MenuRequest;
 use App\Modules\Navigation\Services\MenuService;
@@ -17,10 +18,7 @@ class AdminMenuController extends Controller
 
     public function index(Request $request)
     {
-        $location = $request->query('location', 'public');
-        if (! in_array($location, ['public', 'admin'])) {
-            $location = 'public';
-        }
+        $location = 'public';
 
         $search = $request->query('search');
         $perPage = (int) $request->query('per_page', 10);
@@ -80,18 +78,27 @@ class AdminMenuController extends Controller
 
     public function create(Request $request)
     {
-        $location = $request->query('location', 'public');
+        $location = 'public';
         $parents = $this->menuService->getParentsByLocation($location);
         $permissions = Permission::all();
+        $pages = Page::orderBy('title')->get();
 
-        return view('admin.navigation.menus.create', compact('location', 'parents', 'permissions'));
+        return view('admin.navigation.menus.create', compact(
+            'location',
+            'parents',
+            'permissions',
+            'pages'
+        ));
     }
 
     public function store(MenuRequest $request)
     {
-        $menu = $this->menuService->createMenu($request->validated());
+        $data = $request->validated();
+        $data['location'] = 'public';
 
-        return redirect()->route('admin.menus.index', ['location' => $menu->location])
+        $menu = $this->menuService->createMenu($data);
+
+        return redirect()->route('admin.menus.index')
             ->with('success', "Menu {$menu->title} berhasil ditambahkan.");
     }
 
@@ -99,25 +106,33 @@ class AdminMenuController extends Controller
     {
         $parents = $this->menuService->getParentsByLocation($menu->location, $menu->id);
         $permissions = Permission::all();
+        $pages = Page::orderBy('title')->get();
 
-        return view('admin.navigation.menus.edit', compact('menu', 'parents', 'permissions'));
+        return view('admin.navigation.menus.edit', compact(
+            'menu',
+            'parents',
+            'permissions',
+            'pages'
+        ));
     }
 
     public function update(MenuRequest $request, Menu $menu)
     {
-        $this->menuService->updateMenu($menu, $request->validated());
+        $data = $request->validated();
+        $data['location'] = 'public';
 
-        return redirect()->route('admin.menus.index', ['location' => $menu->location])
+        $this->menuService->updateMenu($menu, $data);
+
+        return redirect()->route('admin.menus.index')
             ->with('success', "Menu {$menu->title} berhasil diperbarui.");
     }
 
     public function destroy(Menu $menu)
     {
-        $location = $menu->location;
         $title = $menu->title;
         $this->menuService->deleteMenu($menu);
 
-        return redirect()->route('admin.menus.index', ['location' => $location])
+        return redirect()->route('admin.menus.index')
             ->with('success', "Menu {$title} dan seluruh sub-menunya berhasil dihapus.");
     }
 
@@ -126,6 +141,7 @@ class AdminMenuController extends Controller
         $this->menuService->toggleMenu($menu);
 
         $statusText = $menu->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
         return back()->with('success', "Menu {$menu->title} berhasil {$statusText}.");
     }
 }

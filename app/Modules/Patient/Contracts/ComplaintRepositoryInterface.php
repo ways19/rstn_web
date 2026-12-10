@@ -8,7 +8,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ComplaintRepositoryInterface extends BaseRepositoryInterface
 {
-    public function paginateLatest(int $perPage = 15): LengthAwarePaginator;
+    public function paginateLatest(int $perPage = 15, ?string $status = null, ?string $search = null): LengthAwarePaginator;
 
     public function getLatest(int $limit = 5): Collection;
 

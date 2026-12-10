@@ -15,9 +15,27 @@ class ComplaintRepository extends BaseRepository implements ComplaintRepositoryI
         parent::__construct($model);
     }
 
-    public function paginateLatest(int $perPage = 15): LengthAwarePaginator
+    public function paginateLatest(int $perPage = 15, ?string $status = null, ?string $search = null): LengthAwarePaginator
     {
-        return $this->model->latest()->paginate($perPage);
+        $query = $this->model->latest();
+
+        if ($status && $status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('ticket_number', 'like', "%{$search}%")
+                  ->orWhere('name', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('category', 'like', "%{$search}%")
+                  ->orWhere('subject', 'like', "%{$search}%")
+                  ->orWhere('message', 'like', "%{$search}%");
+            });
+        }
+
+        return $query->paginate($perPage)->withQueryString();
     }
 
     public function getLatest(int $limit = 5): Collection
