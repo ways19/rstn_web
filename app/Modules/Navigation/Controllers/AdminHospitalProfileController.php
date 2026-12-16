@@ -5,6 +5,9 @@ namespace App\Modules\Navigation\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AdminHospitalProfileController extends Controller
 {
@@ -62,7 +65,7 @@ class AdminHospitalProfileController extends Controller
                 'Memberikan pelayanan yang profesional dan berkualitas.',
                 'Mengembangkan pelayanan berbasis teknologi.',
                 'Menyediakan pelayanan yang terjangkau.',
-                'Menciptakan lingkungan yang aman dan nyaman.'
+                'Menciptakan lingkungan yang aman dan nyaman.',
             ],
             'tugas_intro' => Setting::get('about_tugas_intro', 'Dalam rangka melaksanakan peran dan kewajibannya, RSUD R.A.A. Tjokronegoro Kabupaten Purworejo memiliki tugas pokok dan fungsi sebagai berikut:'),
             'tugas_pokok' => Setting::get('about_tugas_pokok', 'RSUD R.A.A. Tjokronegoro Kabupaten Purworejo bertugas menyelenggarakan pelayanan kesehatan perorangan secara paripurna yang menyediakan pelayanan rawat inap, rawat jalan, dan gawat darurat.'),
@@ -106,9 +109,26 @@ class AdminHospitalProfileController extends Controller
      */
     public function update(Request $request)
     {
+        $imageRules = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
+
+        $request->validate([
+            'hospital_photo_file' => $imageRules,
+            'director_photo_file' => $imageRules,
+            'director_bagan_photo_file' => $imageRules,
+            'maklumat_image_file' => $imageRules,
+            'org_chart_image_file' => $imageRules,
+            'pejabat_sekretariat_files' => ['nullable', 'array'],
+            'pejabat_sekretariat_files.*' => $imageRules,
+            'pejabat_pelayanan_files' => ['nullable', 'array'],
+            'pejabat_pelayanan_files.*' => $imageRules,
+            'pejabat_penunjang_files' => ['nullable', 'array'],
+            'pejabat_penunjang_files.*' => $imageRules,
+            'pejabat_diklat_file' => $imageRules,
+        ]);
+
         // Pastikan direktori uploads/profile tersedia
         $uploadDir = public_path('uploads/profile');
-        if (!file_exists($uploadDir)) {
+        if (! file_exists($uploadDir)) {
             mkdir($uploadDir, 0755, true);
         }
 
@@ -116,16 +136,15 @@ class AdminHospitalProfileController extends Controller
         $hospitalPhotoUrl = $request->hospital_photo_url ?? Setting::get('about_hospital_photo');
 
         if ($request->hasFile('hospital_photo_file')) {
-            $file = $request->file('hospital_photo_file');
-            if ($file->isValid()) {
-                $filename = 'building_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move($uploadDir, $filename);
-                $hospitalPhotoUrl = asset('uploads/profile/' . $filename);
-            }
-        } elseif ($request->hospital_photo_source === 'url' && !empty($request->hospital_photo_url)) {
+            $hospitalPhotoUrl = $this->storeProfileImage(
+                $request->file('hospital_photo_file'),
+                $uploadDir,
+                'building'
+            );
+        } elseif ($request->hospital_photo_source === 'url' && ! empty($request->hospital_photo_url)) {
             $hospitalPhotoUrl = $request->hospital_photo_url;
             if (preg_match('/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)|docs\.google\.com\/(?:file\/d\/))([a-zA-Z0-9_-]+)/i', $hospitalPhotoUrl, $matches)) {
-                $hospitalPhotoUrl = 'https://drive.google.com/thumbnail?id=' . $matches[1] . '&sz=w1600';
+                $hospitalPhotoUrl = 'https://drive.google.com/thumbnail?id='.$matches[1].'&sz=w1600';
             }
         }
 
@@ -133,16 +152,15 @@ class AdminHospitalProfileController extends Controller
         $directorPhotoUrl = $request->director_photo_url ?? Setting::get('about_director_photo');
 
         if ($request->hasFile('director_photo_file')) {
-            $file = $request->file('director_photo_file');
-            if ($file->isValid()) {
-                $filename = 'director_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move($uploadDir, $filename);
-                $directorPhotoUrl = asset('uploads/profile/' . $filename);
-            }
-        } elseif ($request->director_photo_source === 'url' && !empty($request->director_photo_url)) {
+            $directorPhotoUrl = $this->storeProfileImage(
+                $request->file('director_photo_file'),
+                $uploadDir,
+                'director'
+            );
+        } elseif ($request->director_photo_source === 'url' && ! empty($request->director_photo_url)) {
             $directorPhotoUrl = $request->director_photo_url;
             if (preg_match('/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)|docs\.google\.com\/(?:file\/d\/))([a-zA-Z0-9_-]+)/i', $directorPhotoUrl, $matches)) {
-                $directorPhotoUrl = 'https://drive.google.com/thumbnail?id=' . $matches[1] . '&sz=w1600';
+                $directorPhotoUrl = 'https://drive.google.com/thumbnail?id='.$matches[1].'&sz=w1600';
             }
         }
 
@@ -150,16 +168,15 @@ class AdminHospitalProfileController extends Controller
         $directorBaganPhotoUrl = $request->director_bagan_photo_url ?? Setting::get('about_director_bagan_photo');
 
         if ($request->hasFile('director_bagan_photo_file')) {
-            $fileBagan = $request->file('director_bagan_photo_file');
-            if ($fileBagan->isValid()) {
-                $filenameBagan = 'director_bagan_' . time() . '.' . $fileBagan->getClientOriginalExtension();
-                $fileBagan->move($uploadDir, $filenameBagan);
-                $directorBaganPhotoUrl = asset('uploads/profile/' . $filenameBagan);
-            }
-        } elseif ($request->director_bagan_photo_source === 'url' && !empty($request->director_bagan_photo_url)) {
+            $directorBaganPhotoUrl = $this->storeProfileImage(
+                $request->file('director_bagan_photo_file'),
+                $uploadDir,
+                'director_bagan'
+            );
+        } elseif ($request->director_bagan_photo_source === 'url' && ! empty($request->director_bagan_photo_url)) {
             $directorBaganPhotoUrl = $request->director_bagan_photo_url;
             if (preg_match('/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)|docs\.google\.com\/(?:file\/d\/))([a-zA-Z0-9_-]+)/i', $directorBaganPhotoUrl, $matches)) {
-                $directorBaganPhotoUrl = 'https://drive.google.com/thumbnail?id=' . $matches[1] . '&sz=w1600';
+                $directorBaganPhotoUrl = 'https://drive.google.com/thumbnail?id='.$matches[1].'&sz=w1600';
             }
         } elseif ($request->has('remove_director_bagan_photo') && $request->remove_director_bagan_photo) {
             $directorBaganPhotoUrl = '';
@@ -169,17 +186,16 @@ class AdminHospitalProfileController extends Controller
         $maklumatImageUrl = $request->maklumat_image_url ?? Setting::get('about_maklumat_image');
 
         if ($request->hasFile('maklumat_image_file')) {
-            $file = $request->file('maklumat_image_file');
-            if ($file->isValid()) {
-                $filename = 'maklumat_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move($uploadDir, $filename);
-                $maklumatImageUrl = asset('uploads/profile/' . $filename);
-            }
-        } elseif ($request->maklumat_image_source === 'url' && !empty($request->maklumat_image_url)) {
+            $maklumatImageUrl = $this->storeProfileImage(
+                $request->file('maklumat_image_file'),
+                $uploadDir,
+                'maklumat'
+            );
+        } elseif ($request->maklumat_image_source === 'url' && ! empty($request->maklumat_image_url)) {
             $maklumatImageUrl = $request->maklumat_image_url;
             // Handle google drive thumbnail jika ada
             if (preg_match('/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)|docs\.google\.com\/(?:file\/d\/))([a-zA-Z0-9_-]+)/i', $maklumatImageUrl, $matches)) {
-                $maklumatImageUrl = 'https://drive.google.com/thumbnail?id=' . $matches[1] . '&sz=w1600';
+                $maklumatImageUrl = 'https://drive.google.com/thumbnail?id='.$matches[1].'&sz=w1600';
             }
         }
 
@@ -189,22 +205,21 @@ class AdminHospitalProfileController extends Controller
         if ($request->boolean('remove_org_chart_image')) {
             $orgChartImageUrl = '';
         } elseif ($request->hasFile('org_chart_image_file')) {
-            $fileOrg = $request->file('org_chart_image_file');
-            if ($fileOrg->isValid()) {
-                $filenameOrg = 'org_chart_' . time() . '.' . $fileOrg->getClientOriginalExtension();
-                $fileOrg->move($uploadDir, $filenameOrg);
-                $orgChartImageUrl = asset('uploads/profile/' . $filenameOrg);
-            }
-        } elseif ($request->org_chart_image_source === 'url' && !empty($request->org_chart_image_url)) {
+            $orgChartImageUrl = $this->storeProfileImage(
+                $request->file('org_chart_image_file'),
+                $uploadDir,
+                'org_chart'
+            );
+        } elseif ($request->org_chart_image_source === 'url' && ! empty($request->org_chart_image_url)) {
             $orgChartImageUrl = trim($request->org_chart_image_url);
             if (preg_match('/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)|docs\.google\.com\/(?:file\/d\/))([a-zA-Z0-9_-]+)/i', $orgChartImageUrl, $matches)) {
-                $orgChartImageUrl = 'https://drive.google.com/thumbnail?id=' . $matches[1] . '&sz=w1600';
+                $orgChartImageUrl = 'https://drive.google.com/thumbnail?id='.$matches[1].'&sz=w1600';
             }
         }
 
-        $careers = array_values(array_filter($request->input('director_career_history', []), fn($c) => !empty($c['position']) || !empty($c['institution'])));
+        $careers = array_values(array_filter($request->input('director_career_history', []), fn ($c) => ! empty($c['position']) || ! empty($c['institution'])));
         foreach ($careers as &$c) {
-            if (!empty($c['details_str'])) {
+            if (! empty($c['details_str'])) {
                 $c['details'] = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $c['details_str']))));
                 unset($c['details_str']);
             } elseif (isset($c['details']) && is_string($c['details'])) {
@@ -260,7 +275,7 @@ class AdminHospitalProfileController extends Controller
             'about_org_chart_image' => $orgChartImageUrl,
             'about_director_bio' => $request->director_bio,
             'about_director_career_history' => json_encode($careers, JSON_UNESCAPED_UNICODE),
-            'about_director_education_history' => json_encode(array_values(array_filter($request->input('director_education_history', []), fn($e) => !empty($e['degree']) || !empty($e['institution']))), JSON_UNESCAPED_UNICODE),
+            'about_director_education_history' => json_encode(array_values(array_filter($request->input('director_education_history', []), fn ($e) => ! empty($e['degree']) || ! empty($e['institution']))), JSON_UNESCAPED_UNICODE),
 
             'about_contact_title' => $request->contact_title,
             'about_contact_subtitle' => $request->contact_subtitle,
@@ -293,16 +308,35 @@ class AdminHospitalProfileController extends Controller
     }
 
     /**
+     * Simpan gambar profil dengan nama acak dan ekstensi hasil deteksi MIME.
+     */
+    protected function storeProfileImage(UploadedFile $file, string $uploadDir, string $prefix): string
+    {
+        $extension = $file->extension();
+
+        if (! in_array($extension, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            throw ValidationException::withMessages([
+                'profile_image' => 'File harus berupa gambar JPG, PNG, atau WebP.',
+            ]);
+        }
+
+        $filename = $prefix.'_'.Str::uuid()->toString().'.'.$extension;
+        $file->move($uploadDir, $filename);
+
+        return asset('uploads/profile/'.$filename);
+    }
+
+    /**
      * Helper untuk memproses update data per grup pejabat
      */
     protected function processPejabatGroup(Request $request, string $groupKey, string $uploadDir): void
     {
-        $items = $request->input('pejabat_' . $groupKey, []);
-        if (!is_array($items)) {
+        $items = $request->input('pejabat_'.$groupKey, []);
+        if (! is_array($items)) {
             return;
         }
 
-        $existing = json_decode(Setting::get('about_pejabat_' . $groupKey, '[]'), true) ?: [];
+        $existing = json_decode(Setting::get('about_pejabat_'.$groupKey, '[]'), true) ?: [];
 
         foreach ($items as $idx => $item) {
             $photoUrl = $item['photo'] ?? ($existing[$idx]['photo'] ?? '');
@@ -310,13 +344,9 @@ class AdminHospitalProfileController extends Controller
             // Cek file upload prioritas
             if ($request->hasFile("pejabat_{$groupKey}_files.{$idx}")) {
                 $f = $request->file("pejabat_{$groupKey}_files.{$idx}");
-                if ($f->isValid()) {
-                    $filename = "pejabat_{$groupKey}_{$idx}_" . time() . '.' . $f->getClientOriginalExtension();
-                    $f->move($uploadDir, $filename);
-                    $photoUrl = asset('uploads/profile/' . $filename);
-                }
-            } elseif (!empty($photoUrl) && preg_match('/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)|docs\.google\.com\/(?:file\/d\/))([a-zA-Z0-9_-]+)/i', $photoUrl, $matches)) {
-                $photoUrl = 'https://drive.google.com/thumbnail?id=' . $matches[1] . '&sz=w1000';
+                $photoUrl = $this->storeProfileImage($f, $uploadDir, "pejabat_{$groupKey}");
+            } elseif (! empty($photoUrl) && preg_match('/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)|docs\.google\.com\/(?:file\/d\/))([a-zA-Z0-9_-]+)/i', $photoUrl, $matches)) {
+                $photoUrl = 'https://drive.google.com/thumbnail?id='.$matches[1].'&sz=w1000';
             }
 
             $items[$idx]['photo'] = $photoUrl;
@@ -324,20 +354,20 @@ class AdminHospitalProfileController extends Controller
 
             // Bersihkan dan susun riwayat jabatan (career_history)
             if (isset($item['career_history']) && is_array($item['career_history'])) {
-                $items[$idx]['career_history'] = array_values(array_filter($item['career_history'], fn($c) => !empty($c['position']) || !empty($c['institution'])));
+                $items[$idx]['career_history'] = array_values(array_filter($item['career_history'], fn ($c) => ! empty($c['position']) || ! empty($c['institution'])));
             } else {
                 $items[$idx]['career_history'] = [];
             }
 
             // Bersihkan dan susun riwayat pendidikan (education_history)
             if (isset($item['education_history']) && is_array($item['education_history'])) {
-                $items[$idx]['education_history'] = array_values(array_filter($item['education_history'], fn($e) => !empty($e['degree']) || !empty($e['institution'])));
+                $items[$idx]['education_history'] = array_values(array_filter($item['education_history'], fn ($e) => ! empty($e['degree']) || ! empty($e['institution'])));
             } else {
                 $items[$idx]['education_history'] = [];
             }
         }
 
-        Setting::set('about_pejabat_' . $groupKey, json_encode($items));
+        Setting::set('about_pejabat_'.$groupKey, json_encode($items));
     }
 
     /**
@@ -346,22 +376,18 @@ class AdminHospitalProfileController extends Controller
     protected function processPejabatDiklat(Request $request, string $uploadDir): void
     {
         $diklat = $request->input('pejabat_diklat', []);
-        if (!is_array($diklat)) {
+        if (! is_array($diklat)) {
             return;
         }
 
         $existing = json_decode(Setting::get('about_pejabat_diklat', '[]'), true) ?: [];
         $photoUrl = $diklat['photo'] ?? ($existing['photo'] ?? '');
 
-        if ($request->hasFile("pejabat_diklat_file")) {
-            $f = $request->file("pejabat_diklat_file");
-            if ($f->isValid()) {
-                $filename = "pejabat_diklat_" . time() . '.' . $f->getClientOriginalExtension();
-                $f->move($uploadDir, $filename);
-                $photoUrl = asset('uploads/profile/' . $filename);
-            }
-        } elseif (!empty($photoUrl) && preg_match('/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)|docs\.google\.com\/(?:file\/d\/))([a-zA-Z0-9_-]+)/i', $photoUrl, $matches)) {
-            $photoUrl = 'https://drive.google.com/thumbnail?id=' . $matches[1] . '&sz=w1000';
+        if ($request->hasFile('pejabat_diklat_file')) {
+            $f = $request->file('pejabat_diklat_file');
+            $photoUrl = $this->storeProfileImage($f, $uploadDir, 'pejabat_diklat');
+        } elseif (! empty($photoUrl) && preg_match('/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)|docs\.google\.com\/(?:file\/d\/))([a-zA-Z0-9_-]+)/i', $photoUrl, $matches)) {
+            $photoUrl = 'https://drive.google.com/thumbnail?id='.$matches[1].'&sz=w1000';
         }
 
         $diklat['photo'] = $photoUrl;

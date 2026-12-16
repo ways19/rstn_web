@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Modules\Content\Controllers\Admin\AdminMediaController;
+use App\Modules\Content\Services\PostService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -22,16 +23,16 @@ class PublicMediaController extends Controller
         $query = Post::where('is_published', true)
             ->where(function ($q) {
                 $q->where('category', 'Artikel Kesehatan')
-                  ->orWhere('category', 'Kegiatan & Edukasi')
-                  ->orWhere('category', 'like', '%Artikel%')
-                  ->orWhere('category', 'like', '%Edukasi%');
+                    ->orWhere('category', 'Kegiatan & Edukasi')
+                    ->orWhere('category', 'like', '%Artikel%')
+                    ->orWhere('category', 'like', '%Edukasi%');
             });
 
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('excerpt', 'like', "%{$search}%")
-                  ->orWhere('content', 'like', "%{$search}%");
+                    ->orWhere('excerpt', 'like', "%{$search}%")
+                    ->orWhere('content', 'like', "%{$search}%");
             });
         }
 
@@ -48,8 +49,9 @@ class PublicMediaController extends Controller
      */
     public function educationDetail(string $slug)
     {
-        $postService = app(\App\Modules\Content\Services\PostService::class);
+        $postService = app(PostService::class);
         $data = $postService->getNewsDetailWithRelated($slug, 5);
+
         return view('public.content.news.detail', $data);
     }
 
@@ -81,9 +83,9 @@ class PublicMediaController extends Controller
         $videos = array_map(function ($v, $idx) {
             $youtubeId = $v['youtube_id'] ?? 'dQw4w9WgXcQ';
             $title = $v['title'] ?? 'Video Dokumentasi RSUD';
-            
+
             $cat = $v['category'] ?? null;
-            if (!$cat) {
+            if (! $cat) {
                 if (stripos($title, 'Profil') !== false) {
                     $cat = 'Profil RS';
                 } elseif (stripos($title, 'Edukasi') !== false || stripos($title, 'PKRS') !== false) {
@@ -103,8 +105,8 @@ class PublicMediaController extends Controller
                 'duration' => $v['duration'] ?? '03:30',
                 'category' => $cat,
                 'channel' => 'RSUD R.A.A. Tjokronegoro',
-                'thumbnail' => 'https://img.youtube.com/vi/' . $youtubeId . '/hqdefault.jpg',
-                'fallback_thumb' => 'https://i.ytimg.com/vi/' . $youtubeId . '/hqdefault.jpg',
+                'thumbnail' => 'https://img.youtube.com/vi/'.$youtubeId.'/hqdefault.jpg',
+                'fallback_thumb' => 'https://i.ytimg.com/vi/'.$youtubeId.'/hqdefault.jpg',
             ];
         }, $rawVideos, array_keys($rawVideos));
 
@@ -166,13 +168,13 @@ class PublicMediaController extends Controller
         rsort($existingYears, SORT_NATURAL);
         $years = array_merge(['Semua'], $existingYears);
 
-        if (!in_array($initialCategory, $categories, true)) {
+        if (! in_array($initialCategory, $categories, true)) {
             $initialCategory = 'Semua';
         }
-        if (!in_array($initialTopic, $topics, true)) {
+        if (! in_array($initialTopic, $topics, true)) {
             $initialTopic = 'Semua';
         }
-        if (!in_array($initialYear, $years, true)) {
+        if (! in_array($initialYear, $years, true)) {
             $initialYear = 'Semua';
         }
 
@@ -197,7 +199,7 @@ class PublicMediaController extends Controller
     public function libraryPdfProxy(Request $request, int $index)
     {
         $rawBooks = array_values(AdminMediaController::getBooks());
-        if (!isset($rawBooks[$index])) {
+        if (! isset($rawBooks[$index])) {
             abort(404, 'Dokumen tidak ditemukan.');
         }
 
@@ -208,52 +210,74 @@ class PublicMediaController extends Controller
         }
 
         $safeName = preg_replace('/[^a-zA-Z0-9\s._-]+/', '', (string) ($book['title'] ?? 'dokumen')) ?: 'dokumen';
-        $safeName = trim(preg_replace('/\s+/', ' ', $safeName)) . '.pdf';
+        $safeName = trim(preg_replace('/\s+/', ' ', $safeName)).'.pdf';
         $disposition = $request->boolean('download') ? 'attachment' : 'inline';
 
         // Konversi tautan Google Drive share ke tautan unduh langsung
         if (preg_match('/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i', $url, $m)) {
-            $url = 'https://drive.google.com/uc?export=download&id=' . $m[1];
+            $url = 'https://drive.google.com/uc?export=download&id='.$m[1];
         }
 
-        if (!preg_match('/^https?:\/\//i', $url)) {
-            $localPath = public_path(ltrim($url, '/'));
-            if (!is_file($localPath)) {
+        if (! preg_match('/^https?:\/\//i', $url)) {
+            $publicRoot = realpath(public_path());
+            $localPath = realpath(public_path(ltrim($url, '/')));
+            if (! $publicRoot || ! $localPath || ! str_starts_with($localPath, $publicRoot.DIRECTORY_SEPARATOR) || ! is_file($localPath)) {
                 abort(404, 'File lokal tidak ditemukan.');
             }
 
             return response()->file($localPath, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => $disposition . '; filename="' . $safeName . '"',
+                'Content-Disposition' => $disposition.'; filename="'.$safeName.'"',
                 'Cache-Control' => 'public, max-age=3600',
             ]);
         }
 
         // Cek cache lokal agar pembukaan berikutnya super cepat
         $cacheDir = storage_path('app/library-pdf-cache');
-        if (!is_dir($cacheDir)) {
+        if (! is_dir($cacheDir)) {
             @mkdir($cacheDir, 0755, true);
         }
-        $cacheFile = $cacheDir . DIRECTORY_SEPARATOR . md5($url) . '.pdf';
+        $cacheFile = $cacheDir.DIRECTORY_SEPARATOR.md5($url).'.pdf';
         if (is_file($cacheFile) && (time() - filemtime($cacheFile)) < 86400 && filesize($cacheFile) > 100) {
             return response()->file($cacheFile, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => $disposition . '; filename="' . $safeName . '"',
+                'Content-Disposition' => $disposition.'; filename="'.$safeName.'"',
                 'Cache-Control' => 'public, max-age=3600',
             ]);
         }
 
-        // Siapkan Referer sumber (diperlukan oleh endpoint /flipbook/pdf/{id} agar tidak 403)
+        // Validasi skema dan host sumber (allowlist untuk mencegah SSRF & MITM)
         $parts = parse_url($url);
-        $origin = ($parts['scheme'] ?? 'http') . '://' . ($parts['host'] ?? '');
-        $referer = $origin . '/';
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $appHost = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+
+        $allowedHosts = array_filter([
+            'drive.google.com',
+            'docs.google.com',
+            'rsutjokronegoro.purworejokab.go.id',
+            'rstjokronegoro.id',
+            $appHost,
+        ]);
+
+        $isAllowedHost = in_array($host, $allowedHosts, true)
+            || str_ends_with($host, '.rstjokronegoro.id')
+            || str_ends_with($host, '.purworejokab.go.id');
+
+        if (! in_array($scheme, ['https', 'http'], true) || ! $isAllowedHost) {
+            abort(403, 'Sumber dokumen PDF tidak diizinkan.');
+        }
+
+        // Siapkan Referer sumber (diperlukan oleh endpoint /flipbook/pdf/{id} agar tidak 403)
+        $origin = $scheme.'://'.$host;
+        $referer = $origin.'/';
         if (preg_match('/\/flipbook\/pdf\/(\d+)/i', $url, $fm)) {
-            $referer = $origin . '/flipbook/baca/' . $fm[1];
+            $referer = $origin.'/flipbook/baca/'.$fm[1];
         }
 
         try {
-            $response = Http::timeout(60)
-                ->withoutVerifying()
+            $response = Http::connectTimeout(5)
+                ->timeout(30)
                 ->withHeaders([
                     'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
                     'Referer' => $referer,
@@ -261,18 +285,21 @@ class PublicMediaController extends Controller
                 ])
                 ->get($url);
 
-            if (!$response->successful()) {
-                abort(502, 'Gagal mengambil dokumen PDF dari server sumber (HTTP ' . $response->status() . ').');
+            if (! $response->successful()) {
+                abort(502, 'Gagal mengambil dokumen PDF dari server sumber (HTTP '.$response->status().').');
             }
 
             $body = $response->body();
-            if ($body !== '' && str_starts_with(ltrim($body), '%PDF')) {
-                @file_put_contents($cacheFile, $body);
+            $maxBytes = 25 * 1024 * 1024; // 25 MB
+            if ($body === '' || strlen($body) > $maxBytes || ! str_starts_with(ltrim($body), '%PDF')) {
+                abort(502, 'Respons sumber bukan dokumen PDF yang valid.');
             }
+
+            @file_put_contents($cacheFile, $body);
 
             return response($body, 200, [
                 'Content-Type' => 'application/pdf',
-                'Content-Disposition' => $disposition . '; filename="' . $safeName . '"',
+                'Content-Disposition' => $disposition.'; filename="'.$safeName.'"',
                 'Cache-Control' => 'public, max-age=3600',
             ]);
         } catch (\Throwable $e) {

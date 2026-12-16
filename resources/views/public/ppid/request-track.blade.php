@@ -298,11 +298,8 @@
                                     @if ($ticket->voice_recording)
                                         <div class="sm:col-span-2">
                                             <p class="text-sm text-slate-500">Rekaman Suara Permohonan</p>
-                                            <div class="mt-2 rounded-xl border border-slate-200 bg-white p-4">
-                                                <audio controls preload="metadata" class="w-full">
-                                                    <source src="{{ asset('storage/' . $ticket->voice_recording) }}">
-                                                    Browser Anda tidak mendukung pemutaran audio.
-                                                </audio>
+                                            <div class="mt-2 rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-sm text-teal-900">
+                                                Rekaman suara telah diterima dan disimpan secara privat untuk verifikasi petugas PPID.
                                             </div>
                                         </div>
                                     @endif
@@ -465,11 +462,8 @@
                                     @if ($objection->voice_recording)
                                         <div class="sm:col-span-2">
                                             <p class="text-sm text-slate-500">Rekaman Suara Keberatan</p>
-                                            <div class="mt-2 rounded-xl border border-slate-200 bg-white p-4">
-                                                <audio controls preload="metadata" class="w-full">
-                                                    <source src="{{ asset('storage/' . $objection->voice_recording) }}">
-                                                    Browser Anda tidak mendukung pemutaran audio.
-                                                </audio>
+                                            <div class="mt-2 rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-sm text-teal-900">
+                                                Rekaman suara keberatan telah diterima dan disimpan secara privat untuk verifikasi petugas PPID.
                                             </div>
                                         </div>
                                     @endif

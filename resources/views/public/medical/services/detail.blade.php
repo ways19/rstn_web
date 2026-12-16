@@ -186,11 +186,11 @@
 
             $panoramaItems = collect($rawPanoramas)->values()->map(function ($item, $idx) {
                 $src = trim((string) ($item['src'] ?? ''));
+
                 $isEmbed = str_contains($src, 'google.com/maps/embed')
                     || str_contains($src, 'kuula.co')
                     || str_contains($src, 'matterport.com')
                     || str_contains($src, 'panoraven.com')
-                    || str_contains($src, 'travvir.com')
                     || str_contains($src, '<iframe');
 
                 if (! $isEmbed && $src !== '' && ! str_starts_with($src, 'http://') && ! str_starts_with($src, 'https://')) {
@@ -577,6 +577,17 @@
                     get activePano() {
                         return this.panoramas[this.activePanoIndex] || null;
                     },
+                    activate360Tab() {
+                        this.activeMediaTab = '360';
+                        this.$nextTick(() => {
+                            if (this.activePano?.is_embed) return;
+                            if (!this.viewer) {
+                                this.initViewer();
+                            } else if (typeof this.viewer.resize === 'function') {
+                                this.viewer.resize();
+                            }
+                        });
+                    },
                     destroyViewer() {
                         if (this.panTimer) {
                             clearInterval(this.panTimer);
@@ -624,21 +635,22 @@
 
                             let haov = 360;
                             let vaov = 180;
-                            let hfov = 95;
-                            let minHfov = 50;
-                            let maxHfov = 115;
+                            let hfov = 75;
+                            let minHfov = 40;
+                            let maxHfov = 100;
                             let minPitch = -85;
                             let maxPitch = 85;
                             let minYaw = -180;
                             let maxYaw = 180;
+                            let pitch = 0;
 
                             if (!this.isFullSphere) {
                                 if (ratio > 2.18) {
                                     vaov = 56;
                                     haov = Math.min(350, Math.round(vaov * ratio));
-                                    hfov = 68;
-                                    minHfov = 40;
-                                    maxHfov = 78;
+                                    hfov = 62;
+                                    minHfov = 35;
+                                    maxHfov = 72;
                                     minPitch = -14;
                                     maxPitch = 14;
                                     this.yawLimit = Math.max(20, (haov / 2) - (hfov / 2) - 4);
@@ -647,9 +659,9 @@
                                 } else {
                                     haov = 130;
                                     vaov = Math.round(haov / Math.max(1.2, ratio));
-                                    hfov = 70;
-                                    minHfov = 45;
-                                    maxHfov = 80;
+                                    hfov = 65;
+                                    minHfov = 40;
+                                    maxHfov = 75;
                                     minPitch = -12;
                                     maxPitch = 12;
                                     this.yawLimit = 25;
@@ -666,6 +678,8 @@
                                 compass: false,
                                 showControls: false,
                                 mouseZoom: true,
+                                friction: 0.08,
+                                pitch: pitch,
                                 hfov: hfov,
                                 minHfov: minHfov,
                                 maxHfov: maxHfov,
@@ -743,7 +757,7 @@
                         if (this.viewer) this.viewer.toggleFullscreen();
                     }
                 }"
-                x-init="if (activeMediaTab === '360') initViewer()"
+                x-init="if (activeMediaTab === '360' && activePano && !activePano.is_embed) initViewer()"
                 @mousedown="isDragging = true"
                 @mouseup.window="isDragging = false"
                 @touchstart.passive="isDragging = true"
@@ -778,7 +792,7 @@
                             </button>
                             <button
                                 type="button"
-                                @click="activeMediaTab = '360'; $nextTick(() => { if (!viewer) { initViewer(); } else if (typeof viewer.resize === 'function') { viewer.resize(); } })"
+                                @click="activate360Tab()"
                                 :class="activeMediaTab === '360' ? 'bg-white text-[#007b83] shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'"
                                 class="px-3.5 py-1.5 rounded-lg transition cursor-pointer flex items-center gap-1.5"
                             >
@@ -848,7 +862,7 @@
                 @if($has360)
                     <div x-show="activeMediaTab === '360'" {{ $displayGallery->isNotEmpty() ? 'x-cloak' : '' }} class="w-full space-y-3">
                         <div class="relative rounded-2xl overflow-hidden bg-slate-900 h-80 sm:h-96 lg:h-[420px] border border-slate-200 shadow-md">
-                            {{-- Embed 360° (Google Maps, Kuula, Matterport, iframe) --}}
+                            {{-- Embed 360° (Google Maps, Kuula, Matterport, iframe, dsb.) --}}
                             <template x-if="activePano && activePano.is_embed">
                                 <div class="w-full h-full">
                                     <template x-if="activePano.is_iframe_html">

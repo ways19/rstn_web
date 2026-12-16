@@ -90,8 +90,8 @@ class RbacPermissionsTest extends TestCase
         $this->actingAs($menusUser)
             ->get(route('admin.menus.index'))
             ->assertOk()
-            ->assertSee('Menu Navigasi Website Publik')
-            ->assertDontSee('Menu Sidebar Admin');
+            ->assertSee('Pengelolaan Menu Navigasi')
+            ->assertSee('Menu Web Publik');
         $this->actingAs($menusUser)->get(route('admin.settings.index'))->assertForbidden();
 
         $usersUser = $this->userWithPermissions(['manage_users']);

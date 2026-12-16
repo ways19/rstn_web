@@ -132,13 +132,13 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         @foreach($relatedOffers as $rel)
-                            <div class="bg-white rounded-2xl p-3 border border-slate-200/90 shadow-xs hover:shadow-lg transition flex flex-col justify-between group">
+                            <div class="relative bg-white rounded-2xl p-3 border border-slate-200/90 shadow-xs hover:shadow-lg transition flex flex-col justify-between group cursor-pointer">
                                 <div>
                                     <a href="{{ route('offers.show', $rel->slug) }}" class="block overflow-hidden rounded-xl bg-slate-100 aspect-square">
                                         <img src="{{ $rel->image_url }}" alt="{{ $rel->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                                     </a>
                                     <h4 class="font-bold text-xs text-slate-900 mt-2.5 group-hover:text-[#007b83] transition line-clamp-2 leading-snug">
-                                        <a href="{{ route('offers.show', $rel->slug) }}">{{ $rel->title }}</a>
+                                        <a href="{{ route('offers.show', $rel->slug) }}" class="after:absolute after:inset-0">{{ $rel->title }}</a>
                                     </h4>
                                 </div>
                                 <div class="pt-2">

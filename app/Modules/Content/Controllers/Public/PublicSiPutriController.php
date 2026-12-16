@@ -170,7 +170,7 @@ class PublicSiPutriController extends Controller
         }
 
         if ($search !== '') {
-            $like = '%' . $search . '%';
+            $like = '%'.$search.'%';
             $query->where(function ($q) use ($like) {
                 $q->where('title', 'like', $like)
                     ->orWhere('document_number', 'like', $like)
@@ -211,11 +211,17 @@ class PublicSiPutriController extends Controller
 
             return response()->file($fullPath, [
                 'Content-Type' => $mime,
-                'Content-Disposition' => 'inline; filename="' . Str::slug($archive->title) . '.pdf"',
+                'Content-Disposition' => 'inline; filename="'.Str::slug($archive->title).'.pdf"',
             ]);
         }
 
         if ($archive->embed_preview_url) {
+            abort_unless(
+                $this->isAllowedExternalUrl($archive->embed_preview_url),
+                403,
+                'Domain pratinjau dokumen tidak diizinkan.'
+            );
+
             return redirect()->away($archive->embed_preview_url);
         }
 
@@ -230,16 +236,45 @@ class PublicSiPutriController extends Controller
 
         if ($archive->hasLocalFile()) {
             $ext = pathinfo($archive->file_path, PATHINFO_EXTENSION) ?: 'pdf';
-            $downloadName = Str::slug($archive->title) . '.' . $ext;
+            $downloadName = Str::slug($archive->title).'.'.$ext;
 
             return Storage::disk('public')->download($archive->file_path, $downloadName);
         }
 
         if ($archive->direct_download_url) {
+            abort_unless(
+                $this->isAllowedExternalUrl($archive->direct_download_url),
+                403,
+                'Domain unduhan dokumen tidak diizinkan.'
+            );
+
             return redirect()->away($archive->direct_download_url);
         }
 
         abort(404, 'Dokumen arsip tidak tersedia.');
+    }
+
+    private function isAllowedExternalUrl(string $url): bool
+    {
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        if (! in_array($scheme, ['https', 'http'], true) || $host === '') {
+            return false;
+        }
+
+        $appHost = strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST));
+        $allowedHosts = array_filter([
+            'drive.google.com',
+            'docs.google.com',
+            'rsutjokronegoro.purworejokab.go.id',
+            'rstjokronegoro.id',
+            $appHost,
+        ]);
+
+        return in_array($host, $allowedHosts, true)
+            || str_ends_with($host, '.rstjokronegoro.id')
+            || str_ends_with($host, '.purworejokab.go.id');
     }
 
     private function resolveArsiparisWhatsappUrl(): string
@@ -251,12 +286,12 @@ class PublicSiPutriController extends Controller
 
         $digits = preg_replace('/\D+/', '', $rawNumber) ?: '628112521118';
         if (str_starts_with($digits, '0')) {
-            $digits = '62' . substr($digits, 1);
+            $digits = '62'.substr($digits, 1);
         }
 
         $defaultMessage = 'Halo Arsiparis RSUD R.A.A. Tjokronegoro, saya ingin berkonsultasi terkait dokumen arsip di SI PUTRI.';
         $message = trim((string) Setting::get('siputri_whatsapp_message', $defaultMessage)) ?: $defaultMessage;
 
-        return 'https://wa.me/' . $digits . '?text=' . rawurlencode($message);
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($message);
     }
 }

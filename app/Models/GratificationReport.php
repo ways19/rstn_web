@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class GratificationReport extends Model
 {
@@ -43,9 +44,9 @@ class GratificationReport extends Model
 
     public static function generateTicketNumber(): string
     {
-        $prefix = 'UPG-' . now()->format('Ymd') . '-';
+        $prefix = 'UPG-'.now()->format('Ymd').'-';
         do {
-            $ticket = $prefix . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+            $ticket = $prefix.Str::upper(Str::random(24));
         } while (self::where('ticket_number', $ticket)->exists());
 
         return $ticket;

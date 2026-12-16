@@ -17,7 +17,7 @@ class AdminGratificationReportController extends Controller
         $query = GratificationReport::query();
 
         if ($search !== '') {
-            $like = '%' . $search . '%';
+            $like = '%'.$search.'%';
             $query->where(function ($q) use ($like) {
                 $q->where('ticket_number', 'like', $like)
                     ->orWhere('recipient_name', 'like', $like)
@@ -71,6 +71,7 @@ class AdminGratificationReportController extends Controller
     public function destroy(GratificationReport $gratificationReport)
     {
         if ($gratificationReport->attachment_path) {
+            Storage::disk('local')->delete($gratificationReport->attachment_path);
             Storage::disk('public')->delete($gratificationReport->attachment_path);
         }
 
@@ -83,11 +84,11 @@ class AdminGratificationReportController extends Controller
 
     public function previewAttachment(GratificationReport $gratificationReport)
     {
-        abort_unless($gratificationReport->attachment_path, 404);
-        $disk = Storage::disk('public');
-        abort_unless($disk->exists($gratificationReport->attachment_path), 404);
+        $path = $gratificationReport->attachment_path;
+        $disk = $this->resolveAttachmentDisk($path);
+        abort_if($disk === null, 404);
 
-        $fullPath = $disk->path($gratificationReport->attachment_path);
+        $fullPath = Storage::disk($disk)->path($path);
 
         return response()->file($fullPath, [
             'Content-Disposition' => 'inline',
@@ -97,10 +98,27 @@ class AdminGratificationReportController extends Controller
 
     public function downloadAttachment(GratificationReport $gratificationReport)
     {
-        abort_unless($gratificationReport->attachment_path, 404);
-        $disk = Storage::disk('public');
-        abort_unless($disk->exists($gratificationReport->attachment_path), 404);
+        $path = $gratificationReport->attachment_path;
+        $disk = $this->resolveAttachmentDisk($path);
+        abort_if($disk === null, 404);
 
-        return $disk->download($gratificationReport->attachment_path);
+        return Storage::disk($disk)->download($path);
+    }
+
+    private function resolveAttachmentDisk(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        if (Storage::disk('local')->exists($path)) {
+            return 'local';
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return 'public';
+        }
+
+        return null;
     }
 }

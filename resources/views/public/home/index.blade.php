@@ -672,7 +672,7 @@
                         $itemTitle = is_array($item) ? ($item['title'] ?? '') : $item->title;
                         $itemSlug = is_array($item) ? ($item['slug'] ?? '') : $item->slug;
                     @endphp
-                    <article class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 border border-slate-200/90 dark:border-slate-700/80 flex flex-col justify-between group">
+                    <article class="relative bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 border border-slate-200/90 dark:border-slate-700/80 flex flex-col justify-between group cursor-pointer">
                         <div class="flex flex-col flex-grow">
                             <!-- Thumbnail Gambar dengan soft gradient overlay -->
                             <a href="{{ route('news.detail', $itemSlug) }}" class="relative h-44 sm:h-48 overflow-hidden bg-slate-100 dark:bg-slate-700 block shrink-0">
@@ -687,7 +687,7 @@
                             <!-- Konten Judul & Tanggal -->
                             <div class="p-4 sm:p-5 flex flex-col justify-between flex-grow">
                                 <h3 class="text-sm font-bold text-slate-800 dark:text-white leading-snug group-hover:text-[#007b83] dark:group-hover:text-teal-400 transition line-clamp-3">
-                                    <a href="{{ route('news.detail', $itemSlug) }}">
+                                    <a href="{{ route('news.detail', $itemSlug) }}" class="after:absolute after:inset-0">
                                         {{ $itemTitle }}
                                     </a>
                                 </h3>
@@ -735,7 +735,7 @@
                         $itemTitle = is_array($item) ? ($item['title'] ?? '') : $item->title;
                         $itemSlug = is_array($item) ? ($item['slug'] ?? '') : $item->slug;
                     @endphp
-                    <article class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 border border-slate-200/90 dark:border-slate-700/80 flex flex-col justify-between group">
+                    <article class="relative bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 border border-slate-200/90 dark:border-slate-700/80 flex flex-col justify-between group cursor-pointer">
                         <div class="flex flex-col flex-grow">
                             <!-- Thumbnail Gambar dengan soft gradient overlay -->
                             <a href="{{ route('news.detail', $itemSlug) }}" class="relative h-44 sm:h-48 overflow-hidden bg-slate-100 dark:bg-slate-700 block shrink-0">
@@ -750,7 +750,7 @@
                             <!-- Konten Judul & Tanggal -->
                             <div class="p-4 sm:p-5 flex flex-col justify-between flex-grow">
                                 <h3 class="text-sm font-bold text-slate-800 dark:text-white leading-snug group-hover:text-[#007b83] dark:group-hover:text-teal-400 transition line-clamp-3">
-                                    <a href="{{ route('news.detail', $itemSlug) }}">
+                                    <a href="{{ route('news.detail', $itemSlug) }}" class="after:absolute after:inset-0">
                                         {{ $itemTitle }}
                                     </a>
                                 </h3>

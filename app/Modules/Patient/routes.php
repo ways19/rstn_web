@@ -17,12 +17,12 @@ use Illuminate\Support\Facades\Route;
 
 // Public Routes
 Route::get('/pendaftaran-online', [PublicPatientController::class, 'registration'])->name('registration');
-Route::post('/pendaftaran-online', [PublicPatientController::class, 'storeRegistration'])->name('registration.store');
+Route::post('/pendaftaran-online', [PublicPatientController::class, 'storeRegistration'])->middleware('throttle:10,1')->name('registration.store');
 Route::get('/kontak', [PublicPatientController::class, 'contact'])->name('contact');
-Route::post('/kontak', [PublicPatientController::class, 'storeComplaint'])->name('complaint.store');
+Route::post('/kontak', [PublicPatientController::class, 'storeComplaint'])->middleware('throttle:10,1')->name('complaint.store');
 Route::get('/hubungi', [PublicPatientController::class, 'contact'])->name('tanya-admin');
-Route::post('/hubungi', [PublicPatientController::class, 'storeInquiry'])->name('tanya-admin.store');
-Route::get('/hubungi/captcha', [PublicPatientController::class, 'captchaImage'])->name('tanya-admin.captcha');
+Route::post('/hubungi', [PublicPatientController::class, 'storeInquiry'])->middleware('throttle:10,1')->name('tanya-admin.store');
+Route::get('/hubungi/captcha', [PublicPatientController::class, 'captchaImage'])->middleware('throttle:30,1')->name('tanya-admin.captcha');
 
 // Admin CMS Routes
 Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {

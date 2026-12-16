@@ -12,7 +12,9 @@ use Illuminate\Support\Facades\Log;
 class BedService
 {
     public const SIMRS_API_URL = 'https://apirstjokro.purworejokab.go.id/gos2_plus/web/rsudapi/publik/infott';
+
     public const CACHE_KEY = 'simrs_bed_availability_data';
+
     public const CACHE_TTL_SECONDS = 180; // 3 menit
 
     public function __construct(
@@ -33,7 +35,6 @@ class BedService
             try {
                 $response = Http::timeout(12)
                     ->connectTimeout(5)
-                    ->withoutVerifying()
                     ->acceptJson()
                     ->get(self::SIMRS_API_URL);
 
@@ -45,6 +46,7 @@ class BedService
                         $processed = $this->processSimrsBedItems($items);
                         // Simpan snapshot cadangan terakhir jika sewaktu-waktu server SIMRS offline
                         Cache::forever('simrs_bed_availability_backup', $processed);
+
                         return $processed;
                     }
                 }
@@ -54,7 +56,7 @@ class BedService
                     'body' => substr($response->body(), 0, 300),
                 ]);
             } catch (\Throwable $e) {
-                Log::error('SIMRS Bed API connection error: ' . $e->getMessage());
+                Log::error('SIMRS Bed API connection error: '.$e->getMessage());
             }
 
             // Fallback jika API gagal: gunakan data snapshot cadangan terakhir
@@ -62,11 +64,66 @@ class BedService
             if (! empty($backup)) {
                 $backup['is_fallback'] = true;
                 $backup['error_message'] = 'Menampilkan salinan data terakhir karena koneksi ke server SIMRS sedang sibuk.';
+
                 return $backup;
+            }
+
+            $localSnapshot = $this->getLocalBedAvailability();
+            if ($localSnapshot !== null) {
+                return $localSnapshot;
             }
 
             return $this->getEmptyOrFallbackStructure();
         });
+    }
+
+    /**
+     * Use CMS-maintained bed figures when SIMRS and its cached snapshot are unavailable.
+     *
+     * @return array{
+     *     beds: list<array{id: int, ruangan: string, kelas: string, kosong: int, available: int, isi: int, occupied: int, dipesan: int, reserved: int, total: int, occupancy_percent: int, is_available: bool, status_label: string, status_badge: string}>,
+     *     summary: array{total_kapasitas: int, total_kosong: int, total_isi: int, total_dipesan: int, total_ruangan: int, tingkat_okupansi: int},
+     *     classes: list<string>,
+     *     last_updated: string,
+     *     is_live: bool,
+     *     is_fallback: bool,
+     *     source: string,
+     *     error_message: string
+     * }|null
+     */
+    protected function getLocalBedAvailability(): ?array
+    {
+        $localBeds = $this->bedRepository->getOrdered();
+
+        if ($localBeds->isEmpty()) {
+            return null;
+        }
+
+        $rawItems = $localBeds->map(function (Bed $bed): array {
+            $total = max(0, (int) $bed->total);
+            $available = min($total, max(0, (int) $bed->available));
+            $occupied = min($total - $available, max(0, (int) $bed->occupied));
+
+            return [
+                'ruangan' => trim((string) $bed->class_name) ?: 'Ruang Perawatan',
+                'kelas' => trim((string) $bed->class_name) ?: 'Umum',
+                'kosong' => $available,
+                'dipesan' => max(0, $total - $available - $occupied),
+                'isi' => $occupied,
+            ];
+        })->all();
+        $snapshot = $this->processSimrsBedItems($rawItems);
+        $lastUpdated = $localBeds->max('updated_at');
+
+        $snapshot['last_updated'] = $lastUpdated
+                ? $lastUpdated->format('d M Y, H:i').' WIB'
+                : now()->format('d M Y, H:i').' WIB';
+        $snapshot['is_live'] = false;
+        $snapshot['is_fallback'] = true;
+        $snapshot['source'] = 'Data lokal CMS';
+        $snapshot['error_message'] = 'Data SIMRS belum dapat dijangkau; data CMS lokal ditampilkan.';
+
+        return $snapshot;
     }
 
     /**
@@ -113,7 +170,7 @@ class BedService
                 'total' => $total,
                 'occupancy_percent' => $occupancyPercent,
                 'is_available' => $kosong > 0,
-                'status_label' => $kosong > 0 ? 'Tersedia (' . $kosong . ' Bed)' : 'Penuh',
+                'status_label' => $kosong > 0 ? 'Tersedia ('.$kosong.' Bed)' : 'Penuh',
                 'status_badge' => $kosong > 0 ? 'emerald' : 'rose',
             ];
         }
@@ -133,7 +190,7 @@ class BedService
                 'tingkat_okupansi' => $overallOccupancy,
             ],
             'classes' => array_keys($classesSet),
-            'last_updated' => now()->format('d M Y, H:i') . ' WIB',
+            'last_updated' => now()->format('d M Y, H:i').' WIB',
             'is_live' => true,
             'is_fallback' => false,
             'source' => 'SIMRS GOS2 RSUD R.A.A. Tjokronegoro',
@@ -156,7 +213,7 @@ class BedService
                 'tingkat_okupansi' => 0,
             ],
             'classes' => [],
-            'last_updated' => now()->format('d M Y, H:i') . ' WIB',
+            'last_updated' => now()->format('d M Y, H:i').' WIB',
             'is_live' => false,
             'is_fallback' => true,
             'source' => 'SIMRS GOS2 RSUD R.A.A. Tjokronegoro',

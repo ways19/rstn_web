@@ -6,6 +6,7 @@ use App\Models\Complaint;
 use App\Modules\Patient\Contracts\ComplaintRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 class ComplaintService
 {
@@ -40,7 +41,7 @@ class ComplaintService
 
     public function createComplaint(array $data): Complaint
     {
-        $ticketNumber = 'TKT-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -6));
+        $ticketNumber = 'TKT-'.now()->format('Ymd').'-'.Str::upper(Str::random(16));
 
         /** @var Complaint $complaint */
         $complaint = $this->complaintRepository->create(array_merge($data, [

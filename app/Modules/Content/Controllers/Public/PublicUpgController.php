@@ -149,7 +149,7 @@ class PublicUpgController extends Controller
 
         $attachmentPath = null;
         if ($request->boolean('has_attachment') && $request->hasFile('attachment_file')) {
-            $attachmentPath = $request->file('attachment_file')->store('gratification-reports', 'public');
+            $attachmentPath = $request->file('attachment_file')->store('gratification-reports', 'local');
         }
 
         $report = GratificationReport::create([

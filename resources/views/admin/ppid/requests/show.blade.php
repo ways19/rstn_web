@@ -289,7 +289,7 @@
 
                 <audio controls class="w-full">
                     <source
-                        src="{{ asset('storage/' . $request->voice_recording) }}"
+                        src="{{ route('admin.ppid.requests.voice', $request) }}"
                         type="audio/webm"
                     >
 

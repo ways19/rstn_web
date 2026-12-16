@@ -39,14 +39,21 @@ class AdminPpidRequestController extends Controller
     ) {
         $path = $ppidInformationRequest->identity_file;
 
+        $disk = null;
+        if ($path && Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        } elseif ($path && Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        }
+
         abort_if(
-            !$path || !Storage::disk('public')->exists($path),
+            $disk === null,
             404,
             'Dokumen identitas tidak ditemukan.'
         );
 
-        $filePath = Storage::disk('public')->path($path);
-        $mimeType = Storage::disk('public')->mimeType($path);
+        $filePath = Storage::disk($disk)->path($path);
+        $mimeType = Storage::disk($disk)->mimeType($path);
 
         abort_unless(
             in_array($mimeType, [
@@ -71,7 +78,7 @@ class AdminPpidRequestController extends Controller
         $imageSize = getimagesize($filePath);
 
         abort_if(
-            !$imageSize,
+            ! $imageSize,
             422,
             'Dokumen gambar tidak dapat dibaca.'
         );
@@ -129,7 +136,29 @@ class AdminPpidRequestController extends Controller
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
-   
+
+    /**
+     * Putar rekaman suara permohonan informasi dari disk privat (mitigasi H2).
+     */
+    public function streamVoiceRecording(PpidInformationRequest $ppidInformationRequest)
+    {
+        $path = $ppidInformationRequest->voice_recording;
+        $disk = null;
+
+        if ($path && Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        } elseif ($path && Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        }
+
+        abort_if($disk === null, 404, 'Rekaman suara tidak ditemukan.');
+
+        return response()->file(Storage::disk($disk)->path($path), [
+            'Content-Type' => Storage::disk($disk)->mimeType($path) ?: 'audio/webm',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function update(
         Request $request,
         PpidInformationRequest $ppidInformationRequest

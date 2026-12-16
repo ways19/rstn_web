@@ -21,44 +21,61 @@
     <section class="pt-6 sm:pt-8 pb-14 sm:pb-20 bg-slate-50/70">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
 
-            {{-- 2. FORM PENCARIAN TIKET --}}
+            {{-- 2. FORM PENCARIAN TIKET (VERIFIKASI 2 FAKTOR) --}}
             <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs space-y-4">
-                <form method="GET" action="{{ route('aduan.lacak') }}" class="space-y-3">
-                    <label for="ticket-input" class="block text-xs sm:text-sm font-bold text-slate-800">
-                        Masukkan Nomor Tiket Anda:
-                    </label>
-
-                    <div class="flex flex-col sm:flex-row items-stretch gap-3">
-                        <div class="relative flex-1">
-                            <input 
-                                type="text" 
+                <form method="POST" action="{{ route('aduan.lacak.search') }}" class="space-y-3">
+                    @csrf
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-5">
+                            <label for="ticket-input" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">
+                                Nomor Tiket Laporan
+                            </label>
+                            <input
+                                type="text"
                                 id="ticket-input"
-                                name="ticket" 
-                                value="{{ request('ticket', request('q', '')) }}"
-                                placeholder="CONTOH: TKT-20260806-3AF2B9"
+                                name="ticket"
+                                value="{{ old('ticket', $ticket ?? '') }}"
+                                placeholder="CONTOH: WBS-20261214-..."
                                 required
-                                class="w-full px-4 py-3 sm:py-3.5 bg-slate-50/60 border border-slate-300/80 rounded-xl text-sm font-mono uppercase font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83] focus:border-[#007b83] focus:bg-white transition shadow-2xs"
+                                class="w-full px-4 py-3 bg-slate-50/60 border border-slate-300/80 rounded-xl text-sm font-mono uppercase font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83] focus:border-[#007b83] focus:bg-white transition shadow-2xs"
                             >
-                            @if(request('ticket') || request('q'))
-                                <a href="{{ route('aduan.lacak') }}" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold p-1" title="Reset">
+                        </div>
+
+                        <div class="md:col-span-4">
+                            <label for="verification-input" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">
+                                Email atau 4 Digit Terakhir No. HP
+                            </label>
+                            <input
+                                type="text"
+                                id="verification-input"
+                                name="verification"
+                                value="{{ old('verification', $verification ?? '') }}"
+                                placeholder="email@anda.com atau 4 digit terakhir HP"
+                                required
+                                class="w-full px-4 py-3 bg-slate-50/60 border border-slate-300/80 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83] focus:border-[#007b83] focus:bg-white transition shadow-2xs"
+                            >
+                        </div>
+
+                        <div class="md:col-span-3 flex gap-2">
+                            <button
+                                type="submit"
+                                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#007b83] hover:bg-[#00656c] text-white font-bold text-xs sm:text-sm shadow-xs hover:shadow transition duration-150 cursor-pointer select-none"
+                            >
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                                <span>Lacak Tiket</span>
+                            </button>
+                            @if(!empty($ticket))
+                                <a href="{{ route('aduan.lacak') }}" class="inline-flex items-center justify-center px-3.5 py-3 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 text-xs font-bold" title="Reset">
                                     ✕
                                 </a>
                             @endif
                         </div>
-
-                        <button 
-                            type="submit"
-                            class="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-[#007b83] hover:bg-[#00656c] text-white font-bold text-xs sm:text-sm shadow-xs hover:shadow transition duration-150 cursor-pointer shrink-0 select-none"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                            </svg>
-                            <span>Lacak Tiket</span>
-                        </button>
                     </div>
 
                     <p class="text-[11.5px] sm:text-xs text-slate-500 font-medium">
-                        Nomor tiket didapatkan setelah Anda sukses mengirimkan formulir aduan (Umum, WBS, maupun Konflik Kepentingan).
+                        Demi keamanan pelapor, pelacakan memerlukan <strong>Nomor Tiket</strong> beserta <strong>Email atau 4 digit terakhir No. HP</strong> yang Anda daftarkan saat melapor.
                     </p>
                 </form>
             </div>

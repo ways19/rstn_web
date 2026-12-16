@@ -27,6 +27,7 @@ use App\Modules\Content\Services\VisitingRulesDataService;
 use App\Modules\Ppid\Services\PpidDutiesDataService;
 use App\Modules\Ppid\Services\PpidProfileDataService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 
 class AdminPageController extends Controller
@@ -47,8 +48,29 @@ class AdminPageController extends Controller
             abort_unless($request->user()?->can('manage_pages'), 403);
         }
 
-        $pages = $this->pageService->getAll()
-            ->reject(fn ($page) => $page->slug === 'tarif-rawat-inap')
+        $search = trim((string) $request->query('search', ''));
+        $category = trim((string) $request->query('category', ''));
+        $allPages = $this->pageService->getAll()
+            ->reject(fn ($page) => $page->slug === 'tarif-rawat-inap');
+        $categories = $allPages->pluck('category')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+        $searchTerm = mb_strtolower($search);
+
+        $sortedPages = $allPages
+            ->filter(function (Page $page) use ($category, $search, $searchTerm): bool {
+                if ($category !== '' && $page->category !== $category) {
+                    return false;
+                }
+
+                if ($search !== '' && ! str_contains(mb_strtolower($page->title.' '.$page->slug), $searchTerm)) {
+                    return false;
+                }
+
+                return true;
+            })
             ->sortBy(function ($page) {
                 $category = strtolower(trim((string) $page->category));
                 $categoryRank = match ($category) {
@@ -105,6 +127,19 @@ class AdminPageController extends Controller
             })
             ->values();
 
+        $perPage = 15;
+        $currentPage = max(1, $request->integer('page', 1));
+        $pages = new LengthAwarePaginator(
+            $sortedPages->forPage($currentPage, $perPage)->values(),
+            $sortedPages->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
+
         $documents = $this->documentService->getAll()
             ->sortBy([
                 ['category', 'asc'],
@@ -145,7 +180,7 @@ class AdminPageController extends Controller
 
         return view(
             'admin.content.pages.index',
-            compact('pages', 'documents', 'sections', 'ppidInfoPages')
+            compact('pages', 'documents', 'sections', 'ppidInfoPages', 'categories', 'category', 'search')
         );
     }
 

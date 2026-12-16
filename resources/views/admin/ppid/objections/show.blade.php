@@ -163,7 +163,7 @@
 
                         <audio controls class="w-full">
                             <source
-                                src="{{ asset('storage/' . $objection->voice_recording) }}"
+                                src="{{ route('admin.ppid.objections.voice', $objection) }}"
                                 type="audio/webm"
                             >
                             Browser tidak mendukung pemutar audio.

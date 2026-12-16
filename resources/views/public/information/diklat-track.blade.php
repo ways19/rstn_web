@@ -45,33 +45,59 @@
                     </p>
                 </div>
 
-                <form method="GET" action="{{ route('information.diklat.track') }}" class="mt-6">
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <div class="relative flex-1">
-                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
+                <form method="POST" action="{{ route('information.diklat.track.search') }}" class="mt-6 space-y-3">
+                    @csrf
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-5">
+                            <label for="diklat-nomor" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Nomor Pendaftaran
+                            </label>
+                            <div class="relative">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                                    <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                </div>
+                                <input
+                                    id="diklat-nomor"
+                                    type="text"
+                                    name="nomor"
+                                    value="{{ old('nomor', $ticketNumber ?? '') }}"
+                                    placeholder="Contoh: DKL-20261111-2ISPBQ"
+                                    required
+                                    class="w-full rounded-2xl border border-slate-300 bg-white pl-11 pr-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-4 focus:ring-teal-600/10 uppercase"
+                                >
                             </div>
+                        </div>
+                        <div class="md:col-span-4">
+                            <label for="diklat-verification" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Email atau 4 Digit Terakhir No. HP
+                            </label>
                             <input
+                                id="diklat-verification"
                                 type="text"
-                                name="nomor"
-                                value="{{ request('nomor', $ticketNumber ?? '') }}"
-                                placeholder="Contoh: DKL-20261111-2ISPBQ"
+                                name="verification"
+                                value="{{ old('verification', $verification ?? '') }}"
+                                placeholder="email@anda.com atau 4 digit terakhir HP"
                                 required
-                                class="w-full rounded-2xl border border-slate-300 bg-white pl-11 pr-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-4 focus:ring-teal-600/10 uppercase"
+                                class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-4 focus:ring-teal-600/10"
                             >
                         </div>
-                        <button
-                            type="submit"
-                            class="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#007b83] px-7 py-3.5 text-sm font-bold text-white shadow transition hover:bg-[#005b64] active:scale-98 shrink-0"
-                        >
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                            </svg>
-                            <span>Lacak Status</span>
-                        </button>
+                        <div class="md:col-span-3">
+                            <button
+                                type="submit"
+                                class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#007b83] px-7 py-3.5 text-sm font-bold text-white shadow transition hover:bg-[#005b64] active:scale-98"
+                            >
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                                <span>Lacak Status</span>
+                            </button>
+                        </div>
                     </div>
+                    <p class="text-xs text-slate-500">
+                        Demi keamanan data pendaftar, masukkan <strong>Nomor Pendaftaran</strong> beserta <strong>Email atau 4 digit terakhir No. HP</strong> yang digunakan saat mendaftar.
+                    </p>
                 </form>
             </div>
 
@@ -321,7 +347,7 @@
                         {{-- TOMBOL AKSI: UNDUH BUKTI PENDAFTARAN (PDF) --}}
                         <div class="p-6 sm:p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                             <a
-                                href="{{ route('information.diklat.registration.proof', $registration->registration_number) }}"
+                                href="{{ route('information.diklat.registration.proof', $registration->access_token) }}"
                                 download="Bukti-Pendaftaran-{{ $registration->registration_number }}.pdf"
                                 class="inline-flex w-full sm:w-auto items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#007b83] hover:bg-[#005b64] text-white text-xs sm:text-sm font-bold shadow transition active:scale-98"
                             >

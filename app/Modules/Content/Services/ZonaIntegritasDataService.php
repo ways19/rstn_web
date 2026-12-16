@@ -110,7 +110,7 @@ class ZonaIntegritasDataService
         $usedKeys = [];
 
         foreach ((array) ($input['documents'] ?? []) as $idx => $row) {
-            if (!is_array($row)) {
+            if (! is_array($row)) {
                 continue;
             }
 
@@ -119,11 +119,11 @@ class ZonaIntegritasDataService
                 continue;
             }
 
-            $key = Str::slug(trim((string) ($row['key'] ?? '')) ?: $title) ?: ('dokumen-' . ($idx + 1));
+            $key = Str::slug(trim((string) ($row['key'] ?? '')) ?: $title) ?: ('dokumen-'.($idx + 1));
             $baseKey = $key;
             $n = 2;
             while (in_array($key, $usedKeys, true)) {
-                $key = $baseKey . '-' . $n++;
+                $key = $baseKey.'-'.$n++;
             }
             $usedKeys[] = $key;
 
@@ -135,26 +135,29 @@ class ZonaIntegritasDataService
 
             if ($request) {
                 $pdf = $request->file("zi_files.$idx.document_file");
-                if ($pdf instanceof UploadedFile && $pdf->isValid() && strtolower($pdf->getClientOriginalExtension()) === 'pdf') {
-                    $documentUrl = '/storage/' . $pdf->storeAs(
+                if ($pdf instanceof UploadedFile && $pdf->isValid()
+                    && $pdf->getMimeType() === 'application/pdf'
+                    && $pdf->extension() === 'pdf') {
+                    $documentUrl = '/storage/'.$pdf->storeAs(
                         'uploads/zona-integritas/docs',
-                        Str::slug($title) . '-' . time() . '.pdf',
+                        Str::slug($title).'-'.time().'.pdf',
                         'public'
                     );
                 }
 
                 $img = $request->file("zi_files.$idx.image_file");
+                $imgExt = $img instanceof UploadedFile && $img->isValid() ? strtolower((string) $img->extension()) : '';
                 if ($img instanceof UploadedFile && $img->isValid()
-                    && in_array(strtolower($img->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                    && in_array($imgExt, ['jpg', 'jpeg', 'png', 'webp'], true)) {
                     $image = $img->storeAs(
                         'uploads/zona-integritas',
-                        Str::slug($title) . '-' . time() . '.' . strtolower($img->getClientOriginalExtension()),
+                        Str::slug($title).'-'.time().'.'.$imgExt,
                         'public'
                     );
                 }
             }
 
-            if (!empty($row['remove_image'])) {
+            if (! empty($row['remove_image'])) {
                 $image = '';
             }
 
@@ -198,7 +201,7 @@ class ZonaIntegritasDataService
                 $download = "https://drive.google.com/uc?export=download&id={$driveId}";
                 $open = "https://drive.google.com/file/d/{$driveId}/view";
             } else {
-                $absolute = preg_match('#^https?://#i', $url) ? $url : url('/' . ltrim($url, '/'));
+                $absolute = preg_match('#^https?://#i', $url) ? $url : url('/'.ltrim($url, '/'));
                 $preview = $absolute;
                 $download = $absolute;
                 $open = $absolute;
@@ -215,13 +218,13 @@ class ZonaIntegritasDataService
                 if (str_starts_with($clean, 'storage/')) {
                     $clean = substr($clean, 8);
                 }
-                $imageUrl = Storage::disk('public')->exists($clean) ? asset('storage/' . $clean) : null;
+                $imageUrl = Storage::disk('public')->exists($clean) ? asset('storage/'.$clean) : null;
             }
         }
 
         $actionUrl = trim((string) ($doc['action_url'] ?? ''));
-        if ($actionUrl !== '' && !preg_match('#^https?://#i', $actionUrl)) {
-            $actionUrl = url('/' . ltrim($actionUrl, '/'));
+        if ($actionUrl !== '' && ! preg_match('#^https?://#i', $actionUrl)) {
+            $actionUrl = url('/'.ltrim($actionUrl, '/'));
         }
 
         return [
@@ -243,7 +246,7 @@ class ZonaIntegritasDataService
 
     public static function extractDriveFileId(?string $url): ?string
     {
-        if (!$url) {
+        if (! $url) {
             return null;
         }
         if (preg_match('/(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([a-zA-Z0-9_-]+)/i', $url, $m)) {

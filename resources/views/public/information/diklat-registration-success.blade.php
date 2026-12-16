@@ -139,7 +139,7 @@
             {{-- TOMBOL BESAR BUAT UNDUH BUKTI PENDAFTARAN PDF --}}
             <div class="text-center my-8">
                 <a
-                    href="{{ route('information.diklat.registration.proof', $registration->registration_number) }}"
+                    href="{{ route('information.diklat.registration.proof', $registration->access_token) }}"
                     download="Bukti-Pendaftaran-{{ $registration->registration_number }}.pdf"
                     class="inline-flex w-full sm:w-auto items-center justify-center gap-3 rounded-2xl bg-[#007b83] px-8 py-4.5 text-base sm:text-lg font-bold text-white shadow-xl shadow-teal-700/25 transition hover:bg-[#005b64] hover:shadow-2xl active:scale-98"
                 >

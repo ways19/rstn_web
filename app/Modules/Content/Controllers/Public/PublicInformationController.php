@@ -616,7 +616,7 @@ class PublicInformationController extends Controller
             $attachmentPath = $request->file('attachment')->store('conflict-of-interest-attachments', 'local');
         }
 
-        $ticketNumber = 'COI-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
+        $ticketNumber = 'COI-'.now()->format('Ymd').'-'.Str::upper(Str::random(24));
 
         $isAnonymous = $request->boolean('is_anonymous');
         $reporterName = $isAnonymous ? 'Anonim (Dirahasiakan)' : $validated['reporter_name'];
@@ -666,7 +666,7 @@ class PublicInformationController extends Controller
             $attachmentPath = $request->file('attachment')->store('wbs-attachments', 'local');
         }
 
-        $ticketNumber = 'WBS-'.date('Ymd').'-'.strtoupper(substr(uniqid(), -4));
+        $ticketNumber = 'WBS-'.now()->format('Ymd').'-'.Str::upper(Str::random(24));
 
         $isAnonymous = $request->boolean('is_anonymous');
         $reporterName = $isAnonymous ? 'Anonim (Dirahasiakan)' : ($validated['reporter_name'] ?? 'Anonim');
@@ -697,11 +697,13 @@ class PublicInformationController extends Controller
      */
     public function trackComplaint(Request $request)
     {
-        $ticket = trim($request->query('ticket', $request->query('q', '')));
+        $ticket = trim((string) $request->input('ticket', ''));
+        $verification = trim((string) $request->input('verification', ''));
         $searchResult = null;
-        $hasSearched = ! empty($ticket);
+        $hasSearched = $request->isMethod('post') && $ticket !== '';
+        $verificationMissing = $hasSearched && $verification === '';
 
-        if ($hasSearched) {
+        if ($hasSearched && ! $verificationMissing) {
             $upperTicket = strtoupper($ticket);
 
             // 1. Cari di Pengaduan Layanan Umum
@@ -709,7 +711,7 @@ class PublicInformationController extends Controller
                 ->orWhere('ticket_number', $upperTicket)
                 ->first();
 
-            if ($complaint) {
+            if ($complaint && $this->matchesReporterContact($verification, [$complaint->email, $complaint->phone])) {
                 $status = $complaint->status;
                 $step = match ($status) {
                     'selesai' => 3,
@@ -741,10 +743,10 @@ class PublicInformationController extends Controller
                     'reply' => $complaint->reply,
                     'reply_title' => 'Tanggapan Resmi Tim Humas & Pengaduan RSUD R.A.A. Tjokronegoro',
                     'reply_by' => 'Tim Humas RSUD',
-                    'attachment_url' => $complaint->attachment_url,
-                    'attachment_filename' => $complaint->attachment_filename,
-                    'is_image' => $complaint->isAttachmentImage(),
-                    'is_pdf' => $complaint->isAttachmentPdf(),
+                    'attachment_url' => null,
+                    'attachment_filename' => null,
+                    'is_image' => false,
+                    'is_pdf' => false,
                 ];
             }
 
@@ -754,7 +756,7 @@ class PublicInformationController extends Controller
                     ->orWhere('ticket_number', $upperTicket)
                     ->first();
 
-                if ($wbs) {
+                if ($wbs && $this->matchesReporterContact($verification, [$wbs->reporter_contact])) {
                     $status = $wbs->status;
                     $step = match ($status) {
                         'selesai', 'ditolak' => 3,
@@ -769,8 +771,8 @@ class PublicInformationController extends Controller
                         'created_at' => $wbs->created_at,
                         'updated_at' => $wbs->updated_at,
                         'category' => $wbs->category,
-                        'subject' => 'Dugaan Pelanggaran: '.$wbs->category,
-                        'content' => $wbs->chronology,
+                        'subject' => 'Laporan WBS: '.$wbs->category,
+                        'content' => 'Detail kronologi dan bukti lampiran dirahasiakan demi keamanan pelapor (UU PDP & Perlindungan Whistleblower).',
                         'status' => $status,
                         'step' => $step,
                         'status_label' => match ($status) {
@@ -789,8 +791,8 @@ class PublicInformationController extends Controller
                         'reply' => $wbs->spi_notes,
                         'reply_title' => 'Hasil Penelaahan & Rekomendasi Satuan Pemeriksa Internal (SPI)',
                         'reply_by' => 'SPI RSUD R.A.A. Tjokronegoro',
-                        'attachment_url' => $wbs->attachment_path ? asset('storage/'.ltrim($wbs->attachment_path, '/')) : null,
-                        'attachment_filename' => $wbs->attachment_path ? basename($wbs->attachment_path) : null,
+                        'attachment_url' => null,
+                        'attachment_filename' => null,
                         'is_image' => false,
                         'is_pdf' => false,
                     ];
@@ -803,7 +805,7 @@ class PublicInformationController extends Controller
                     ->orWhere('ticket_number', $upperTicket)
                     ->first();
 
-                if ($coi) {
+                if ($coi && $this->matchesReporterContact($verification, [$coi->reporter_email, $coi->reporter_phone])) {
                     $status = $coi->status;
                     $step = match ($status) {
                         'selesai', 'ditolak' => 3,
@@ -819,7 +821,7 @@ class PublicInformationController extends Controller
                         'updated_at' => $coi->updated_at,
                         'category' => $coi->category,
                         'subject' => ucfirst($coi->report_type).': '.$coi->category,
-                        'content' => $coi->chronology,
+                        'content' => 'Detail kronologi dan bukti lampiran dirahasiakan demi keamanan pelapor.',
                         'status' => $status,
                         'step' => $step,
                         'status_label' => match ($status) {
@@ -838,8 +840,8 @@ class PublicInformationController extends Controller
                         'reply' => $coi->spi_notes,
                         'reply_title' => 'Catatan & Penanganan Satuan Pemeriksa Internal (SPI)',
                         'reply_by' => 'SPI RSUD R.A.A. Tjokronegoro',
-                        'attachment_url' => $coi->attachment_path ? asset('storage/'.ltrim($coi->attachment_path, '/')) : null,
-                        'attachment_filename' => $coi->attachment_path ? basename($coi->attachment_path) : null,
+                        'attachment_url' => null,
+                        'attachment_filename' => null,
                         'is_image' => false,
                         'is_pdf' => false,
                     ];
@@ -852,15 +854,13 @@ class PublicInformationController extends Controller
                     ->orWhere('ticket_number', $upperTicket)
                     ->first();
 
-                if ($upg) {
+                if ($upg && $this->matchesReporterContact($verification, [$upg->recipient_nik_nip])) {
                     $status = $upg->status;
                     $step = match ($status) {
                         'selesai', 'ditolak' => 3,
                         'ditindaklanjuti', 'verifikasi' => 2,
                         default => 1,
                     };
-
-                    $ext = $upg->attachment_path ? strtolower(pathinfo($upg->attachment_path, PATHINFO_EXTENSION)) : '';
 
                     $searchResult = [
                         'type' => 'UPG',
@@ -870,7 +870,7 @@ class PublicInformationController extends Controller
                         'updated_at' => $upg->handled_at ?: $upg->updated_at,
                         'category' => $upg->gratification_type,
                         'subject' => 'Laporan Gratifikasi: '.$upg->gratification_type,
-                        'content' => $upg->chronology,
+                        'content' => 'Detail kronologi dan bukti lampiran dirahasiakan dan diproses secara tertutup oleh Tim UPG.',
                         'status' => $status,
                         'step' => $step,
                         'status_label' => match ($status) {
@@ -889,10 +889,10 @@ class PublicInformationController extends Controller
                         'reply' => $upg->admin_notes,
                         'reply_title' => 'Catatan & Tindak Lanjut Tim Unit Pengendalian Gratifikasi (UPG)',
                         'reply_by' => 'Tim UPG RSUD R.A.A. Tjokronegoro',
-                        'attachment_url' => $upg->attachment_path ? asset('storage/'.ltrim($upg->attachment_path, '/')) : null,
-                        'attachment_filename' => $upg->attachment_path ? basename($upg->attachment_path) : null,
-                        'is_image' => in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true),
-                        'is_pdf' => $ext === 'pdf',
+                        'attachment_url' => null,
+                        'attachment_filename' => null,
+                        'is_image' => false,
+                        'is_pdf' => false,
                     ];
                 }
             }
@@ -925,17 +925,16 @@ class PublicInformationController extends Controller
             ]);
         }
 
-        // 2. WBS
+        // 2. WBS (jangan ekspos nomor tiket utuh ataupun kronologi ke daftar publik)
         $wbsReports = WhistleblowingReport::latest()->take(30)->get();
         foreach ($wbsReports as $w) {
-            $maskedTicket = preg_replace('/([A-Za-z0-9]{4,6})$/', '******', $w->ticket_number);
+            $maskedTicket = preg_replace('/([A-Za-z0-9]{4,})$/', '******', (string) $w->ticket_number);
             $publicList->push([
                 'id' => 'wbs_'.$w->id,
-                'full_ticket' => $w->ticket_number,
                 'ticket_number' => $maskedTicket,
                 'type' => 'WBS',
                 'type_color' => 'rose',
-                'content' => Str::limit($w->chronology, 80),
+                'content' => 'Laporan WBS — '.$w->category.' (Detail dirahasiakan)',
                 'status' => match ($w->status) {
                     'selesai' => 'Selesai',
                     'ditindaklanjuti', 'verifikasi' => 'Diproses',
@@ -947,17 +946,16 @@ class PublicInformationController extends Controller
             ]);
         }
 
-        // 3. COI
+        // 3. COI (jangan ekspos nomor tiket utuh ataupun kronologi ke daftar publik)
         $coiReports = ConflictOfInterest::latest()->take(30)->get();
         foreach ($coiReports as $co) {
-            $maskedTicket = preg_replace('/([A-Za-z0-9]{4,6})$/', '******', $co->ticket_number);
+            $maskedTicket = preg_replace('/([A-Za-z0-9]{4,})$/', '******', (string) $co->ticket_number);
             $publicList->push([
                 'id' => 'coi_'.$co->id,
-                'full_ticket' => $co->ticket_number,
                 'ticket_number' => $maskedTicket,
                 'type' => 'Konflik',
                 'type_color' => 'amber',
-                'content' => Str::limit($co->chronology, 80),
+                'content' => 'Benturan Kepentingan — '.$co->category.' (Detail dirahasiakan)',
                 'status' => match ($co->status) {
                     'selesai' => 'Selesai',
                     'ditindaklanjuti', 'verifikasi' => 'Diproses',
@@ -989,9 +987,44 @@ class PublicInformationController extends Controller
 
         return view('public.aduan.lacak', [
             'ticket' => $ticket,
+            'verification' => $verification,
+            'verificationMissing' => $verificationMissing,
             'searchResult' => $searchResult,
             'hasSearched' => $hasSearched,
             'reports' => $paginatedReports,
         ]);
+    }
+
+    /**
+     * Verifikasi faktor kedua pelacakan tiket: cocokkan email atau 4 digit terakhir nomor HP/kontak pelapor.
+     *
+     * @param  array<int, string|null>  $contacts
+     */
+    private function matchesReporterContact(string $input, array $contacts): bool
+    {
+        $normalizedInput = strtolower(trim($input));
+        $inputDigits = preg_replace('/\D+/', '', $normalizedInput) ?? '';
+
+        if ($normalizedInput === '') {
+            return false;
+        }
+
+        foreach ($contacts as $contact) {
+            $clean = strtolower(trim((string) $contact));
+            if ($clean === '') {
+                continue;
+            }
+
+            if ($clean === $normalizedInput) {
+                return true;
+            }
+
+            $contactDigits = preg_replace('/\D+/', '', $clean) ?? '';
+            if (strlen($inputDigits) === 4 && strlen($contactDigits) >= 4 && str_ends_with($contactDigits, $inputDigits)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

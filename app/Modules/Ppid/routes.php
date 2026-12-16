@@ -1,12 +1,8 @@
 <?php
 
+use App\Modules\Content\Controllers\Public\PublicInformationController;
 use App\Modules\Ppid\Controllers\PublicPpidController;
 use Illuminate\Support\Facades\Route;
-use App\Modules\Content\Controllers\Public\PublicInformationController;
-use App\Modules\Content\Controllers\Public\DiklatRegistrationController;
-
-
-
 
 Route::prefix('ppid')->name('ppid.')->group(function () {
 
@@ -17,11 +13,11 @@ Route::prefix('ppid')->name('ppid.')->group(function () {
     Route::get('/profil/tugas-fungsi', [PublicPpidController::class, 'profileDuties'])->name('profile.duties');
     Route::get('/profil/maklumat', [PublicPpidController::class, 'profileStatement'])->name('profile.statement');
     Route::get(
-    '/cek-tiket-keberatan',
-    [PublicPpidController::class, 'checkObjectionTicket']
-)->name('objection.check-ticket');
+        '/cek-tiket-keberatan',
+        [PublicPpidController::class, 'checkObjectionTicket']
+    )->middleware('throttle:15,1')->name('objection.check-ticket');
 
-   // Informasi Publik
+    // Informasi Publik
     Route::get('/informasi', function () {
         return redirect()->route('ppid.information.periodic');
     })->name('information');
@@ -43,6 +39,7 @@ Route::prefix('ppid')->name('ppid.')->group(function () {
         ->name('request.information');
 
     Route::post('/permohonan/permintaan', [PublicPpidController::class, 'submitInformationRequest'])
+        ->middleware('throttle:10,1')
         ->name('request.information.submit');
 
     Route::get('/permohonan/berhasil/{ticketNumber}', [PublicPpidController::class, 'requestSuccess'])
@@ -52,9 +49,11 @@ Route::prefix('ppid')->name('ppid.')->group(function () {
         ->name('request.objection');
 
     Route::post('/permohonan/keberatan', [PublicPpidController::class, 'submitObjection'])
+        ->middleware('throttle:10,1')
         ->name('request.objection.submit');
 
     Route::get('/permohonan/lacak', [PublicPpidController::class, 'requestTrack'])
+        ->middleware('throttle:15,1')
         ->name('request.track');
 
     Route::get('/permohonan/statistik', [PublicPpidController::class, 'requestStatistics'])
@@ -62,57 +61,35 @@ Route::prefix('ppid')->name('ppid.')->group(function () {
 });
 
 // Pendidikan & Pelatihan (Diklat)
-    Route::prefix('informasi')->name('information.')->group(function () {
+Route::prefix('informasi')->name('information.')->group(function () {
 
-        // Profil Diklat
-        Route::get('/diklat', [PublicInformationController::class, 'training'])
-            ->name('training');
-        
-        // Detail pelatihan tanpa pendaftaran
-        Route::get(
-            '/diklat/detail/{program}',
-            [PublicInformationController::class, 'trainingDetail']
-        )->name('information.diklat.detail');
+    // Profil Diklat
+    Route::get('/diklat', [PublicInformationController::class, 'training'])
+        ->name('training');
 
-        // Submenu Diklat
-        Route::get('/pendidikan-pelatihan', [PublicInformationController::class, 'education'])
-            ->name('education');
+    // Detail pelatihan tanpa pendaftaran
+    Route::get(
+        '/diklat/detail/{program}',
+        [PublicInformationController::class, 'trainingDetail']
+    )->name('information.diklat.detail');
 
-        // Unduh Pedoman / Berkas Diklat
-        Route::get(
-            '/pendidikan-pelatihan/pedoman/{guideline}/unduh',
-            [PublicInformationController::class, 'downloadGuideline']
-        )->name('diklat.guideline.download');
+    // Submenu Diklat
+    Route::get('/pendidikan-pelatihan', [PublicInformationController::class, 'education'])
+        ->name('education');
 
-        // Pendaftaran Online Diklat
-        Route::get(
-            '/pendidikan-pelatihan/daftar/{program}',
-            [DiklatRegistrationController::class, 'create']
-        )->name('diklat.registration.create');
+    // Unduh Pedoman / Berkas Diklat
+    Route::get(
+        '/pendidikan-pelatihan/pedoman/{guideline}/unduh',
+        [PublicInformationController::class, 'downloadGuideline']
+    )->name('diklat.guideline.download');
 
-        Route::post(
-            '/pendidikan-pelatihan/daftar/{program}',
-            [DiklatRegistrationController::class, 'store']
-        )->name('diklat.registration.store');
+    Route::get('/fasilitas', [PublicInformationController::class, 'facilities'])
+        ->name('facilities');
 
-        Route::get(
-            '/pendidikan-pelatihan/berhasil/{registrationNumber}',
-            [DiklatRegistrationController::class, 'success']
-        )->name('diklat.registration.success');
+    Route::get('/akreditasi', [PublicInformationController::class, 'accreditation'])
+        ->name('accreditation');
 
-        Route::get(
-            '/pendidikan-pelatihan/status/{token}',
-            [DiklatRegistrationController::class, 'statusByToken']
-        )->name('diklat.registration.status');
+    Route::get('/dokumentasi', [PublicInformationController::class, 'documentation'])
+        ->name('documentation');
 
-        Route::get('/fasilitas', [PublicInformationController::class, 'facilities'])
-            ->name('facilities');
-
-        Route::get('/akreditasi', [PublicInformationController::class, 'accreditation'])
-            ->name('accreditation');
-
-        Route::get('/dokumentasi', [PublicInformationController::class, 'documentation'])
-            ->name('documentation');
-
-    });
-    
+});

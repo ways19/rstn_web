@@ -8,9 +8,9 @@ use App\Models\DiklatRegistration;
 use App\Modules\Content\Services\DiklatRegistrationPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Storage;
 
 class DiklatRegistrationController extends Controller
 {
@@ -39,7 +39,7 @@ class DiklatRegistrationController extends Controller
     {
         abort_unless($program->is_active, 404);
 
-        if (!$program->requires_registration) {
+        if (! $program->requires_registration) {
             return redirect()
                 ->route('information.diklat.detail', $program->id)
                 ->with(
@@ -49,11 +49,11 @@ class DiklatRegistrationController extends Controller
         }
 
         $category = strtolower(trim($program->category ?? ''));
-        $isEducation = !in_array($category, ['pelatihan', 'orientasi']);
+        $isEducation = ! in_array($category, ['pelatihan', 'orientasi']);
 
         if (
-            !in_array($program->status, ['dibuka', 'terbatas']) ||
-            (!$isEducation && $program->remaining_quota <= 0)
+            ! in_array($program->status, ['dibuka', 'terbatas']) ||
+            (! $isEducation && $program->remaining_quota <= 0)
         ) {
             return redirect()
                 ->route('information.education')
@@ -76,7 +76,7 @@ class DiklatRegistrationController extends Controller
     {
         abort_unless($program->is_active, 404);
 
-        if (!$program->requires_registration) {
+        if (! $program->requires_registration) {
             return redirect()
                 ->route('information.diklat.detail', $program->id)
                 ->with(
@@ -86,7 +86,7 @@ class DiklatRegistrationController extends Controller
         }
 
         $category = strtolower(trim($program->category ?? ''));
-        $isEducation = !in_array($category, ['pelatihan', 'orientasi']);
+        $isEducation = ! in_array($category, ['pelatihan', 'orientasi']);
 
         // Validasi dasar yang digunakan semua kategori.
         $rules = [
@@ -107,7 +107,7 @@ class DiklatRegistrationController extends Controller
             'study_program.required' => 'Program studi wajib diisi.',
             'education_level.required' => 'Jenjang pendidikan wajib dipilih.',
             'education_level.in' => 'Jenjang pendidikan yang dipilih tidak valid.',
-            
+
             'practice_start_date.required' => 'Tanggal mulai wajib diisi.',
             'practice_end_date.required' => 'Tanggal selesai wajib diisi.',
             'practice_end_date.after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
@@ -216,7 +216,7 @@ class DiklatRegistrationController extends Controller
         }
 
         // Bukti pembayaran wajib untuk pelatihan berbayar.
-        $requiresPayment = !$isEducation && (bool) $program->is_paid;
+        $requiresPayment = ! $isEducation && (bool) $program->is_paid;
 
         if ($requiresPayment) {
             $rules['payment_proof'] = [
@@ -248,7 +248,7 @@ class DiklatRegistrationController extends Controller
         if ($activeRegistration) {
             return redirect()->route(
                 'information.diklat.registration.success',
-                ['registrationNumber' => $activeRegistration->registration_number]
+                ['registrationNumber' => $activeRegistration->access_token]
             )->with(
                 'info',
                 'Kamu sudah memiliki pendaftaran aktif untuk program ini. Berikut tanda terima bukti pengajuan Anda.'
@@ -284,15 +284,15 @@ class DiklatRegistrationController extends Controller
 
                 $category = strtolower(trim($lockedProgram->category ?? ''));
 
-                $lockedIsEducation = !in_array(
+                $lockedIsEducation = ! in_array(
                     $category,
                     ['pelatihan', 'orientasi']
                 );
 
                 if (
-                    !$lockedProgram->is_active ||
-                    !in_array($lockedProgram->status, ['dibuka', 'terbatas']) ||
-                    (!$lockedIsEducation && $lockedProgram->remaining_quota <= 0)
+                    ! $lockedProgram->is_active ||
+                    ! in_array($lockedProgram->status, ['dibuka', 'terbatas']) ||
+                    (! $lockedIsEducation && $lockedProgram->remaining_quota <= 0)
                 ) {
                     throw ValidationException::withMessages([
                         'program' => 'Pendaftaran program ini sudah ditutup atau kuotanya penuh.',
@@ -300,8 +300,8 @@ class DiklatRegistrationController extends Controller
                 }
 
                 do {
-                    $number = 'DKL-' . now()->format('Ymd') . '-'
-                        . Str::upper(Str::random(6));
+                    $number = 'DKL-'.now()->format('Ymd').'-'
+                        .Str::upper(Str::random(6));
                 } while (
                     DiklatRegistration::where('registration_number', $number)->exists()
                 );
@@ -376,18 +376,18 @@ class DiklatRegistrationController extends Controller
                             $idPhotoPaths[] = $photo->store('diklat/id-photos', 'local');
                         }
                     }
-                    if (!empty($idPhotoPaths)) {
+                    if (! empty($idPhotoPaths)) {
                         $data['id_photo_path'] = count($idPhotoPaths) > 1
                             ? json_encode($idPhotoPaths)
                             : $idPhotoPaths[0];
                     }
                 }
 
-                if ($requiresPayment && !$lockedIsEducation && $lockedProgram->is_paid) {
+                if ($requiresPayment && ! $lockedIsEducation && $lockedProgram->is_paid) {
                     $paymentProofPath = $request->file('payment_proof')
                         ->store('diklat/payment-proofs', 'local');
 
-                    if (!$paymentProofPath) {
+                    if (! $paymentProofPath) {
                         throw new \RuntimeException(
                             'Gagal menyimpan bukti pembayaran.'
                         );
@@ -403,32 +403,47 @@ class DiklatRegistrationController extends Controller
             });
         } catch (\Throwable $e) {
             $disk = Storage::disk('local');
-            if ($applicationLetterPath) $disk->delete($applicationLetterPath);
-            if ($participantListPath) $disk->delete($participantListPath);
-            if ($insuranceProofPath) $disk->delete($insuranceProofPath);
-            foreach ($idPhotoPaths as $photoPath) {
-                if ($photoPath) $disk->delete($photoPath);
+            if ($applicationLetterPath) {
+                $disk->delete($applicationLetterPath);
             }
-            if ($strFilePath) $disk->delete($strFilePath);
-            if ($assignmentLetterPath) $disk->delete($assignmentLetterPath);
-            if ($paymentProofPath) $disk->delete($paymentProofPath);
+            if ($participantListPath) {
+                $disk->delete($participantListPath);
+            }
+            if ($insuranceProofPath) {
+                $disk->delete($insuranceProofPath);
+            }
+            foreach ($idPhotoPaths as $photoPath) {
+                if ($photoPath) {
+                    $disk->delete($photoPath);
+                }
+            }
+            if ($strFilePath) {
+                $disk->delete($strFilePath);
+            }
+            if ($assignmentLetterPath) {
+                $disk->delete($assignmentLetterPath);
+            }
+            if ($paymentProofPath) {
+                $disk->delete($paymentProofPath);
+            }
 
             throw $e;
         }
 
         return redirect()->route(
             'information.diklat.registration.success',
-            ['registrationNumber' => $registration->registration_number]
+            ['registrationNumber' => $registration->access_token]
         )->with('success', 'Pendaftaran program Diklat berhasil dikirim!');
     }
 
     /**
      * Halaman konfirmasi pengajuan berhasil (Tanda Terima & Unduh Bukti PDF).
+     * Wajib menggunakan access_token acak 64 karakter (mitigasi H5).
      */
     public function success(string $registrationNumber)
     {
         $registration = DiklatRegistration::with('program')
-            ->where('registration_number', $registrationNumber)
+            ->where('access_token', $registrationNumber)
             ->firstOrFail();
 
         return view(
@@ -439,45 +454,91 @@ class DiklatRegistrationController extends Controller
 
     /**
      * Unduh / cetak lembar bukti pendaftaran resmi berformat PDF.
+     * Wajib menggunakan access_token acak 64 karakter (mitigasi H5).
      */
     public function downloadProof(string $registrationNumber, DiklatRegistrationPdfService $pdfService)
     {
         $registration = DiklatRegistration::with('program')
-            ->where('registration_number', $registrationNumber)
-            ->orWhere('access_token', $registrationNumber)
+            ->where('access_token', $registrationNumber)
             ->firstOrFail();
 
         $pdfContent = $pdfService->generate($registration);
-        $filename = 'Bukti-Pendaftaran-' . $registration->registration_number . '.pdf';
+        $filename = 'Bukti-Pendaftaran-'.$registration->registration_number.'.pdf';
 
         return response($pdfContent, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'Content-Length' => strlen($pdfContent),
         ]);
     }
 
     /**
      * Halaman Lacak Pendaftaran Diklat Publik (Pencarian Tiket & Timeline Status).
+     * Wajib POST dengan verifikasi 2 faktor (Nomor Pendaftaran + Email/4 digit terakhir HP)
+     * atau menggunakan access_token 64 karakter (mitigasi H5 & L2).
      */
     public function track(Request $request)
     {
-        $ticketNumber = trim($request->input('nomor', $request->input('ticket_number', '')));
+        $ticketNumber = trim((string) $request->input('nomor', $request->input('ticket_number', '')));
+        $verification = trim((string) $request->input('verification', ''));
         $registration = null;
-        $searched = false;
+        $searched = $request->isMethod('post') && $ticketNumber !== '';
 
-        if (!empty($ticketNumber)) {
-            $searched = true;
-            $registration = DiklatRegistration::with('program')
-                ->where('registration_number', $ticketNumber)
-                ->orWhere('access_token', $ticketNumber)
+        if ($searched) {
+            $byToken = DiklatRegistration::with('program')
+                ->where('access_token', $ticketNumber)
                 ->first();
+
+            if ($byToken) {
+                $registration = $byToken;
+            } elseif ($verification !== '') {
+                $candidate = DiklatRegistration::with('program')
+                    ->where('registration_number', strtoupper($ticketNumber))
+                    ->first();
+
+                if ($candidate && $this->matchesApplicantContact($verification, [$candidate->email, $candidate->phone])) {
+                    $registration = $candidate;
+                }
+            }
         }
 
         return view(
             'public.information.diklat-track',
-            compact('ticketNumber', 'registration', 'searched')
+            compact('ticketNumber', 'verification', 'registration', 'searched')
         );
+    }
+
+    /**
+     * Verifikasi faktor kedua pelacakan Diklat: cocokkan email atau 4 digit terakhir nomor HP.
+     *
+     * @param  array<int, string|null>  $contacts
+     */
+    private function matchesApplicantContact(string $input, array $contacts): bool
+    {
+        $normalizedInput = strtolower(trim($input));
+        $inputDigits = preg_replace('/\D+/', '', $normalizedInput) ?? '';
+
+        if ($normalizedInput === '') {
+            return false;
+        }
+
+        foreach ($contacts as $contact) {
+            $clean = strtolower(trim((string) $contact));
+            if ($clean === '') {
+                continue;
+            }
+
+            if ($clean === $normalizedInput) {
+                return true;
+            }
+
+            $contactDigits = preg_replace('/\D+/', '', $clean) ?? '';
+            if (strlen($inputDigits) === 4 && strlen($contactDigits) >= 4 && str_ends_with($contactDigits, $inputDigits)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -488,9 +549,10 @@ class DiklatRegistrationController extends Controller
         $registration = DiklatRegistration::where('access_token', $token)->first();
         if ($registration) {
             return redirect()->route('information.diklat.registration.success', [
-                'registrationNumber' => $registration->registration_number
+                'registrationNumber' => $registration->access_token,
             ]);
         }
+
         return redirect()->route('information.diklat.track', ['nomor' => $token]);
     }
 
@@ -511,21 +573,21 @@ class DiklatRegistrationController extends Controller
         }
 
         // Jangan menimpa tanggal konfirmasi yang sudah tersimpan.
-        if (!$registration->completion_confirmed_at) {
+        if (! $registration->completion_confirmed_at) {
             $registration->completion_confirmed_at = now();
             $registration->save();
         }
 
         return redirect()
             ->route('information.diklat.registration.create', [
-                'program' => $registration->diklat_program_id
+                'program' => $registration->diklat_program_id,
             ])
             ->with(
                 'success',
                 'Penyelesaian program berhasil dikonfirmasi. Silakan mengisi formulir pendaftaran kembali.'
             );
     }
-    
+
     /**
      * Menampilkan halaman riwayat pendaftaran.
      */
@@ -558,7 +620,7 @@ class DiklatRegistrationController extends Controller
                         ?? 'Program Diklat',
                     'full_name' => $registration->full_name,
                     'status' => $registration->status,
-                    'completion_confirmed' => !is_null(
+                    'completion_confirmed' => ! is_null(
                         $registration->completion_confirmed_at
                     ),
                     'status_url' => route(
