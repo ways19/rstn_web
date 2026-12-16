@@ -66,7 +66,7 @@
             ================================================== --}}
             @if (filled(trim(strip_tags($page->content ?? ''))))
                 <div class="mb-6">
-                    {!! $page->content !!}
+                    {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
                 </div>
             @endif
 
@@ -83,52 +83,79 @@
                     </h2>
 
 
-                    {{-- FORM LACAK --}}
+                    {{-- FORM LACAK (POST + VERIFIKASI 2 FAKTOR) --}}
                     <form
-                        method="GET"
-                        action="{{ route('ppid.request.track') }}"
-                        class="mt-5"
+                        method="POST"
+                        action="{{ route('ppid.request.track.search') }}"
+                        class="mt-5 space-y-3"
                     >
-                        <div class="flex flex-col gap-3 md:flex-row">
-                            <div class="flex-1">
-                                <label for="ticket" class="sr-only">
-                                    Nomor Tiket
+                        @csrf
+                        <div class="grid grid-cols-1 gap-3 md:grid-cols-12 items-end">
+                            <div class="md:col-span-5">
+                                <label for="ticket" class="mb-1.5 block text-xs font-bold text-slate-700">
+                                    Nomor Tiket PPID
                                 </label>
 
                                 <input
                                     type="text"
                                     id="ticket"
                                     name="ticket"
-                                    value="{{ request('ticket') }}"
-                                    placeholder="Contoh: PPID-20261007-0001"
+                                    value="{{ old('ticket', $ticketNumber ?? '') }}"
+                                    placeholder="Contoh: PPID-20261007-XXXXXX"
                                     required
                                     maxlength="100"
+                                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 uppercase outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-2 focus:ring-[#007b83]/10"
+                                >
+                            </div>
+
+                            <div class="md:col-span-4">
+                                <label for="verification" class="mb-1.5 block text-xs font-bold text-slate-700">
+                                    Email atau 4 Digit Terakhir No. HP
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="verification"
+                                    name="verification"
+                                    value="{{ old('verification', $verification ?? '') }}"
+                                    placeholder="email@anda.com atau 4 digit terakhir HP"
+                                    required
+                                    maxlength="255"
                                     class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-2 focus:ring-[#007b83]/10"
                                 >
                             </div>
 
-                            <button
-                                type="submit"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#007b83] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#006b72]"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    class="h-5 w-5"
-                                    aria-hidden="true"
+                            <div class="md:col-span-3">
+                                <button
+                                    type="submit"
+                                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#007b83] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#006b72]"
                                 >
-                                    <circle cx="11" cy="11" r="7"/>
-                                    <path stroke-linecap="round" d="m20 20-4-4"/>
-                                </svg>
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        class="h-5 w-5"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="11" cy="11" r="7"/>
+                                        <path stroke-linecap="round" d="m20 20-4-4"/>
+                                    </svg>
 
-                                Lacak Tiket
-                            </button>
+                                    Lacak Tiket
+                                </button>
+                            </div>
                         </div>
 
+                        <p class="text-xs text-slate-500">
+                            Demi keamanan data pemohon, pelacakan memerlukan <strong>Nomor Tiket</strong> beserta <strong>Email atau 4 digit terakhir No. HP</strong> saat mengajukan permohonan.
+                        </p>
+
                         @error('ticket')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                        @error('verification')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
 

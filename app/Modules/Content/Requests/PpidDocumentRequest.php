@@ -9,7 +9,7 @@ class PpidDocumentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('manage_ppid_public_info') ?? false;
     }
 
     public function rules(): array

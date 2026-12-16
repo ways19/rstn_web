@@ -40,7 +40,7 @@
     <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3 pb-8">
 
         {{-- Konten utama dari CMS --}}
-        {!! $page->content !!}
+        {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
 
         
 {{-- DAFTAR SERTIFIKAT AKREDITASI --}}

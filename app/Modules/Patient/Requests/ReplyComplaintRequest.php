@@ -8,7 +8,7 @@ class ReplyComplaintRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('manage_complaints') ?? false;
     }
 
     public function rules(): array

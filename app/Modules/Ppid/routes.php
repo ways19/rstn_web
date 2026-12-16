@@ -56,6 +56,10 @@ Route::prefix('ppid')->name('ppid.')->group(function () {
         ->middleware('throttle:15,1')
         ->name('request.track');
 
+    Route::post('/permohonan/lacak', [PublicPpidController::class, 'requestTrack'])
+        ->middleware('throttle:10,1')
+        ->name('request.track.search');
+
     Route::get('/permohonan/statistik', [PublicPpidController::class, 'requestStatistics'])
         ->name('request.statistics');
 });

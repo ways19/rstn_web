@@ -8,7 +8,7 @@ class PostRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('manage_posts') ?? false;
     }
 
     public function rules(): array

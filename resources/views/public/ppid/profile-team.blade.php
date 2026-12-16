@@ -63,7 +63,7 @@
                 {{-- Konten Summernote --}}
                 @if (filled(trim(strip_tags($page->content ?? ''))))
                     <div class="p-6 sm:p-8 border-b border-slate-200">
-                        {!! $page->content !!}
+                        {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
                     </div>
                 @endif
 

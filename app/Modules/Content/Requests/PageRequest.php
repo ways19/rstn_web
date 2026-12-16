@@ -9,7 +9,8 @@ class PageRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return ($this->user()?->can('manage_pages') ?? false)
+            || ($this->user()?->can('manage_ppid_public_info') ?? false);
     }
 
     public function rules(): array
@@ -46,7 +47,6 @@ class PageRequest extends FormRequest
             'content' => ['required', 'string'],
 
             'file_attachment' => $fileRules,
-            
 
             'is_active' => ['nullable', 'boolean'],
         ];

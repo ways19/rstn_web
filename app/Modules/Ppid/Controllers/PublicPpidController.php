@@ -465,27 +465,34 @@ class PublicPpidController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        // Form pelacakan menggunakan parameter bernama "ticket".
-        $validated = $request->validate([
-            'ticket' => ['nullable', 'string', 'max:100'],
-        ]);
-
         $ticket = null;
         $objection = null;
-        $ticketNumber = strtoupper(trim($validated['ticket'] ?? ''));
-        $ticketSearched = $ticketNumber !== '';
+        $ticketNumber = '';
+        $verification = '';
+        $ticketSearched = false;
 
-        if ($ticketSearched) {
-            $ticket = PpidInformationRequest::where(
-                'ticket_number',
-                $ticketNumber
-            )->first();
+        if ($request->isMethod('post')) {
+            $validated = $request->validate([
+                'ticket' => ['required', 'string', 'max:100'],
+                'verification' => ['required', 'string', 'max:255'],
+            ], [
+                'ticket.required' => 'Nomor tiket wajib diisi.',
+                'verification.required' => 'Email atau 4 digit terakhir No. HP wajib diisi.',
+            ]);
 
-            if ($ticket) {
-                $objection = PpidObjection::where(
-                    'ticket_number',
-                    $ticket->ticket_number
-                )->latest()->first();
+            $ticketNumber = strtoupper(trim($validated['ticket']));
+            $verification = trim($validated['verification']);
+            $ticketSearched = $ticketNumber !== '';
+
+            if ($ticketSearched) {
+                $candidate = PpidInformationRequest::where('ticket_number', $ticketNumber)->first();
+
+                if ($candidate && $this->matchesApplicantContact($verification, [$candidate->email, $candidate->phone])) {
+                    $ticket = $candidate;
+                    $objection = PpidObjection::where('ticket_number', $ticket->ticket_number)
+                        ->latest()
+                        ->first();
+                }
             }
         }
 
@@ -493,8 +500,43 @@ class PublicPpidController extends Controller
             'page',
             'ticket',
             'objection',
-            'ticketSearched'
+            'ticketSearched',
+            'ticketNumber',
+            'verification'
         ));
+    }
+
+    /**
+     * Verifikasi faktor kedua pelacakan PPID: cocokkan email atau 4 digit terakhir nomor HP pemohon.
+     *
+     * @param  array<int, string|null>  $contacts
+     */
+    private function matchesApplicantContact(string $input, array $contacts): bool
+    {
+        $normalizedInput = strtolower(trim($input));
+        $inputDigits = preg_replace('/\D+/', '', $normalizedInput) ?? '';
+
+        if ($normalizedInput === '') {
+            return false;
+        }
+
+        foreach ($contacts as $contact) {
+            $clean = strtolower(trim((string) $contact));
+            if ($clean === '') {
+                continue;
+            }
+
+            if ($clean === $normalizedInput) {
+                return true;
+            }
+
+            $contactDigits = preg_replace('/\D+/', '', $clean) ?? '';
+            if (strlen($inputDigits) === 4 && strlen($contactDigits) >= 4 && str_ends_with($contactDigits, $inputDigits)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function requestStatistics(Request $request)

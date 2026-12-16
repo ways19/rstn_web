@@ -9,12 +9,20 @@ class CaptchaService
     /**
      * Generate a new captcha, store in session, and return image as base64 data URI.
      */
-    public function generate(): string
+    public function generate(string $sessionKey = self::SESSION_KEY): string
+    {
+        return 'data:image/png;base64,'.base64_encode($this->generatePngBinary($sessionKey));
+    }
+
+    /**
+     * Generate a new captcha, store in session, and return raw PNG binary bytes.
+     */
+    public function generatePngBinary(string $sessionKey = self::SESSION_KEY): string
     {
         $numbers = '1234567890';
         $uppers = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
         $lowers = 'abcdefghjkmnpqrstuvwxyz';
-        $all = $numbers . $uppers . $lowers;
+        $all = $numbers.$uppers.$lowers;
 
         // Ensure at least 1 digit, 1 uppercase, and 1 lowercase
         $chars = [
@@ -33,37 +41,39 @@ class CaptchaService
         $code = implode('', $chars);
 
         // Store exact case in session
-        session([self::SESSION_KEY => $code]);
+        session([$sessionKey => $code]);
 
-        return $this->createImage($code);
+        return $this->createImageBinary($code);
     }
 
     /**
-     * Validate the given captcha code against session (case-sensitive).
+     * Validate the given captcha code against session.
      */
-    public function validate(?string $input): bool
+    public function validate(?string $input, string $sessionKey = self::SESSION_KEY, bool $caseSensitive = true): bool
     {
         if (empty($input)) {
             return false;
         }
 
-        $sessionCode = session(self::SESSION_KEY);
-        if (!$sessionCode) {
+        $sessionCode = session($sessionKey);
+        if (! is_string($sessionCode) || $sessionCode === '') {
             return false;
         }
 
-        $isValid = hash_equals($sessionCode, trim($input));
+        $expected = $caseSensitive ? $sessionCode : strtolower($sessionCode);
+        $provided = $caseSensitive ? trim($input) : strtolower(trim($input));
+        $isValid = hash_equals($expected, $provided);
 
         // Invalidate captcha after verification to prevent replay attacks
-        session()->forget(self::SESSION_KEY);
+        session()->forget($sessionKey);
 
         return $isValid;
     }
 
     /**
-     * Create distorted PNG image for the captcha code.
+     * Create distorted PNG image binary for the captcha code.
      */
-    protected function createImage(string $text): string
+    protected function createImageBinary(string $text): string
     {
         $width = 180;
         $height = 46;
@@ -117,7 +127,7 @@ class CaptchaService
                 $x = 14 + ($i * 26) + random_int(-1, 1);
                 $y = 33 + random_int(-2, 2);
                 $color = $palette[array_rand($palette)];
-                imagettftext($image, $fontSize, $angle, (int)$x, (int)$y, $color, $ttfFont, $text[$i]);
+                imagettftext($image, $fontSize, $angle, (int) $x, (int) $y, $color, $ttfFont, $text[$i]);
             }
         } else {
             $charWidth = ($width - 24) / $len;
@@ -125,14 +135,14 @@ class CaptchaService
                 $color = $palette[array_rand($palette)];
                 $y = random_int(12, 17);
                 $x = 14 + ($i * $charWidth) + random_int(-2, 2);
-                imagechar($image, 5, (int)$x, (int)$y, $text[$i], $color);
+                imagechar($image, 5, (int) $x, (int) $y, $text[$i], $color);
             }
         }
 
         // Anti-OCR wave line
         $waveColor = imagecolorallocate($image, 100, 116, 139);
         for ($x = 0; $x < $width - 1; $x++) {
-            $y = (int)(23 + sin($x / 14) * 6);
+            $y = (int) (23 + sin($x / 14) * 6);
             imagesetpixel($image, $x, $y, $waveColor);
         }
 
@@ -141,6 +151,6 @@ class CaptchaService
         $data = ob_get_clean();
         imagedestroy($image);
 
-        return 'data:image/png;base64,' . base64_encode($data);
+        return (string) $data;
     }
 }
