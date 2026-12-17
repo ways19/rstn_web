@@ -4,9 +4,9 @@ namespace App\Modules\Patient\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminInquiry;
+use App\Modules\Identity\Services\CaptchaService;
 use App\Modules\Medical\Services\DoctorService;
 use App\Modules\Navigation\Services\SettingService;
-use App\Modules\Identity\Services\CaptchaService;
 use App\Modules\Patient\Requests\StorePublicComplaintRequest;
 use App\Modules\Patient\Requests\StorePublicRegistrationRequest;
 use App\Modules\Patient\Services\ComplaintService;
@@ -19,8 +19,7 @@ class PublicPatientController extends Controller
         protected RegistrationService $registrationService,
         protected DoctorService $doctorService,
         protected ComplaintService $complaintService,
-        protected SettingService $settingService,
-        protected CaptchaService $captchaService
+        protected SettingService $settingService
     ) {}
 
     /**
@@ -54,21 +53,29 @@ class PublicPatientController extends Controller
     public function contact()
     {
         $settings = $this->settingService->getAllSettings();
+
         return view('public.patient.contact.index', compact('settings'));
     }
 
     /**
-     * Generate Gambar Kode Keamanan (SVG) untuk Form Tanya Admin
+     * Generate Gambar Kode Keamanan (PNG) untuk Form Tanya Admin melalui CaptchaService terpadu (L3).
      */
-    public function captchaImage()
+    public function captchaImage(CaptchaService $captchaService)
     {
-        return $this->captchaService->generateImageResponse('tanya_admin_captcha', 5);
+        $png = $captchaService->generatePngBinary('tanya_admin_captcha');
+
+        return response($png, 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma' => 'no-cache',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /**
      * Proses Simpan Pesan Tanya Admin (Hubungi Kami)
      */
-    public function storeInquiry(Request $request)
+    public function storeInquiry(Request $request, CaptchaService $captchaService)
     {
         $validated = $request->validate([
             'nickname' => ['required', 'string', 'max:120'],
@@ -84,7 +91,7 @@ class PublicPatientController extends Controller
             'captcha.required' => 'Kode keamanan wajib diisi.',
         ]);
 
-        if (! $this->captchaService->validateFor($validated['captcha'], 'tanya_admin_captcha', false)) {
+        if (! $captchaService->validate($validated['captcha'], 'tanya_admin_captcha', false)) {
             return back()
                 ->withErrors(['captcha' => 'Kode keamanan tidak sesuai. Silakan masukkan kode baru yang tampil.'])
                 ->withInput($request->except('captcha'));

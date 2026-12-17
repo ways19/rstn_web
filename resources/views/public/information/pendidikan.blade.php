@@ -63,7 +63,7 @@
             </div>
         @endif
 
-        @cmsHtml($page->content)
+        {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
 
     </main>
 

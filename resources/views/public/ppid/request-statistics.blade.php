@@ -38,7 +38,7 @@
             {{-- KONTEN CMS --}}
             @if (filled(strip_tags($page->content ?? '')))
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 text-sm leading-7 text-slate-600 sm:p-6">
-                    @cmsHtml($page->content)
+                    {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
                 </div>
             @endif
 

@@ -88,4 +88,26 @@ class AdminPpidObjectionController extends Controller
                 'Status pengajuan keberatan berhasil diperbarui.'
             );
     }
+
+    /**
+     * Putar rekaman suara keberatan dari disk privat (mitigasi H2).
+     */
+    public function streamVoiceRecording(PpidObjection $ppidObjection)
+    {
+        $path = $ppidObjection->voice_recording;
+        $disk = null;
+
+        if ($path && Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        } elseif ($path && Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        }
+
+        abort_if($disk === null, 404, 'Rekaman suara tidak ditemukan.');
+
+        return response()->file(Storage::disk($disk)->path($path), [
+            'Content-Type' => Storage::disk($disk)->mimeType($path) ?: 'audio/webm',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
 }

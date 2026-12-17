@@ -1,15 +1,8 @@
 <?php
 
-use App\Modules\Ppid\Controllers\PublicPpidController;
-use App\Modules\Ppid\Controllers\Admin\AdminPpidInformationController;
-use App\Modules\Ppid\Controllers\Admin\AdminPpidObjectionController;
-use App\Modules\Ppid\Controllers\Admin\AdminPpidRequestController;
-use Illuminate\Support\Facades\Route;
 use App\Modules\Content\Controllers\Public\PublicInformationController;
-use App\Modules\Content\Controllers\Public\DiklatRegistrationController;
-
-
-
+use App\Modules\Ppid\Controllers\PublicPpidController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('ppid')->name('ppid.')->group(function () {
 
@@ -20,12 +13,11 @@ Route::prefix('ppid')->name('ppid.')->group(function () {
     Route::get('/profil/tugas-fungsi', [PublicPpidController::class, 'profileDuties'])->name('profile.duties');
     Route::get('/profil/maklumat', [PublicPpidController::class, 'profileStatement'])->name('profile.statement');
     Route::get(
-    '/cek-tiket-keberatan',
-    [PublicPpidController::class, 'checkObjectionTicket']
-    )->middleware('throttle:public-lookups')
-        ->name('objection.check-ticket');
+        '/cek-tiket-keberatan',
+        [PublicPpidController::class, 'checkObjectionTicket']
+    )->middleware('throttle:15,1')->name('objection.check-ticket');
 
-   // Informasi Publik
+    // Informasi Publik
     Route::get('/informasi', function () {
         return redirect()->route('ppid.information.periodic');
     })->name('information');
@@ -47,130 +39,61 @@ Route::prefix('ppid')->name('ppid.')->group(function () {
         ->name('request.information');
 
     Route::post('/permohonan/permintaan', [PublicPpidController::class, 'submitInformationRequest'])
-        ->middleware('throttle:public-uploads')
+        ->middleware('throttle:10,1')
         ->name('request.information.submit');
 
     Route::get('/permohonan/berhasil/{ticketNumber}', [PublicPpidController::class, 'requestSuccess'])
-        ->middleware('throttle:public-lookups')
         ->name('request.success');
 
     Route::get('/permohonan/keberatan', [PublicPpidController::class, 'requestObjection'])
         ->name('request.objection');
 
     Route::post('/permohonan/keberatan', [PublicPpidController::class, 'submitObjection'])
-        ->middleware('throttle:public-uploads')
+        ->middleware('throttle:10,1')
         ->name('request.objection.submit');
 
     Route::get('/permohonan/lacak', [PublicPpidController::class, 'requestTrack'])
-        ->middleware('throttle:public-lookups')
+        ->middleware('throttle:15,1')
         ->name('request.track');
+
+    Route::post('/permohonan/lacak', [PublicPpidController::class, 'requestTrack'])
+        ->middleware('throttle:10,1')
+        ->name('request.track.search');
 
     Route::get('/permohonan/statistik', [PublicPpidController::class, 'requestStatistics'])
         ->name('request.statistics');
 });
 
-Route::prefix('admin')
-    ->middleware('auth')
-    ->name('admin.')
-    ->group(function () {
-        Route::get(
-            'ppid/information',
-            [AdminPpidInformationController::class, 'index']
-        )->middleware('can:manage_ppid_requests')
-            ->name('ppid.information.index');
-
-        Route::prefix('ppid/requests')
-            ->middleware('can:manage_ppid_requests')
-            ->name('ppid.requests.')
-            ->group(function () {
-                Route::get('/', [AdminPpidRequestController::class, 'index'])
-                    ->name('index');
-                Route::get('/{ppidInformationRequest}', [AdminPpidRequestController::class, 'show'])
-                    ->name('show');
-                Route::patch('/{ppidInformationRequest}', [AdminPpidRequestController::class, 'update'])
-                    ->name('update');
-                Route::get(
-                    '/{ppidInformationRequest}/identity-document',
-                    [AdminPpidRequestController::class, 'previewIdentityDocument']
-                )->name('identity-document');
-                Route::get(
-                    '/{ppidInformationRequest}/voice-recording',
-                    [AdminPpidRequestController::class, 'voiceRecording']
-                )->name('voice-recording');
-            });
-
-        Route::prefix('ppid/objections')
-            ->middleware('can:manage_ppid_objections')
-            ->name('ppid.objections.')
-            ->group(function () {
-                Route::get('/', [AdminPpidObjectionController::class, 'index'])
-                    ->name('index');
-                Route::get('/{ppidObjection}', [AdminPpidObjectionController::class, 'show'])
-                    ->name('show');
-                Route::patch('/{ppidObjection}', [AdminPpidObjectionController::class, 'update'])
-                    ->name('update');
-                Route::get(
-                    '/{ppidObjection}/voice-recording',
-                    [AdminPpidObjectionController::class, 'voiceRecording']
-                )->name('voice-recording');
-            });
-    });
-
 // Pendidikan & Pelatihan (Diklat)
-    Route::prefix('informasi')->name('information.')->group(function () {
+Route::prefix('informasi')->name('information.')->group(function () {
 
-        // Profil Diklat
-        Route::get('/diklat', [PublicInformationController::class, 'training'])
-            ->name('training');
-        
-        // Detail pelatihan tanpa pendaftaran
-        Route::get(
-            '/diklat/detail/{program}',
-            [PublicInformationController::class, 'trainingDetail']
-        )->name('information.diklat.detail');
+    // Profil Diklat
+    Route::get('/diklat', [PublicInformationController::class, 'training'])
+        ->name('training');
 
-        // Submenu Diklat
-        Route::get('/pendidikan-pelatihan', [PublicInformationController::class, 'education'])
-            ->name('education');
+    // Detail pelatihan tanpa pendaftaran
+    Route::get(
+        '/diklat/detail/{program}',
+        [PublicInformationController::class, 'trainingDetail']
+    )->name('information.diklat.detail');
 
-        // Unduh Pedoman / Berkas Diklat
-        Route::get(
-            '/pendidikan-pelatihan/pedoman/{guideline}/unduh',
-            [PublicInformationController::class, 'downloadGuideline']
-        )->name('diklat.guideline.download');
+    // Submenu Diklat
+    Route::get('/pendidikan-pelatihan', [PublicInformationController::class, 'education'])
+        ->name('education');
 
-        // Pendaftaran Online Diklat
-        Route::get(
-            '/pendidikan-pelatihan/daftar/{program}',
-            [DiklatRegistrationController::class, 'create']
-        )->name('diklat.registration.create');
+    // Unduh Pedoman / Berkas Diklat
+    Route::get(
+        '/pendidikan-pelatihan/pedoman/{guideline}/unduh',
+        [PublicInformationController::class, 'downloadGuideline']
+    )->name('diklat.guideline.download');
 
-        Route::post(
-            '/pendidikan-pelatihan/daftar/{program}',
-            [DiklatRegistrationController::class, 'store']
-        )->middleware('throttle:public-uploads')
-            ->name('diklat.registration.store');
+    Route::get('/fasilitas', [PublicInformationController::class, 'facilities'])
+        ->name('facilities');
 
-        Route::get(
-            '/pendidikan-pelatihan/berhasil/{token}',
-            [DiklatRegistrationController::class, 'success']
-        )->middleware('throttle:public-lookups')
-            ->name('diklat.registration.success');
+    Route::get('/akreditasi', [PublicInformationController::class, 'accreditation'])
+        ->name('accreditation');
 
-        Route::get(
-            '/pendidikan-pelatihan/status/{token}',
-            [DiklatRegistrationController::class, 'statusByToken']
-        )->middleware('throttle:public-lookups')
-            ->name('diklat.registration.status');
+    Route::get('/dokumentasi', [PublicInformationController::class, 'documentation'])
+        ->name('documentation');
 
-        Route::get('/fasilitas', [PublicInformationController::class, 'facilities'])
-            ->name('facilities');
-
-        Route::get('/akreditasi', [PublicInformationController::class, 'accreditation'])
-            ->name('accreditation');
-
-        Route::get('/dokumentasi', [PublicInformationController::class, 'documentation'])
-            ->name('documentation');
-
-    });
-    
+});

@@ -1,3 +1,4 @@
 Contact: mailto:rsud.tjokronegoro@purworejokab.go.id
-Expires: 2027-12-09T23:59:59Z
 Preferred-Languages: id, en
+Canonical: https://rsutjokronegoro.purworejokab.go.id/.well-known/security.txt
+Expires: 2027-12-31T23:59:59.000Z

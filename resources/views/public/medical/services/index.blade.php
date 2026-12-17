@@ -1,20 +1,82 @@
 <x-layouts.app title="Layanan Medis & Fasilitas — RSUD R.A.A. Tjokronegoro"
     meta-description="Daftar layanan medis lengkap RSUD R.A.A. Tjokronegoro Purworejo: IGD 24 Jam, Rawat Jalan Spesialis, Rawat Inap, Hemodialisa, Radiologi Digital, Bedah Sentral, dan Laboratorium.">
-    <!-- Header Banner -->
-    <section class="bg-gradient-to-r from-slate-900 to-[#005b64] text-white py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl">
-                <span
-                    class="text-xs font-bold text-teal-300 uppercase tracking-widest bg-teal-500/20 px-3 py-1 rounded-full border border-teal-400/30">Pelayanan
-                    Kesehatan</span>
-                <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mt-3 leading-tight">Layanan Medis & Fasilitas
-                </h1>
-                <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
-                    Kami menyediakan ragam fasilitas diagnostik, kuratif, dan rehabilitatif berteknologi modern untuk
-                    menjamin keselamatan dan kenyamanan setiap pasien.
-                </p>
-            </div>
-        </div>
+    <div x-data="{
+        allServices: {{ Js::from($allServices ?? $services) }},
+        activeCategory: {{ Js::from((string) ($category ?: 'semua')) }},
+        searchQuery: '',
+        openDropdown: false,
+        rawatJalanPolis: {{ Js::from($rawatJalanPolis ?? []) }},
+        rawatInapRooms: {{ Js::from($rawatInapRooms ?? []) }},
+
+        get filteredPolis() {
+            const query = this.searchQuery.toLowerCase().trim();
+            return this.rawatJalanPolis.filter(item =>
+                !query || [item.title, item.tag].some(value => (value || '').toLowerCase().includes(query))
+            );
+        },
+
+        get filteredRooms() {
+            const query = this.searchQuery.toLowerCase().trim();
+            return this.rawatInapRooms.filter(item =>
+                !query || [item.title, item.tag, ...(item.facilities || [])].some(value => {
+                    const text = typeof value === 'object' && value
+                        ? `${value.title || ''} ${value.description || ''}`
+                        : String(value || '');
+                    return text.toLowerCase().includes(query);
+                })
+            );
+        },
+
+        get filteredServices() {
+            const query = this.searchQuery.toLowerCase().trim();
+            return this.allServices.filter(service => {
+                const matchesCategory = this.activeCategory === 'semua'
+                    || service.category === this.activeCategory;
+                if (!matchesCategory) return false;
+                if (!query) return true;
+
+                const matchesText = [service.title, service.excerpt, service.tag, service.description]
+                    .some(value => (value || '').toLowerCase().includes(query));
+                const matchesFacility = Array.isArray(service.facilities) && service.facilities.some(facility => {
+                    const text = typeof facility === 'object' && facility
+                        ? `${facility.title || ''} ${facility.description || ''}`
+                        : String(facility || '');
+                    return text.toLowerCase().includes(query);
+                });
+
+                return matchesText || matchesFacility;
+            });
+        },
+
+        setCategory(category) {
+            this.activeCategory = category;
+            this.openDropdown = false;
+            const url = new URL(window.location);
+            if (category === 'semua') {
+                url.searchParams.delete('kategori');
+            } else {
+                url.searchParams.set('kategori', category);
+            }
+            window.history.pushState({}, '', url);
+        },
+
+        resetAll() {
+            this.activeCategory = 'semua';
+            this.searchQuery = '';
+            this.openDropdown = false;
+            const url = new URL(window.location);
+            url.searchParams.delete('kategori');
+            window.history.pushState({}, '', url);
+        },
+
+        init() {
+            window.addEventListener('popstate', () => {
+                this.activeCategory = new URLSearchParams(window.location.search).get('kategori') || 'semua';
+            });
+        }
+    }">
+    <x-page-header title="Layanan Medis & Fasilitas"
+        description="Kami menyediakan ragam fasilitas diagnostik, kuratif, dan rehabilitatif berteknologi modern untuk menjamin keselamatan dan kenyamanan setiap pasien." />
 
         <!-- Filter Tabs & Service List -->
         <section class="pt-4 sm:pt-6 pb-12 sm:pb-16 bg-slate-50">
@@ -351,7 +413,7 @@
                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                     <template x-for="svc in filteredServices" :key="svc.id">
                         <article
-                            class="bg-white rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 border border-slate-200/80 flex flex-col justify-between group">
+                            class="relative bg-white rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg transition-all duration-300 border border-slate-200/80 flex flex-col justify-between group cursor-pointer">
                             <div class="relative h-40 sm:h-44 overflow-hidden bg-slate-100">
                                 <img :src="svc.image_card || svc.image ||
                                     'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80'"
@@ -366,7 +428,7 @@
                                         <a :href="svc.url ? svc.url : ((svc.slug === 'rawat-jalan' || svc
                                             .slug === 'rawat-inap') ? ('{{ route('services') }}?kategori=' + svc
                                                 .slug) : ('{{ url('/layanan') }}/' + svc.slug))"
-                                            x-text="svc.title"></a>
+                                            class="after:absolute after:inset-0" x-text="svc.title"></a>
                                     </h2>
                                     <p class="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-2"
                                         x-text="svc.excerpt"></p>
@@ -395,7 +457,7 @@
                                     <a :href="svc.url ? svc.url : ((svc.slug === 'rawat-jalan' || svc.slug === 'rawat-inap') ? (
                                         '{{ route('services') }}?kategori=' + svc.slug) : (
                                         '{{ url('/layanan') }}/' + svc.slug))"
-                                        class="text-xs font-semibold text-[#007b83] group-hover:text-[#005b64] inline-flex items-center space-x-1.5 transition">
+                                        class="relative z-10 text-xs font-semibold text-[#007b83] group-hover:text-[#005b64] inline-flex items-center space-x-1.5 transition">
                                         <span x-text="svc.cta_text || 'Detail Layanan'"></span>
                                         <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
                                     </a>
@@ -436,5 +498,5 @@
             </div>
         </section>
 
-        </div>
+    </div>
 </x-layouts.app>

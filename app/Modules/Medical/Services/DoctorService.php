@@ -6,6 +6,9 @@ use App\Models\Doctor;
 use App\Modules\Medical\Contracts\DoctorRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class DoctorService
 {
@@ -66,11 +69,11 @@ class DoctorService
             'speciality' => $data['speciality'],
             'sub_speciality' => $data['sub_speciality'] ?? null,
             'poli' => $data['poli'],
-            'room_location' => !empty($data['room_location']) ? trim($data['room_location']) : null,
-            'clinical_profile' => !empty($data['clinical_profile']) ? trim($data['clinical_profile']) : null,
+            'room_location' => ! empty($data['room_location']) ? trim($data['room_location']) : null,
+            'clinical_profile' => ! empty($data['clinical_profile']) ? trim($data['clinical_profile']) : null,
             'clinical_focus' => $parsedFocus,
             'schedule' => $data['schedule'],
-            'days' => !empty($data['days']) ? Doctor::parseDayRange($data['days']) : Doctor::parseDayRange($data['schedule'] ?? ''),
+            'days' => ! empty($data['days']) ? Doctor::parseDayRange($data['days']) : Doctor::parseDayRange($data['schedule'] ?? ''),
             'experience' => $parsedExperience,
             'education' => $parsedEducation,
             'training' => $parsedTraining,
@@ -105,12 +108,12 @@ class DoctorService
             'speciality' => $data['speciality'],
             'sub_speciality' => $data['sub_speciality'] ?? null,
             'poli' => $data['poli'],
-            'room_location' => array_key_exists('room_location', $data) ? (!empty($data['room_location']) ? trim($data['room_location']) : null) : $doctor->getRawOriginal('room_location'),
-            'clinical_profile' => array_key_exists('clinical_profile', $data) ? (!empty($data['clinical_profile']) ? trim($data['clinical_profile']) : null) : $doctor->getRawOriginal('clinical_profile'),
+            'room_location' => array_key_exists('room_location', $data) ? (! empty($data['room_location']) ? trim($data['room_location']) : null) : $doctor->getRawOriginal('room_location'),
+            'clinical_profile' => array_key_exists('clinical_profile', $data) ? (! empty($data['clinical_profile']) ? trim($data['clinical_profile']) : null) : $doctor->getRawOriginal('clinical_profile'),
             'clinical_focus' => $parsedFocus,
             'schedule' => $data['schedule'],
             'days' => array_key_exists('days', $data)
-                ? (!empty($data['days']) ? Doctor::parseDayRange($data['days']) : Doctor::parseDayRange($data['schedule'] ?? ''))
+                ? (! empty($data['days']) ? Doctor::parseDayRange($data['days']) : Doctor::parseDayRange($data['schedule'] ?? ''))
                 : ($doctor->days ?? []),
             'experience' => $parsedExperience,
             'education' => $parsedEducation,
@@ -133,8 +136,9 @@ class DoctorService
             ? preg_split('/\r\n|\r|\n/', $input)
             : (array) $input;
 
-        $clean = array_values(array_filter(array_map('trim', $rawItems), fn($i) => $i !== ''));
-        return !empty($clean) ? $clean : null;
+        $clean = array_values(array_filter(array_map('trim', $rawItems), fn ($i) => $i !== ''));
+
+        return ! empty($clean) ? $clean : null;
     }
 
     public function deleteDoctor(Doctor $doctor): bool
@@ -258,7 +262,7 @@ class DoctorService
                 }
             }
             if ($isConsecutive) {
-                return $allOrder[$indices[0]] . ' - ' . $allOrder[$indices[count($indices) - 1]];
+                return $allOrder[$indices[0]].' - '.$allOrder[$indices[count($indices) - 1]];
             }
         }
 
@@ -271,6 +275,7 @@ class DoctorService
     public function formatPoliName(string $poli): string
     {
         $key = strtoupper(trim(preg_replace('/^(poliklinik|poli)\s+/i', '', trim($poli))));
+
         return self::SIMRS_POLI_MAP[$key]['poli'] ?? ucwords(strtolower($key));
     }
 
@@ -280,34 +285,33 @@ class DoctorService
     public function getSpecialityFromPoli(string $poli): string
     {
         $key = strtoupper(trim(preg_replace('/^(poliklinik|poli)\s+/i', '', trim($poli))));
-        return self::SIMRS_POLI_MAP[$key]['speciality'] ?? ('Spesialis ' . ucwords(strtolower($key)));
+
+        return self::SIMRS_POLI_MAP[$key]['speciality'] ?? ('Spesialis '.ucwords(strtolower($key)));
     }
 
     /**
      * Mengambil jadwal dokter & sisa kuota dari API SIMRS untuk tanggal tertentu.
      * Dilengkapi auto-cache 5 menit agar cepat dan hemat bandwidth.
      *
-     * @param string|null $date Format YYYY-MM-DD (default: hari ini)
-     * @return array
+     * @param  string|null  $date  Format YYYY-MM-DD (default: hari ini)
      */
     public function getSimrsSchedules(?string $date = null): array
     {
         $date = $date ?: now()->format('Y-m-d');
         $cacheKey = "simrs_jadwal_dokter_{$date}";
 
-        return \Illuminate\Support\Facades\Cache::remember($cacheKey, now()->addMinutes(5), function () use ($date) {
+        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($date) {
             $apiUrl = config('services.simrs.jadwal_url');
 
             try {
-                $response = \Illuminate\Support\Facades\Http::withoutVerifying()
-                    ->timeout(10)
+                $response = Http::timeout(10)
                     ->acceptJson()
                     ->get($apiUrl, ['tgl' => $date]);
 
                 if (! $response->successful()) {
                     return [
                         'status' => 'error',
-                        'message' => 'Gagal terhubung ke SIMRS (Status: ' . $response->status() . ')',
+                        'message' => 'Gagal terhubung ke SIMRS (Status: '.$response->status().')',
                         'date' => $date,
                         'data' => [],
                     ];
@@ -359,7 +363,7 @@ class DoctorService
 
                     $finalDoctorName = $matchedDoctor?->name ?: $cleanDoctorName;
                     $speciality = $matchedDoctor?->speciality ?: $this->getSpecialityFromPoli($rawPoli);
-                    $photo = $matchedDoctor?->photo ?: 'https://ui-avatars.com/api/?name=' . urlencode($cleanDoctorName) . '&background=f0fdfa&color=007b83&size=200&bold=true&font-size=0.38';
+                    $photo = $matchedDoctor?->photo ?: 'https://ui-avatars.com/api/?name='.urlencode($cleanDoctorName).'&background=f0fdfa&color=007b83&size=200&bold=true&font-size=0.38';
 
                     $schedule = $matchedDoctor?->schedule;
                     $scheduleLines = [];
@@ -371,8 +375,8 @@ class DoctorService
                             }
                         }
                     }
-                    if (empty($scheduleLines) && !empty($item['jamPelayanan']) && $item['jamPelayanan'] !== '-') {
-                        $scheduleLines = ['Pelayanan: ' . $item['jamPelayanan'] . ' WIB'];
+                    if (empty($scheduleLines) && ! empty($item['jamPelayanan']) && $item['jamPelayanan'] !== '-') {
+                        $scheduleLines = ['Pelayanan: '.$item['jamPelayanan'].' WIB'];
                     }
 
                     $items[] = [
@@ -400,7 +404,7 @@ class DoctorService
                     'data' => $items,
                 ];
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('SIMRS Schedule Fetch Error: ' . $e->getMessage());
+                Log::warning('SIMRS Schedule Fetch Error: '.$e->getMessage());
 
                 return [
                     'status' => 'error',
@@ -437,7 +441,7 @@ class DoctorService
                 $name = trim($nameParts[0]);
             } else {
                 $name = trim($nameParts[0]);
-                $titleSuffix = ', ' . $candidateSuffix;
+                $titleSuffix = ', '.$candidateSuffix;
             }
         }
 
@@ -446,7 +450,7 @@ class DoctorService
             $name = ucwords(strtolower($name));
         }
 
-        $fullName = $name . $titleSuffix;
+        $fullName = $name.$titleSuffix;
 
         if ($isPsychologist) {
             return $fullName;
@@ -457,7 +461,7 @@ class DoctorService
             return $fullName;
         }
 
-        return 'dr. ' . $fullName;
+        return 'dr. '.$fullName;
     }
 
     /**
@@ -473,7 +477,8 @@ class DoctorService
         $normalizeWords = function ($str) {
             $str = strtolower(preg_replace('/[^a-zA-Z\s]/', ' ', $str));
             $words = array_filter(explode(' ', $str));
-            return array_values(array_filter($words, fn($w) => !in_array($w, ['dr', 'drg', 'sp', 'm', 'og', 'ot', 'kj', 'tht', 'thtbkl', 'mmr', 'mpsi', 'spsi', 'i', 'w', 'k'])));
+
+            return array_values(array_filter($words, fn ($w) => ! in_array($w, ['dr', 'drg', 'sp', 'm', 'og', 'ot', 'kj', 'tht', 'thtbkl', 'mmr', 'mpsi', 'spsi', 'i', 'w', 'k'])));
         };
 
         $searchWords = $normalizeWords($name);
@@ -523,10 +528,12 @@ class DoctorService
             $time = strtotime("+$i days");
             $date = date('Y-m-d', $time);
             $dayName = $daysIndo[date('l', $time)];
-            if ($dayName === 'Minggu') continue;
+            if ($dayName === 'Minggu') {
+                continue;
+            }
 
             $res = $this->getSimrsSchedules($date);
-            if (!empty($res['data'])) {
+            if (! empty($res['data'])) {
                 foreach ($res['data'] as $item) {
                     $rawName = $item['raw_name'] ?? '';
                     $parts = preg_split('/\s+-\s+/', $rawName, 2);
@@ -548,7 +555,7 @@ class DoctorService
                     $cleanName = $this->formatDoctorName($doctorName, $poli);
                     $key = strtolower(preg_replace('/[^a-zA-Z]/', '', $cleanName));
 
-                    if (!isset($scannedDoctors[$key])) {
+                    if (! isset($scannedDoctors[$key])) {
                         $scannedDoctors[$key] = [
                             'clean_name' => $cleanName,
                             'raw_name' => $doctorName,
@@ -559,13 +566,13 @@ class DoctorService
                     }
 
                     if ($jam && $jam !== '-') {
-                        if (!isset($scannedDoctors[$key]['day_map'][$dayName])) {
+                        if (! isset($scannedDoctors[$key]['day_map'][$dayName])) {
                             $scannedDoctors[$key]['day_map'][$dayName] = [];
                         }
-                        if (!in_array($jam, $scannedDoctors[$key]['day_map'][$dayName])) {
+                        if (! in_array($jam, $scannedDoctors[$key]['day_map'][$dayName])) {
                             $scannedDoctors[$key]['day_map'][$dayName][] = $jam;
                         }
-                        if (!in_array($dayName, $scannedDoctors[$key]['active_days'])) {
+                        if (! in_array($dayName, $scannedDoctors[$key]['active_days'])) {
                             $scannedDoctors[$key]['active_days'][] = $dayName;
                         }
                     }
@@ -591,8 +598,8 @@ class DoctorService
                 $daysStr = self::formatDaysRange($days);
                 $scheduleStrings[] = "$daysStr: $hStr WIB";
             }
-            $finalSchedule = !empty($scheduleStrings) ? implode('; ', $scheduleStrings) : 'Sesuai Jadwal Poliklinik SIMRS';
-            $activeDays = !empty($doc['active_days']) ? array_values(array_intersect($orderDays, $doc['active_days'])) : ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+            $finalSchedule = ! empty($scheduleStrings) ? implode('; ', $scheduleStrings) : 'Sesuai Jadwal Poliklinik SIMRS';
+            $activeDays = ! empty($doc['active_days']) ? array_values(array_intersect($orderDays, $doc['active_days'])) : ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
 
             $cleanPoli = $this->formatPoliName($doc['poli']);
             $speciality = $this->getSpecialityFromPoli($doc['poli']);
@@ -604,7 +611,7 @@ class DoctorService
                 $local->speciality = $speciality;
 
                 // Sinkronkan jadwal & hari praktik dari SIMRS
-                if ($forceUpdateSchedule && !empty($scheduleStrings)) {
+                if ($forceUpdateSchedule && ! empty($scheduleStrings)) {
                     $local->schedule = $finalSchedule;
                     $local->days = $activeDays;
                 } elseif (empty($local->schedule) || $local->schedule === 'Sesuai Jadwal Poliklinik SIMRS' || str_contains($local->schedule, 'SIMRS')) {
@@ -618,6 +625,7 @@ class DoctorService
                     'local_name' => $local->name,
                     'schedule' => $local->schedule,
                 ];
+
                 continue;
             }
 
@@ -629,7 +637,7 @@ class DoctorService
                 'poli' => $cleanPoli,
                 'schedule' => $finalSchedule,
                 'days' => $activeDays,
-                'photo' => 'https://ui-avatars.com/api/?name=' . urlencode($doc['clean_name']) . '&background=f0fdfa&color=007b83&size=400&bold=true&font-size=0.38',
+                'photo' => 'https://ui-avatars.com/api/?name='.urlencode($doc['clean_name']).'&background=f0fdfa&color=007b83&size=400&bold=true&font-size=0.38',
                 'order' => $currentMaxOrder,
                 'is_active' => true,
             ]);

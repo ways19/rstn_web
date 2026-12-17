@@ -2,125 +2,155 @@
 
 namespace App\Modules\Identity\Services;
 
-use InvalidArgumentException;
-use Illuminate\Http\Response;
-
 class CaptchaService
 {
-    private const SESSION_KEY = 'admin_login_captcha';
+    protected const SESSION_KEY = 'admin_login_captcha';
 
-    public function generate(): string
+    /**
+     * Generate a new captcha, store in session, and return image as base64 data URI.
+     */
+    public function generate(string $sessionKey = self::SESSION_KEY): string
     {
-        return $this->generateFor(self::SESSION_KEY, 6, true);
+        return 'data:image/png;base64,'.base64_encode($this->generatePngBinary($sessionKey));
     }
 
-    public function generateFor(string $sessionKey, int $length = 5, bool $mixedCase = false): string
+    /**
+     * Generate a new captcha, store in session, and return raw PNG binary bytes.
+     */
+    public function generatePngBinary(string $sessionKey = self::SESSION_KEY): string
     {
-        $code = $this->generateCode($length, $mixedCase);
-        session([$sessionKey => $code]);
-
-        return 'data:image/svg+xml;base64,'.base64_encode($this->renderSvg($code));
-    }
-
-    public function generateImageResponse(string $sessionKey, int $length = 5, bool $mixedCase = false): Response
-    {
-        $code = $this->generateCode($length, $mixedCase);
-        session([$sessionKey => $code]);
-
-        return response($this->renderSvg($code), 200, [
-            'Content-Type' => 'image/svg+xml',
-            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
-            'Pragma' => 'no-cache',
-        ]);
-    }
-
-    public function validate(?string $input): bool
-    {
-        return $this->validateFor($input, self::SESSION_KEY);
-    }
-
-    public function validateFor(?string $input, string $sessionKey, bool $caseSensitive = true): bool
-    {
-        $sessionCode = session($sessionKey);
-        if (! is_string($sessionCode) || $sessionCode === '' || $input === null || trim($input) === '') {
-            return false;
-        }
-
-        session()->forget($sessionKey);
-        $provided = trim($input);
-
-        if (! $caseSensitive) {
-            $sessionCode = strtoupper($sessionCode);
-            $provided = strtoupper($provided);
-        }
-
-        return hash_equals($sessionCode, $provided);
-    }
-
-    private function generateCode(int $length, bool $mixedCase): string
-    {
-        if ($length < 4 || $length > 8) {
-            throw new InvalidArgumentException('Captcha length must be between 4 and 8 characters.');
-        }
-
-        if (! $mixedCase) {
-            $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            $code = '';
-
-            for ($i = 0; $i < $length; $i++) {
-                $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-            }
-
-            return $code;
-        }
-
         $numbers = '1234567890';
         $uppers = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
         $lowers = 'abcdefghjkmnpqrstuvwxyz';
-        $alphabet = $numbers.$uppers.$lowers;
-        $characters = [
+        $all = $numbers.$uppers.$lowers;
+
+        // Ensure at least 1 digit, 1 uppercase, and 1 lowercase
+        $chars = [
             $numbers[random_int(0, strlen($numbers) - 1)],
             $uppers[random_int(0, strlen($uppers) - 1)],
             $lowers[random_int(0, strlen($lowers) - 1)],
         ];
 
-        for ($i = count($characters); $i < $length; $i++) {
-            $characters[] = $alphabet[random_int(0, strlen($alphabet) - 1)];
+        // Fill remaining 3 characters to make 6 characters total
+        for ($i = 0; $i < 3; $i++) {
+            $chars[] = $all[random_int(0, strlen($all) - 1)];
         }
 
-        shuffle($characters);
+        // Shuffle characters
+        shuffle($chars);
+        $code = implode('', $chars);
 
-        return implode('', $characters);
+        // Store exact case in session
+        session([$sessionKey => $code]);
+
+        return $this->createImageBinary($code);
     }
 
-    private function renderSvg(string $code): string
+    /**
+     * Validate the given captcha code against session.
+     */
+    public function validate(?string $input, string $sessionKey = self::SESSION_KEY, bool $caseSensitive = true): bool
+    {
+        if (empty($input)) {
+            return false;
+        }
+
+        $sessionCode = session($sessionKey);
+        if (! is_string($sessionCode) || $sessionCode === '') {
+            return false;
+        }
+
+        $expected = $caseSensitive ? $sessionCode : strtolower($sessionCode);
+        $provided = $caseSensitive ? trim($input) : strtolower(trim($input));
+        $isValid = hash_equals($expected, $provided);
+
+        // Invalidate captcha after verification to prevent replay attacks
+        session()->forget($sessionKey);
+
+        return $isValid;
+    }
+
+    /**
+     * Create distorted PNG image binary for the captcha code.
+     */
+    protected function createImageBinary(string $text): string
     {
         $width = 180;
-        $height = 48;
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'.$width.'" height="'.$height.'" viewBox="0 0 '.$width.' '.$height.'">';
-        $svg .= '<rect width="100%" height="100%" rx="8" fill="#f1f5f9"/>';
+        $height = 46;
+        $image = imagecreatetruecolor($width, $height);
 
-        $lineColors = ['#94a3b8', '#0d9488', '#64748b', '#cbd5e1'];
-        for ($i = 0; $i < 5; $i++) {
-            $svg .= '<line x1="'.random_int(0, $width).'" y1="'.random_int(0, $height)
-                .'" x2="'.random_int(0, $width).'" y2="'.random_int(0, $height)
-                .'" stroke="'.$lineColors[array_rand($lineColors)].'" stroke-width="1.2" opacity=".45"/>';
+        // Background color (light slate)
+        $bg = imagecolorallocate($image, 241, 245, 249);
+        imagefilledrectangle($image, 0, 0, $width, $height, $bg);
+
+        // Palette for letters
+        $palette = [
+            imagecolorallocate($image, 13, 148, 136), // teal-600
+            imagecolorallocate($image, 2, 132, 199),  // sky-600
+            imagecolorallocate($image, 37, 99, 235),  // blue-600
+            imagecolorallocate($image, 79, 70, 229),  // indigo-600
+            imagecolorallocate($image, 15, 23, 42),   // slate-900
+        ];
+
+        // Background noise lines
+        $lineColor = imagecolorallocate($image, 203, 213, 225);
+        for ($i = 0; $i < 4; $i++) {
+            imageline($image, random_int(0, $width), random_int(0, $height), random_int(0, $width), random_int(0, $height), $lineColor);
         }
 
-        for ($i = 0; $i < 18; $i++) {
-            $svg .= '<circle cx="'.random_int(5, $width - 5).'" cy="'.random_int(5, $height - 5)
-                .'" r="1.2" fill="#007b83" opacity=".25"/>';
+        // Noise dots
+        $dotColor = imagecolorallocate($image, 148, 163, 184);
+        for ($i = 0; $i < 70; $i++) {
+            imagesetpixel($image, random_int(0, $width), random_int(0, $height), $dotColor);
         }
 
-        $textColors = ['#0f172a', '#005b64', '#007b83', '#1e293b'];
-        for ($i = 0; $i < strlen($code); $i++) {
-            $x = 20 + ($i * 27) + random_int(-2, 2);
-            $y = 33 + random_int(-3, 3);
-            $svg .= '<text x="'.$x.'" y="'.$y.'" font-family="monospace,sans-serif" font-size="24" font-weight="800" fill="'
-                .$textColors[array_rand($textColors)].'" transform="rotate('.random_int(-14, 14).' '.$x.' '.$y.')">'
-                .$code[$i].'</text>';
+        // Detect available TTF fonts
+        $ttfFont = null;
+        $possibleFonts = [
+            'C:/Windows/Fonts/arialbd.ttf',
+            'C:/Windows/Fonts/arial.ttf',
+            '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+            '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
+        ];
+        foreach ($possibleFonts as $f) {
+            if (file_exists($f)) {
+                $ttfFont = $f;
+                break;
+            }
         }
 
-        return $svg.'</svg>';
+        $len = strlen($text);
+        if ($ttfFont && function_exists('imagettftext')) {
+            $fontSize = 19;
+            for ($i = 0; $i < $len; $i++) {
+                $angle = random_int(-14, 14);
+                $x = 14 + ($i * 26) + random_int(-1, 1);
+                $y = 33 + random_int(-2, 2);
+                $color = $palette[array_rand($palette)];
+                imagettftext($image, $fontSize, $angle, (int) $x, (int) $y, $color, $ttfFont, $text[$i]);
+            }
+        } else {
+            $charWidth = ($width - 24) / $len;
+            for ($i = 0; $i < $len; $i++) {
+                $color = $palette[array_rand($palette)];
+                $y = random_int(12, 17);
+                $x = 14 + ($i * $charWidth) + random_int(-2, 2);
+                imagechar($image, 5, (int) $x, (int) $y, $text[$i], $color);
+            }
+        }
+
+        // Anti-OCR wave line
+        $waveColor = imagecolorallocate($image, 100, 116, 139);
+        for ($x = 0; $x < $width - 1; $x++) {
+            $y = (int) (23 + sin($x / 14) * 6);
+            imagesetpixel($image, $x, $y, $waveColor);
+        }
+
+        ob_start();
+        imagepng($image);
+        $data = ob_get_clean();
+        imagedestroy($image);
+
+        return (string) $data;
     }
 }

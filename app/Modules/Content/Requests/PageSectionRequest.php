@@ -9,7 +9,8 @@ class PageSectionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('manage_pages') ?? false;
+        return ($this->user()?->can('manage_ppid_public_info') ?? false)
+            || ($this->user()?->can('manage_pages') ?? false);
     }
 
     public function rules(): array

@@ -1,21 +1,5 @@
 <x-layouts.app title="Berita, Artikel & Edukasi Kesehatan — RSUD R.A.A. Tjokronegoro"
     meta-description="Publikasi resmi, berita kegiatan, siaran pers, dan tips kesehatan dari dokter spesialis RSUD R.A.A. Tjokronegoro Purworejo.">
-    <!-- Header Banner -->
-    <section class="bg-gradient-to-r from-slate-900 to-[#005b64] text-white py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="max-w-3xl">
-                <span
-                    class="text-xs font-bold text-teal-300 uppercase tracking-widest bg-teal-500/20 px-3 py-1 rounded-full border border-teal-400/30">Publikasi
-                    & Edukasi</span>
-                <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mt-3 leading-tight">Berita & Informasi Terkini
-                </h1>
-                <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
-                    Informasi aktual seputar aktivitas pelayanan rumah sakit dan wawasan hidup sehat untuk masyarakat.
-                </p>
-            </div>
-        </div>
-    </section>
-
     {{-- Banner Header --}}
     <x-page-header :title="$headerTitle ?? 'Berita & Publikasi Resmi'" :description="$headerDesc ??
         'Informasi aktual seputar aktivitas pelayanan, pengumuman resmi, dan kegiatan RSUD R.A.A. Tjokronegoro Purworejo'" />
@@ -65,11 +49,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
                     @foreach ($newsList as $item)
                         <article
-                            class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 border border-slate-200/90 dark:border-slate-700 flex flex-col justify-between group">
+                            class="relative bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 border border-slate-200/90 dark:border-slate-700 flex flex-col justify-between group cursor-pointer">
 
                             {{-- Foto / Thumbnail Berita --}}
                             <a href="{{ route('news.detail', $item->slug) }}"
-                                class="relative h-40 overflow-hidden bg-slate-100 dark:bg-slate-700 block">
+                                class="relative z-10 h-40 overflow-hidden bg-slate-100 dark:bg-slate-700 block">
                                 @if ($item->image)
                                     <img src="{{ Str::startsWith($item->image, ['http://', 'https://', '/']) ? $item->image : asset($item->image) }}"
                                         alt="{{ $item->title }}"
@@ -91,7 +75,7 @@
                                     </span>
                                     <h2
                                         class="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-[#007b83] dark:group-hover:text-teal-400 transition">
-                                        <a href="{{ route('news.detail', $item->slug) }}">
+                                        <a href="{{ route('news.detail', $item->slug) }}" class="after:absolute after:inset-0">
                                             {{ $item->title }}
                                         </a>
                                     </h2>
@@ -104,7 +88,7 @@
                                     class="pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
                                     <span class="text-[11px] text-slate-400 dark:text-slate-500">Humas RSUD</span>
                                     <a href="{{ route('news.detail', $item->slug) }}"
-                                        class="text-xs font-bold text-[#007b83] dark:text-teal-400 group-hover:underline inline-flex items-center gap-1">
+                                        class="relative z-10 text-xs font-bold text-[#007b83] dark:text-teal-400 group-hover:underline inline-flex items-center gap-1">
                                         <span>Baca Berita</span>
                                         <span class="text-xs">&rarr;</span>
                                     </a>

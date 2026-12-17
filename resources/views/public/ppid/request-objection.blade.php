@@ -64,7 +64,7 @@
 
                 <div class="p-5 sm:p-8">
 
-                    @cmsHtml($page->content)
+                    {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
 
                 </div>
 

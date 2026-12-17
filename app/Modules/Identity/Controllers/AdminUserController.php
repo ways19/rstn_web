@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Identity\Requests\StoreUserRequest;
 use App\Modules\Identity\Requests\UpdateUserRequest;
 use App\Modules\Identity\Services\UserService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class AdminUserController extends Controller
@@ -19,6 +20,7 @@ class AdminUserController extends Controller
     public function index()
     {
         $users = $this->userService->getPaginatedUsers(15);
+
         return view('admin.identity.users.index', compact('users'));
     }
 
@@ -27,7 +29,8 @@ class AdminUserController extends Controller
         $actor = auth()->user();
         abort_unless($actor instanceof User, 403);
 
-        $roles = $this->assignableRoles($actor);
+        $roles = $this->getAssignableRoles($actor);
+
         return view('admin.identity.users.create', compact('roles'));
     }
 
@@ -37,6 +40,7 @@ class AdminUserController extends Controller
         abort_unless($actor instanceof User, 403);
 
         $user = $this->userService->createUser($request->validated(), $actor);
+
         return redirect()->route('admin.users.index')->with('success', "Akun petugas {$user->name} berhasil ditambahkan.");
     }
 
@@ -44,10 +48,11 @@ class AdminUserController extends Controller
     {
         $actor = auth()->user();
         abort_unless($actor instanceof User, 403);
-        $this->ensureManageableTarget($user, $actor);
+        $this->ensureCanManageTarget($actor, $user);
 
-        $roles = $this->assignableRoles($actor);
+        $roles = $this->getAssignableRoles($actor);
         $userRoleIds = $user->roles->pluck('id')->toArray();
+
         return view('admin.identity.users.edit', compact('user', 'roles', 'userRoleIds'));
     }
 
@@ -57,6 +62,7 @@ class AdminUserController extends Controller
         abort_unless($actor instanceof User, 403);
 
         $this->userService->updateUser($user, $request->validated(), $actor);
+
         return redirect()->route('admin.users.index')->with('success', "Data akun {$user->name} berhasil diperbarui.");
     }
 
@@ -64,42 +70,41 @@ class AdminUserController extends Controller
     {
         $actor = auth()->user();
         abort_unless($actor instanceof User, 403);
+        $this->ensureCanManageTarget($actor, $user);
 
         $deleted = $this->userService->deleteUser($user, $actor);
 
         if (! $deleted) {
-            return back()->with('error', 'Akun ini tidak dapat dihapus. Akun sendiri dan superadmin terakhir harus tetap aktif.');
+            $message = $user->is($actor)
+                ? 'Anda tidak dapat menghapus akun Anda sendiri.'
+                : 'Akun superadmin terakhir tidak dapat dihapus.';
+
+            return back()->with('error', $message);
         }
 
         return redirect()->route('admin.users.index')->with('success', 'Akun petugas berhasil dihapus.');
     }
 
-    private function assignableRoles(User $actor): Collection
+    private function getAssignableRoles(User $actor): Collection
     {
-        return Role::query()
-            ->when(
-                ! $actor->hasRole('superadmin'),
-                fn ($query) => $query
-                    ->where('name', '!=', 'superadmin')
-                    ->whereDoesntHave('permissions', fn ($query) => $query->whereIn('name', ['manage_users', 'manage_roles']))
-            )
-            ->get();
-    }
+        $query = Role::query();
 
-    private function ensureManageableTarget(User $target, User $actor): void
-    {
-        if ($actor->hasRole('superadmin')) {
-            return;
+        if (! $actor->hasRole('superadmin')) {
+            $query
+                ->where('name', '!=', 'superadmin')
+                ->whereDoesntHave('permissions', function (Builder $query): void {
+                    $query->where('name', 'manage_users');
+                });
         }
 
-        abort_if(
-            $target->roles()
-                ->where(function ($query) {
-                    $query->where('name', 'superadmin')
-                        ->orWhereHas('permissions', fn ($query) => $query->whereIn('name', ['manage_users', 'manage_roles']));
-                })
-                ->exists(),
-            403
-        );
+        return $query->get();
+    }
+
+    private function ensureCanManageTarget(User $actor, User $target): void
+    {
+        $actorIsSuperadmin = $actor->roles()->where('roles.name', 'superadmin')->exists();
+        $targetIsSuperadmin = $target->roles()->where('roles.name', 'superadmin')->exists();
+
+        abort_if(! $actorIsSuperadmin && $targetIsSuperadmin, 403);
     }
 }

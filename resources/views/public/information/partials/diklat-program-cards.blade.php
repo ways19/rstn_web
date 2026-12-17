@@ -109,7 +109,7 @@
         }
     @endphp
 
-    <article class="diklat-item-card {{ $isEducation ? 'diklat-card-education' : 'diklat-card-training' }}">
+    <article class="diklat-item-card relative cursor-pointer {{ $isEducation ? 'diklat-card-education' : 'diklat-card-training' }}">
         {{-- HEADER GAMBAR DENGAN OVERLAY BADGE --}}
         <div class="diklat-card-banner">
             <img
@@ -135,7 +135,7 @@
             @if (!$isEducation && $program->flyer_image)
                 <button
                     type="button"
-                    class="diklat-badge-overlay-brochure"
+                    class="diklat-badge-overlay-brochure relative z-10"
                     onclick="openDiklatBrochureModal('{{ route('information.diklat.brochure', $program->id) }}', '{{ addslashes($program->name) }}')"
                     title="Buka brosur pelatihan (PDF Viewer)"
                 >
@@ -223,7 +223,7 @@
                     <button
                         type="button"
                         onclick="openDiklatBrochureModal('{{ route('information.diklat.brochure', $program->id) }}', '{{ addslashes($program->name) }}')"
-                        class="diklat-footer-brochure-btn"
+                        class="diklat-footer-brochure-btn relative z-10"
                         title="Lihat Brosur (PDF)"
                         style="margin-right: auto !important;"
                     >
@@ -236,7 +236,7 @@
 
                 <a
                     href="{{ route('information.diklat.detail', $program->id) }}"
-                    class="diklat-action-link"
+                    class="diklat-action-link after:absolute after:inset-0"
                     style="margin-left: auto !important;"
                 >
                     <span>Lihat Detail</span>

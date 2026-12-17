@@ -39,14 +39,21 @@ class AdminPpidRequestController extends Controller
     ) {
         $path = $ppidInformationRequest->identity_file;
 
+        $disk = null;
+        if ($path && Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        } elseif ($path && Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        }
+
         abort_if(
-            !$path || !Storage::disk('local')->exists($path),
+            $disk === null,
             404,
             'Dokumen identitas tidak ditemukan.'
         );
 
-        $filePath = Storage::disk('local')->path($path);
-        $mimeType = Storage::disk('local')->mimeType($path);
+        $filePath = Storage::disk($disk)->path($path);
+        $mimeType = Storage::disk($disk)->mimeType($path);
 
         abort_unless(
             in_array($mimeType, [
@@ -63,7 +70,6 @@ class AdminPpidRequestController extends Controller
             return response()->file($filePath, [
                 'Content-Type' => 'application/pdf',
                 'Content-Disposition' => 'inline; filename="dokumen-identitas.pdf"',
-                'Cache-Control' => 'private, no-store',
                 'X-Content-Type-Options' => 'nosniff',
             ]);
         }
@@ -72,7 +78,7 @@ class AdminPpidRequestController extends Controller
         $imageSize = getimagesize($filePath);
 
         abort_if(
-            !$imageSize,
+            ! $imageSize,
             422,
             'Dokumen gambar tidak dapat dibaca.'
         );
@@ -127,40 +133,32 @@ class AdminPpidRequestController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="dokumen-identitas.pdf"',
             'Content-Length' => strlen($pdfContent),
-            'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
-    public function voiceRecording(PpidInformationRequest $ppidInformationRequest)
+    /**
+     * Putar rekaman suara permohonan informasi dari disk privat (mitigasi H2).
+     */
+    public function streamVoiceRecording(PpidInformationRequest $ppidInformationRequest)
     {
         $path = $ppidInformationRequest->voice_recording;
-        $disk = Storage::disk('local');
+        $disk = null;
 
-        abort_if(!$path || !$disk->exists($path), 404, 'Rekaman suara tidak ditemukan.');
+        if ($path && Storage::disk('local')->exists($path)) {
+            $disk = 'local';
+        } elseif ($path && Storage::disk('public')->exists($path)) {
+            $disk = 'public';
+        }
 
-        $mimeType = $disk->mimeType($path);
-        abort_unless(
-            in_array($mimeType, [
-                'audio/mpeg',
-                'audio/wav',
-                'audio/x-wav',
-                'audio/mp4',
-                'audio/ogg',
-                'audio/webm',
-            ], true),
-            415,
-            'Format rekaman suara tidak didukung.'
-        );
+        abort_if($disk === null, 404, 'Rekaman suara tidak ditemukan.');
 
-        return response()->file($disk->path($path), [
-            'Content-Type' => $mimeType,
-            'Content-Disposition' => 'inline; filename="rekaman-permohonan"',
-            'Cache-Control' => 'private, no-store',
+        return response()->file(Storage::disk($disk)->path($path), [
+            'Content-Type' => Storage::disk($disk)->mimeType($path) ?: 'audio/webm',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
-   
+
     public function update(
         Request $request,
         PpidInformationRequest $ppidInformationRequest

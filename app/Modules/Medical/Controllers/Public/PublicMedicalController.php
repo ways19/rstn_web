@@ -234,6 +234,7 @@ class PublicMedicalController extends Controller
 
             $panoramas = collect($rawPanoramas)->values()->map(function ($item, $idx) {
                 $src = trim((string) ($item['src'] ?? ''));
+
                 $isEmbed = str_contains($src, 'google.com/maps/embed')
                     || str_contains($src, 'kuula.co')
                     || str_contains($src, 'matterport.com')

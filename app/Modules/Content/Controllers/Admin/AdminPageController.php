@@ -29,7 +29,6 @@ use App\Modules\Ppid\Services\PpidProfileDataService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class AdminPageController extends Controller
 {
@@ -51,26 +50,30 @@ class AdminPageController extends Controller
 
         $search = trim((string) $request->query('search', ''));
         $category = trim((string) $request->query('category', ''));
-        $pages = $this->pageService->getAll()
+        $allPages = $this->pageService->getAll()
             ->reject(fn ($page) => $page->slug === 'tarif-rawat-inap');
-        $categories = $pages->pluck('category')->filter()->unique()->sort()->values();
+        $categories = $allPages->pluck('category')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+        $searchTerm = mb_strtolower($search);
 
-        if ($search !== '') {
-            $searchTerm = Str::lower($search);
-            $pages = $pages->filter(fn ($page) => Str::contains(
-                Str::lower($page->title.' '.$page->slug),
-                $searchTerm,
-            ));
-        }
+        $sortedPages = $allPages
+            ->filter(function (Page $page) use ($category, $search, $searchTerm): bool {
+                if ($category !== '' && $page->category !== $category) {
+                    return false;
+                }
 
-        if ($category !== '') {
-            $pages = $pages->where('category', $category);
-        }
+                if ($search !== '' && ! str_contains(mb_strtolower($page->title.' '.$page->slug), $searchTerm)) {
+                    return false;
+                }
 
-        $pages = $pages
+                return true;
+            })
             ->sortBy(function ($page) {
-                $pageCategory = strtolower(trim((string) $page->category));
-                $categoryRank = match ($pageCategory) {
+                $category = strtolower(trim((string) $page->category));
+                $categoryRank = match ($category) {
                     'profil', 'profil rs' => 10,
                     'berita' => 20,
                     'ppid' => 30,
@@ -120,20 +123,21 @@ class AdminPageController extends Controller
                     default => 999,
                 };
 
-                return sprintf('%02d-%s-%04d-%06d', $categoryRank, $pageCategory, $slugRank, (int) $page->id);
+                return sprintf('%02d-%s-%04d-%06d', $categoryRank, $category, $slugRank, (int) $page->id);
             })
             ->values();
-        $pageSize = 25;
-        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+
+        $perPage = 15;
+        $currentPage = max(1, $request->integer('page', 1));
         $pages = new LengthAwarePaginator(
-            $pages->forPage($currentPage, $pageSize)->values(),
-            $pages->count(),
-            $pageSize,
+            $sortedPages->forPage($currentPage, $perPage)->values(),
+            $sortedPages->count(),
+            $perPage,
             $currentPage,
             [
-                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'path' => $request->url(),
                 'query' => $request->query(),
-            ],
+            ]
         );
 
         $documents = $this->documentService->getAll()
@@ -176,7 +180,7 @@ class AdminPageController extends Controller
 
         return view(
             'admin.content.pages.index',
-            compact('pages', 'documents', 'sections', 'ppidInfoPages', 'search', 'category', 'categories')
+            compact('pages', 'documents', 'sections', 'ppidInfoPages', 'categories', 'category', 'search')
         );
     }
 

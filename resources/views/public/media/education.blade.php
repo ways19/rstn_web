@@ -40,7 +40,7 @@
             @if($articles->count() > 0)
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
                     @foreach($articles as $item)
-                        <article class="bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 border border-slate-100 dark:border-slate-700 flex flex-col group">
+                        <article class="relative bg-white dark:bg-slate-800 rounded-2xl overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 border border-slate-100 dark:border-slate-700 flex flex-col group cursor-pointer">
                             <div class="relative h-40 overflow-hidden bg-slate-100 dark:bg-slate-700">
                                 <a href="{{ route('education.detail', $item->slug) }}" class="block w-full h-full">
                                     @if($item->image)
@@ -62,7 +62,7 @@
                                 <div>
                                     <span class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">{{ $item->date }}</span>
                                     <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1.5 leading-snug line-clamp-2 group-hover:text-[#007b83] dark:group-hover:text-teal-400 transition">
-                                        <a href="{{ route('education.detail', $item->slug) }}">
+                                        <a href="{{ route('education.detail', $item->slug) }}" class="after:absolute after:inset-0">
                                             {{ $item->title }}
                                         </a>
                                     </h2>

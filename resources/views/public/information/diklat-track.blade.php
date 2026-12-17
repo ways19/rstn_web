@@ -38,44 +38,66 @@
                         Pelacakan Status Pengajuan Diklat
                     </span>
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                        Masukkan Token Akses Pendaftaran
+                        Masukkan Nomor Pendaftaran Diklat
                     </h2>
                     <p class="mt-1.5 text-xs sm:text-sm text-slate-500 leading-relaxed">
-                        Gunakan token rahasia yang diberikan setelah pendaftaran. Jangan bagikan token tersebut kepada orang lain.
+                        Pantau progres verifikasi berkas administrasi dan konfirmasi penerimaan peserta secara real-time.
                     </p>
                 </div>
 
-                <form method="POST" action="{{ route('information.diklat.track.search') }}" class="mt-6">
+                <form method="POST" action="{{ route('information.diklat.track.search') }}" class="mt-6 space-y-3">
                     @csrf
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <div class="relative flex-1">
-                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-5">
+                            <label for="diklat-nomor" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Nomor Pendaftaran
+                            </label>
+                            <div class="relative">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                                    <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                </div>
+                                <input
+                                    id="diklat-nomor"
+                                    type="text"
+                                    name="nomor"
+                                    value="{{ old('nomor', $ticketNumber ?? '') }}"
+                                    placeholder="Contoh: DKL-20261111-2ISPBQ"
+                                    required
+                                    class="w-full rounded-2xl border border-slate-300 bg-white pl-11 pr-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-4 focus:ring-teal-600/10 uppercase"
+                                >
                             </div>
+                        </div>
+                        <div class="md:col-span-4">
+                            <label for="diklat-verification" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Email atau 4 Digit Terakhir No. HP
+                            </label>
                             <input
+                                id="diklat-verification"
                                 type="text"
-                                name="token"
-                                value="{{ old('token', $ticketNumber ?? '') }}"
-                                placeholder="Token akses 64 karakter"
+                                name="verification"
+                                value="{{ old('verification', $verification ?? '') }}"
+                                placeholder="email@anda.com atau 4 digit terakhir HP"
                                 required
-                                minlength="64"
-                                maxlength="64"
-                                pattern="[A-Za-z0-9]{64}"
-                                class="w-full rounded-2xl border border-slate-300 bg-white pl-11 pr-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-4 focus:ring-teal-600/10"
+                                class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-4 focus:ring-teal-600/10"
                             >
                         </div>
-                        <button
-                            type="submit"
-                            class="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#007b83] px-7 py-3.5 text-sm font-bold text-white shadow transition hover:bg-[#005b64] active:scale-98 shrink-0"
-                        >
-                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                            </svg>
-                            <span>Lacak Status</span>
-                        </button>
+                        <div class="md:col-span-3">
+                            <button
+                                type="submit"
+                                class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#007b83] px-7 py-3.5 text-sm font-bold text-white shadow transition hover:bg-[#005b64] active:scale-98"
+                            >
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                                <span>Lacak Status</span>
+                            </button>
+                        </div>
                     </div>
+                    <p class="text-xs text-slate-500">
+                        Demi keamanan data pendaftar, masukkan <strong>Nomor Pendaftaran</strong> beserta <strong>Email atau 4 digit terakhir No. HP</strong> yang digunakan saat mendaftar.
+                    </p>
                 </form>
             </div>
 
@@ -357,7 +379,7 @@
                         <div>
                             <h3 class="text-lg font-black text-slate-900">Nomor Pendaftaran Tidak Ditemukan</h3>
                             <p class="mt-1 text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                                Kami tidak dapat menemukan data dengan token akses yang dimasukkan. Periksa kembali token rahasia Anda.
+                                Kami tidak dapat menemukan data dengan nomor <strong>"{{ $ticketNumber }}"</strong>. Pastikan Anda memasukkan kode pendaftaran lengkap seperti pada lembar bukti tanda terima (contoh: <code>DKL-20261111-XXXXXX</code>).
                             </p>
                         </div>
                         <div class="pt-2">
@@ -380,7 +402,7 @@
                             </div>
                             <h4 class="font-bold text-slate-900">Periksa Nomor Registrasi</h4>
                             <p class="text-slate-500 leading-relaxed">
-                                Token akses diberikan setelah pendaftaran berhasil. Nomor registrasi saja tidak dapat digunakan untuk melihat data.
+                                Dapatkan nomor pendaftaran Anda dari lembar bukti tanda terima pendaftaran (diawali kode <code>DKL-</code>) yang telah Anda unduh saat selesai mengisi formulir.
                             </p>
                         </div>
 
@@ -390,7 +412,7 @@
                             </div>
                             <h4 class="font-bold text-slate-900">Ketikkan di Kolom Pelacakan</h4>
                             <p class="text-slate-500 leading-relaxed">
-                                Masukkan token akses ke kolom pencarian di atas, lalu klik <strong>Lacak Status</strong>.
+                                Masukkan nomor pendaftaran ke kolom pencarian di atas, lalu klik <strong>Lacak Status</strong>.
                             </p>
                         </div>
 

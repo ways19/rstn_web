@@ -20,7 +20,7 @@
     </div>
 
     <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        @cmsHtml($page->content)
+        {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
         
         <section class="facility-page">
 

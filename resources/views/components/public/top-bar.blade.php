@@ -12,7 +12,7 @@
         <div class="flex items-center space-x-6">
             <a href="{{ route('about') }}" class="font-bold text-white hover:text-blue-200 transition">Tentang Rumah
                 Sakit</a>
-            <a href="{{ route('news') }}" class="font-medium text-blue-100 hover:text-white transition">Berita & Blog</a>
+            <a href="{{ route('news') }}" class="font-medium text-blue-100 hover:text-white transition">Berita</a>
             <a href="tel:{{ preg_replace('/[^0-9+]/', '', $topPhone) }}"
                 class="flex items-center space-x-1.5 font-medium text-blue-100 hover:text-white transition">
                 <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">

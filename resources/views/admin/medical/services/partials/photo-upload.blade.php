@@ -79,6 +79,9 @@
             const files = event.target.files;
             if (!files || files.length === 0) return;
 
+            const MIN_WIDTH = 4000;
+            const MIN_HEIGHT = 2000;
+
             Array.from(files).forEach(file => {
                 const fileIndex = this.panoFilesBuffer.length;
                 this.panoFilesBuffer.push(file);
@@ -87,13 +90,35 @@
 
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    this.panoItems.push({
-                        uid,
-                        src: e.target.result,
-                        label: defaultLabel,
-                        isNew: true,
-                        fileIndex,
-                    });
+                    const img = new Image();
+                    img.onload = () => {
+                        const w = img.naturalWidth;
+                        const h = img.naturalHeight;
+                        const isTooSmall = w < MIN_WIDTH || h < MIN_HEIGHT;
+                        this.panoItems.push({
+                            uid,
+                            src: e.target.result,
+                            label: defaultLabel,
+                            isNew: true,
+                            fileIndex,
+                            resWidth: w,
+                            resHeight: h,
+                            resWarning: isTooSmall,
+                        });
+                    };
+                    img.onerror = () => {
+                        this.panoItems.push({
+                            uid,
+                            src: e.target.result,
+                            label: defaultLabel,
+                            isNew: true,
+                            fileIndex,
+                            resWidth: null,
+                            resHeight: null,
+                            resWarning: false,
+                        });
+                    };
+                    img.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
             });
@@ -101,8 +126,19 @@
             this.syncPanoFileInput();
         },
 
+        normalizePanoUrl(input) {
+            const value = input.trim();
+
+            const iframeMatch = value.match(/<iframe\b[^>]*\bsrc\s*=\s*([^\s>]+)/i);
+            if (iframeMatch) {
+                return iframeMatch[1].replace(/^[\x22\x27]|[\x22\x27]$/g, '');
+            }
+
+            return value;
+        },
+
         addPanoUrl() {
-            const url = this.panoUrlInputVal.trim();
+            const url = this.normalizePanoUrl(this.panoUrlInputVal);
             if (!url) return;
             if (!this.panoItems.some(p => p.src === url)) {
                 this.panoItems.push({
@@ -338,6 +374,16 @@
                             </template>
                             <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-bold"
                                   x-text="'#' + (idx + 1)"></span>
+                            {{-- Badge resolusi: tampil hanya untuk file baru yang sudah diukur --}}
+                            <template x-if="item.isNew && item.resWidth">
+                                <span
+                                    class="absolute bottom-1 inset-x-1 py-0.5 rounded text-center text-[8px] font-bold leading-tight"
+                                    :class="item.resWarning
+                                        ? 'bg-amber-500/90 text-white'
+                                        : 'bg-teal-600/90 text-white'"
+                                    x-text="item.resWidth + '×' + item.resHeight"
+                                ></span>
+                            </template>
                         </div>
 
                         <div class="min-w-0 flex-1 space-y-1">
@@ -366,6 +412,14 @@
                                 </div>
                             </div>
 
+                            {{-- Peringatan resolusi terlalu kecil --}}
+                            <template x-if="item.resWarning">
+                                <p class="flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10.5px] leading-snug text-amber-800">
+                                    <svg class="mt-px w-3.5 h-3.5 shrink-0 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
+                                    <span>Resolusi <strong x-text="item.resWidth + '×' + item.resHeight + 'px'"></strong> terlalu kecil. Minimum <strong>4000×2000px</strong> agar tampil tajam di web. Foto mungkin terlihat blur/pecah.</span>
+                                </p>
+                            </template>
+
                             <input
                                 type="text"
                                 x-model="item.label"
@@ -392,7 +446,7 @@
             <span class="text-xs font-bold text-slate-800 group-hover:text-[#007b83] transition">
                 + Tambah Foto 360° dari Komputer (Bisa Pilih Banyak)
             </span>
-            <span class="text-[10.5px] text-slate-400 mt-0.5">Rekomendasi rasio 2:1 (Equirectangular) JPG / PNG / WebP &bull; Maks. 15 MB per file</span>
+            <span class="text-[10.5px] text-slate-400 mt-0.5">Rasio 2:1 (Equirectangular) · <strong class="text-slate-600">Min. 4000×2000px</strong> agar tampil tajam · JPG / PNG / WebP · Maks. 15 MB</span>
         </button>
 
         <!-- Input Tambah URL / Embed 360° Opsional -->
@@ -401,23 +455,29 @@
                 type="text"
                 x-model="panoUrlInputVal"
                 @keydown.enter.prevent="addPanoUrl()"
-                placeholder="Atau tempel URL / Embed 360° (Travvir, Google Maps, Kuula, dll)..."
-                class="sm:col-span-7 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-teal-600 focus:outline-none focus:bg-white"
+                placeholder="URL embed 360° (kuula.co, matterport.com, dsb.) atau kode embed lengkap..."
+                class="sm:col-span-6 px-3 py-2 bg-slate-50 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none focus:bg-white"
             >
             <input
                 type="text"
                 x-model="panoLabelInputVal"
                 @keydown.enter.prevent="addPanoUrl()"
                 placeholder="Label sudut (opsional)..."
-                class="sm:col-span-3 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-teal-600 focus:outline-none focus:bg-white"
+                class="sm:col-span-3 px-3 py-2 bg-slate-50 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none focus:bg-white"
             >
             <button
                 type="button"
                 @click="addPanoUrl()"
-                class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 hover:border-teal-200 text-xs font-semibold transition cursor-pointer"
+                class="sm:col-span-3 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-[#007b83] hover:bg-[#00666d] active:bg-[#005b64] text-white border border-teal-700 text-xs font-extrabold shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 transition cursor-pointer"
             >
-                + URL
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>
+                <span>Tambah ke daftar</span>
             </button>
         </div>
+        <p class="rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-[11px] leading-relaxed text-teal-900">
+            <span class="font-extrabold">Langkah 1:</span> Klik <strong>Tambah ke daftar</strong> agar URL masuk ke preview di atas.
+            <span class="mx-1 text-teal-500">›</span>
+            <span class="font-extrabold">Langkah 2:</span> Klik <strong>Perbarui Layanan</strong> di bawah agar tersimpan dan tampil di web publik.
+        </p>
     </div>
 </div>

@@ -10,7 +10,7 @@
     <div class="bg-slate-50 border-b border-slate-200/60">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <nav class="flex items-center gap-2 py-2.5 sm:py-3 text-xs sm:text-sm" aria-label="Breadcrumb">
-                <a href="{{ route('contact') }}" class="font-medium text-slate-500 hover:text-[#007b83] transition">Aduan</a>
+                <a href="{{ route('aduan.pengaduan.online.pasien') }}" class="font-medium text-slate-500 hover:text-[#007b83] transition">Aduan</a>
                 <span class="text-slate-300">&rsaquo;</span>
                 <span class="font-semibold text-[#007b83]">Lacak Tiket Pengaduan</span>
             </nav>
@@ -21,58 +21,61 @@
     <section class="pt-6 sm:pt-8 pb-14 sm:pb-20 bg-slate-50/70">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
 
-            {{-- 2. FORM PENCARIAN TIKET --}}
+            {{-- 2. FORM PENCARIAN TIKET (VERIFIKASI 2 FAKTOR) --}}
             <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs space-y-4">
                 <form method="POST" action="{{ route('aduan.lacak.search') }}" class="space-y-3">
                     @csrf
-                    <label for="ticket-input" class="block text-xs sm:text-sm font-bold text-slate-800">
-                        Masukkan Nomor Tiket Anda:
-                    </label>
-
-                    <div class="flex flex-col sm:flex-row items-stretch gap-3">
-                        <div class="relative flex-1">
-                            <label for="contact-input" class="sr-only">Nomor WhatsApp atau email pelapor untuk laporan WBS/benturan kepentingan</label>
-                            <input 
-                                type="text" 
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-5">
+                            <label for="ticket-input" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">
+                                Nomor Tiket Laporan
+                            </label>
+                            <input
+                                type="text"
                                 id="ticket-input"
-                                name="ticket" 
-                                value="{{ old('ticket', $ticket) }}"
-                                placeholder="CONTOH: TKT-20260806-3AF2B9"
+                                name="ticket"
+                                value="{{ old('ticket', $ticket ?? '') }}"
+                                placeholder="CONTOH: WBS-20261214-..."
                                 required
-                                class="w-full px-4 py-3 sm:py-3.5 bg-slate-50/60 border border-slate-300/80 rounded-xl text-sm font-mono uppercase font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83] focus:border-[#007b83] focus:bg-white transition shadow-2xs"
+                                class="w-full px-4 py-3 bg-slate-50/60 border border-slate-300/80 rounded-xl text-sm font-mono uppercase font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83] focus:border-[#007b83] focus:bg-white transition shadow-2xs"
                             >
-                            @if($hasSearched)
-                                <a href="{{ route('aduan.lacak') }}" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold p-1" title="Reset">
+                        </div>
+
+                        <div class="md:col-span-4">
+                            <label for="verification-input" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">
+                                Email atau 4 Digit Terakhir No. HP
+                            </label>
+                            <input
+                                type="text"
+                                id="verification-input"
+                                name="verification"
+                                value="{{ old('verification', $verification ?? '') }}"
+                                placeholder="email@anda.com atau 4 digit terakhir HP"
+                                required
+                                class="w-full px-4 py-3 bg-slate-50/60 border border-slate-300/80 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83] focus:border-[#007b83] focus:bg-white transition shadow-2xs"
+                            >
+                        </div>
+
+                        <div class="md:col-span-3 flex gap-2">
+                            <button
+                                type="submit"
+                                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#007b83] hover:bg-[#00656c] text-white font-bold text-xs sm:text-sm shadow-xs hover:shadow transition duration-150 cursor-pointer select-none"
+                            >
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                                <span>Lacak Tiket</span>
+                            </button>
+                            @if(!empty($ticket))
+                                <a href="{{ route('aduan.lacak') }}" class="inline-flex items-center justify-center px-3.5 py-3 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 text-xs font-bold" title="Reset">
                                     ✕
                                 </a>
                             @endif
                         </div>
-
-                        <div class="relative flex-1">
-                            <input
-                                type="text"
-                                id="contact-input"
-                                name="contact"
-                                value="{{ old('contact') }}"
-                                placeholder="WhatsApp / email pelapor (WBS/COI)"
-                                autocomplete="off"
-                                class="w-full px-4 py-3 sm:py-3.5 bg-slate-50/60 border border-slate-300/80 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83] focus:border-[#007b83] focus:bg-white transition shadow-2xs"
-                            >
-                        </div>
-
-                        <button 
-                            type="submit"
-                            class="inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-[#007b83] hover:bg-[#00656c] text-white font-bold text-xs sm:text-sm shadow-xs hover:shadow transition duration-150 cursor-pointer shrink-0 select-none"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                            </svg>
-                            <span>Lacak Tiket</span>
-                        </button>
                     </div>
 
                     <p class="text-[11.5px] sm:text-xs text-slate-500 font-medium">
-                        Untuk WBS atau benturan kepentingan, isi nomor WhatsApp/email yang sama dengan formulir laporan. Hasil hanya menampilkan status demi menjaga kerahasiaan laporan.
+                        Demi keamanan pelapor, pelacakan memerlukan <strong>Nomor Tiket</strong> beserta <strong>Email atau 4 digit terakhir No. HP</strong> yang Anda daftarkan saat melapor.
                     </p>
                 </form>
             </div>
@@ -162,12 +165,6 @@
                             </div>
 
                             {{-- Informasi Rincian Aduan & Tanggapan Resmi --}}
-                            @if(!empty($searchResult['private']))
-                                <div class="rounded-2xl border border-teal-200 bg-teal-50/70 p-5 text-sm text-teal-950">
-                                    Status laporan Anda: <strong>{{ $searchResult['status_label'] }}</strong>.
-                                    Rincian laporan, catatan tindak lanjut, dan lampiran tidak ditampilkan melalui halaman publik.
-                                </div>
-                            @else
                             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                                 {{-- Kiri: Detail Isi Aduan --}}
                                 <div class="lg:col-span-6 bg-slate-50/80 rounded-2xl p-5 border border-slate-200/80 space-y-3.5">
@@ -249,7 +246,6 @@
                                     @endif
                                 </div>
                             </div>
-                            @endif
                         </div>
                     </div>
                 @else
@@ -261,10 +257,11 @@
                             </div>
                             <div class="space-y-1">
                                 <h3 class="font-extrabold text-xs sm:text-sm text-rose-900">
-                                    Tiket tidak ditemukan atau verifikasi kontak gagal
+                                    Nomor Tiket "{{ $ticket }}" Tidak Ditemukan
                                 </h3>
                                 <p class="text-xs text-rose-800 leading-relaxed">
-                                    Periksa kembali nomor tiket dan kontak yang Anda masukkan. Jika baru mengirim laporan, silakan tunggu beberapa menit atau hubungi kontak pengaduan resmi.
+                                    Pastikan format nomor tiket sudah sesuai dengan bukti tanda terima aduan Anda (Contoh: <code>TKT-20260806-3AF2B9</code>, <code>WBS-...</code>, atau <code>COI-...</code>).
+                                    Apabila Anda baru saja mengirimkan formulir, silakan tunggu beberapa menit atau hubungi kontak pengaduan kami.
                                 </p>
                             </div>
                         </div>
@@ -283,7 +280,7 @@
                         </h2>
                     </div>
                     <p class="text-xs text-slate-500 font-normal">
-                        Menampilkan ringkasan aduan layanan umum demi transparansi pelayanan. Laporan WBS dan benturan kepentingan tidak ditampilkan di daftar publik.
+                        Menampilkan isi aduan, tanggal masuk, dan status penanganan demi transparansi pelayanan.
                     </p>
                 </div>
 

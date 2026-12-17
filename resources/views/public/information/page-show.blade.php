@@ -26,7 +26,7 @@
         <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-8">
             <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xs p-6 sm:p-10">
                 <div class="prose prose-slate dark:prose-invert max-w-none prose-headings:text-slate-900 dark:prose-headings:text-white prose-a:text-[#007b83] dark:prose-a:text-teal-400">
-                    @cmsHtml($page->content)
+                    {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
                 </div>
             </article>
 

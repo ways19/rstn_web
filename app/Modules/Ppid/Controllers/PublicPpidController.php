@@ -7,8 +7,9 @@ use App\Models\Page;
 use App\Models\PpidDocument;
 use App\Models\PpidInformationRequest;
 use App\Models\PpidObjection;
+use App\Modules\Ppid\Services\PpidDutiesDataService;
+use App\Modules\Ppid\Services\PpidProfileDataService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PublicPpidController extends Controller
@@ -23,7 +24,7 @@ class PublicPpidController extends Controller
         $page = Page::where('slug', 'profil-ppid')
             ->where('is_active', true)
             ->firstOrFail();
-        $ppidData = \App\Modules\Ppid\Services\PpidProfileDataService::get();
+        $ppidData = PpidProfileDataService::get();
 
         return view('public.ppid.profile-main', compact('page', 'ppidData'));
     }
@@ -42,7 +43,7 @@ class PublicPpidController extends Controller
         $page = Page::where('slug', 'struktur-ppid')
             ->where('is_active', true)
             ->firstOrFail();
-        $ppidData = \App\Modules\Ppid\Services\PpidProfileDataService::get();
+        $ppidData = PpidProfileDataService::get();
 
         return view('public.ppid.profile-structure', compact('page', 'ppidData'));
     }
@@ -52,7 +53,7 @@ class PublicPpidController extends Controller
         $page = Page::where('slug', 'tugas-fungsi-ppid')
             ->where('is_active', true)
             ->firstOrFail();
-        $dutiesData = \App\Modules\Ppid\Services\PpidDutiesDataService::get();
+        $dutiesData = PpidDutiesDataService::get();
 
         return view('public.ppid.profile-duties', compact('page', 'dutiesData'));
     }
@@ -194,7 +195,7 @@ class PublicPpidController extends Controller
 
         return view('public.ppid.request-information', compact('page'));
     }
-    
+
     public function submitInformationRequest(Request $request)
     {
         $hasVoiceRecording = $request->hasFile('voice_recording');
@@ -238,12 +239,7 @@ class PublicPpidController extends Controller
             'persetujuan' => ['required', 'accepted'],
 
             // Rekaman suara opsional
-            'voice_recording' => [
-                'nullable',
-                'file',
-                'mimetypes:audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/ogg,audio/webm',
-                'max:10240',
-            ],
+            'voice_recording' => ['nullable', 'file', 'mimetypes:audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/ogg,audio/webm', 'max:10240'],
         ], [
             'kategori_pemohon.required' => 'Kategori pemohon wajib dipilih.',
             'nik.required' => 'NIK wajib diisi.',
@@ -268,54 +264,37 @@ class PublicPpidController extends Controller
             'persetujuan.accepted' => 'Anda harus menyetujui pernyataan sebelum mengirim permohonan.',
 
             'voice_recording.max' => 'Ukuran rekaman suara maksimal 10 MB.',
-            'voice_recording.mimetypes' => 'Rekaman harus berformat audio yang didukung.',
         ]);
 
-        $identityPath = null;
+        $identityPath = $request->file('identity_file')
+            ->store('ppid/identity', 'local');
+
         $voiceRecordingPath = null;
 
-        try {
-            $identityPath = $request->file('identity_file')
-                ->store('ppid/identity', 'local');
-            if (!$identityPath) {
-                throw new \RuntimeException('Gagal menyimpan dokumen identitas PPID.');
-            }
-
-            if ($request->hasFile('voice_recording')) {
-                $voiceRecordingPath = $request->file('voice_recording')
-                    ->store('ppid/information', 'local');
-                if (!$voiceRecordingPath) {
-                    throw new \RuntimeException('Gagal menyimpan rekaman permohonan PPID.');
-                }
-            }
-
-            $ticketNumber = 'PPID-' . now()->format('Ymd') . '-'
-                . strtoupper(Str::random(6));
-
-            $informationRequest = PpidInformationRequest::create([
-                'ticket_number' => $ticketNumber,
-                'applicant_category' => $validated['kategori_pemohon'],
-                'nik' => $validated['nik'],
-                'name' => $validated['applicant_name'],
-                'phone' => $validated['applicant_phone'],
-                'email' => $validated['email'],
-                'address' => $validated['applicant_address'],
-                'information_detail' => $validated['rincian_informasi'] ?? null,
-                'purpose' => $validated['tujuan'] ?? null,
-                'obtaining_method' => $validated['cara_memperoleh'] ?? null,
-                'delivery_method' => $validated['cara_pengiriman'],
-                'identity_file' => $identityPath,
-                'voice_recording' => $voiceRecordingPath,
-                'status' => 'diajukan',
-            ]);
-        } catch (\Throwable $exception) {
-            Storage::disk('local')->delete(array_filter([
-                $identityPath,
-                $voiceRecordingPath,
-            ]));
-
-            throw $exception;
+        if ($request->hasFile('voice_recording')) {
+            $voiceRecordingPath = $request->file('voice_recording')
+                ->store('ppid/information', 'local');
         }
+
+        $ticketNumber = 'PPID-'.now()->format('Ymd').'-'
+            .strtoupper(Str::random(6));
+
+        $informationRequest = PpidInformationRequest::create([
+            'ticket_number' => $ticketNumber,
+            'applicant_category' => $validated['kategori_pemohon'],
+            'nik' => $validated['nik'],
+            'name' => $validated['applicant_name'],
+            'phone' => $validated['applicant_phone'],
+            'email' => $validated['email'],
+            'address' => $validated['applicant_address'],
+            'information_detail' => $validated['rincian_informasi'] ?? null,
+            'purpose' => $validated['tujuan'] ?? null,
+            'obtaining_method' => $validated['cara_memperoleh'] ?? null,
+            'delivery_method' => $validated['cara_pengiriman'],
+            'identity_file' => $identityPath,
+            'voice_recording' => $voiceRecordingPath,
+            'status' => 'diajukan',
+        ]);
 
         return redirect()
             ->route('ppid.request.success', [
@@ -336,7 +315,6 @@ class PublicPpidController extends Controller
     /**
      * Memeriksa nomor tiket secara otomatis dari form keberatan.
      */
-    
     public function checkObjectionTicket(Request $request)
     {
         $ticketNumber = strtoupper(
@@ -356,7 +334,7 @@ class PublicPpidController extends Controller
             $ticketNumber
         )->exists();
 
-        if (!$requestExists) {
+        if (! $requestExists) {
             return response()->json([
                 'valid' => false,
                 'message' => 'Nomor tiket tidak ditemukan. Periksa kembali nomor tiket Anda.',
@@ -383,7 +361,6 @@ class PublicPpidController extends Controller
         ]);
     }
 
-
     public function submitObjection(Request $request)
     {
         $request->merge([
@@ -404,7 +381,7 @@ class PublicPpidController extends Controller
             'information_purpose' => ['nullable', 'string', 'max:255'],
 
             'applicant_name' => ['required', 'string', 'max:255'],
-            'applicant_phone' => ['required','regex:/^[0-9]+$/','max:20',],
+            'applicant_phone' => ['required', 'regex:/^[0-9]+$/', 'max:20'],
             'applicant_address' => ['required', 'string'],
 
             'representative_name' => ['nullable', 'string', 'max:255'],
@@ -423,12 +400,7 @@ class PublicPpidController extends Controller
                 'string',
             ],
 
-            'voice_recording' => [
-                'nullable',
-                'file',
-                'mimetypes:audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/ogg,audio/webm',
-                'max:10240',
-            ],
+            'voice_recording' => ['nullable', 'file', 'mimetypes:audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/ogg,audio/webm', 'max:10240'],
         ], [
             'ticket_number.required' => 'Nomor tiket permohonan informasi wajib diisi.',
             'ticket_number.exists' => 'Nomor tiket tidak ditemukan. Periksa kembali nomor tiket Anda.',
@@ -445,52 +417,41 @@ class PublicPpidController extends Controller
 
         $voiceRecordingPath = null;
 
-        try {
-            if ($request->hasFile('voice_recording')) {
-                $voiceRecordingPath = $request->file('voice_recording')
-                    ->store('ppid/objection', 'local');
-                if (!$voiceRecordingPath) {
-                    throw new \RuntimeException('Gagal menyimpan rekaman pengajuan keberatan PPID.');
-                }
-            }
-
-            $objectionReasons = null;
-
-            if (!empty($validated['objection_reasons'])) {
-                $objectionReasons = implode(
-                    ', ',
-                    $validated['objection_reasons']
-                );
-            }
-
-            PpidObjection::create([
-                // Nomor keberatan mengikuti nomor tiket permohonan informasi.
-                'objection_ticket_number' => $ticketNumber,
-                'ticket_number' => $ticketNumber,
-
-                'information_purpose' => $validated['information_purpose'] ?? null,
-
-                'applicant_name' => $validated['applicant_name'],
-                'applicant_phone' => $validated['applicant_phone'],
-                'applicant_address' => $validated['applicant_address'],
-
-                'representative_name' => $validated['representative_name'] ?? null,
-                'representative_phone' => $validated['representative_phone'] ?? null,
-                'representative_address' => $validated['representative_address'] ?? null,
-
-                'objection_reasons' => $objectionReasons,
-                'objection_chronology' => $validated['objection_chronology'] ?? null,
-
-                'voice_recording' => $voiceRecordingPath,
-                'status' => 'diajukan',
-            ]);
-        } catch (\Throwable $exception) {
-            if ($voiceRecordingPath) {
-                Storage::disk('local')->delete($voiceRecordingPath);
-            }
-
-            throw $exception;
+        if ($request->hasFile('voice_recording')) {
+            $voiceRecordingPath = $request->file('voice_recording')
+                ->store('ppid/objection', 'local');
         }
+
+        $objectionReasons = null;
+
+        if (! empty($validated['objection_reasons'])) {
+            $objectionReasons = implode(
+                ', ',
+                $validated['objection_reasons']
+            );
+        }
+
+        PpidObjection::create([
+            // Nomor keberatan mengikuti nomor tiket permohonan informasi.
+            'objection_ticket_number' => $ticketNumber,
+            'ticket_number' => $ticketNumber,
+
+            'information_purpose' => $validated['information_purpose'] ?? null,
+
+            'applicant_name' => $validated['applicant_name'],
+            'applicant_phone' => $validated['applicant_phone'],
+            'applicant_address' => $validated['applicant_address'],
+
+            'representative_name' => $validated['representative_name'] ?? null,
+            'representative_phone' => $validated['representative_phone'] ?? null,
+            'representative_address' => $validated['representative_address'] ?? null,
+
+            'objection_reasons' => $objectionReasons,
+            'objection_chronology' => $validated['objection_chronology'] ?? null,
+
+            'voice_recording' => $voiceRecordingPath,
+            'status' => 'diajukan',
+        ]);
 
         return redirect()
             ->route('ppid.request.objection')
@@ -504,27 +465,34 @@ class PublicPpidController extends Controller
             ->where('is_active', true)
             ->firstOrFail();
 
-        // Form pelacakan menggunakan parameter bernama "ticket".
-        $validated = $request->validate([
-            'ticket' => ['nullable', 'string', 'max:100'],
-        ]);
-
         $ticket = null;
         $objection = null;
-        $ticketNumber = strtoupper(trim($validated['ticket'] ?? ''));
-        $ticketSearched = $ticketNumber !== '';
+        $ticketNumber = '';
+        $verification = '';
+        $ticketSearched = false;
 
-        if ($ticketSearched) {
-            $ticket = PpidInformationRequest::where(
-                'ticket_number',
-                $ticketNumber
-            )->first();
+        if ($request->isMethod('post')) {
+            $validated = $request->validate([
+                'ticket' => ['required', 'string', 'max:100'],
+                'verification' => ['required', 'string', 'max:255'],
+            ], [
+                'ticket.required' => 'Nomor tiket wajib diisi.',
+                'verification.required' => 'Email atau 4 digit terakhir No. HP wajib diisi.',
+            ]);
 
-            if ($ticket) {
-                $objection = PpidObjection::where(
-                    'ticket_number',
-                    $ticket->ticket_number
-                )->latest()->first();
+            $ticketNumber = strtoupper(trim($validated['ticket']));
+            $verification = trim($validated['verification']);
+            $ticketSearched = $ticketNumber !== '';
+
+            if ($ticketSearched) {
+                $candidate = PpidInformationRequest::where('ticket_number', $ticketNumber)->first();
+
+                if ($candidate && $this->matchesApplicantContact($verification, [$candidate->email, $candidate->phone])) {
+                    $ticket = $candidate;
+                    $objection = PpidObjection::where('ticket_number', $ticket->ticket_number)
+                        ->latest()
+                        ->first();
+                }
             }
         }
 
@@ -532,8 +500,43 @@ class PublicPpidController extends Controller
             'page',
             'ticket',
             'objection',
-            'ticketSearched'
+            'ticketSearched',
+            'ticketNumber',
+            'verification'
         ));
+    }
+
+    /**
+     * Verifikasi faktor kedua pelacakan PPID: cocokkan email atau 4 digit terakhir nomor HP pemohon.
+     *
+     * @param  array<int, string|null>  $contacts
+     */
+    private function matchesApplicantContact(string $input, array $contacts): bool
+    {
+        $normalizedInput = strtolower(trim($input));
+        $inputDigits = preg_replace('/\D+/', '', $normalizedInput) ?? '';
+
+        if ($normalizedInput === '') {
+            return false;
+        }
+
+        foreach ($contacts as $contact) {
+            $clean = strtolower(trim((string) $contact));
+            if ($clean === '') {
+                continue;
+            }
+
+            if ($clean === $normalizedInput) {
+                return true;
+            }
+
+            $contactDigits = preg_replace('/\D+/', '', $clean) ?? '';
+            if (strlen($inputDigits) === 4 && strlen($contactDigits) >= 4 && str_ends_with($contactDigits, $inputDigits)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function requestStatistics(Request $request)
@@ -547,7 +550,7 @@ class PublicPpidController extends Controller
                 'nullable',
                 'integer',
                 'min:2020',
-                'max:' . now()->year,
+                'max:'.now()->year,
             ],
         ]);
 
