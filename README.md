@@ -87,7 +87,65 @@ if (!(Test-Path "database/database.sqlite")) { New-Item "database/database.sqlit
 php artisan migrate --seed
 ```
 
-### 6. Jalankan Server Pengembangan
+### 6. Publikasi File Upload
+Jalankan symlink storage agar gambar profil yang diunggah melalui CMS dapat diakses:
+```bash
+php artisan storage:link
+```
+Pastikan document root web server mengarah ke direktori `public/`. `.htaccess` pada `public/uploads/` hanya berlaku untuk Apache; pada Nginx, blokir eksekusi PHP di direktori tersebut secara eksplisit.
+
+### 7. Keamanan Deployment Production
+
+- Atur document root web server agar hanya mengarah ke direktori `public/` aplikasi. Jangan pernah menggunakan root proyek sebagai document root.
+- Buat variabel environment production di server atau secret manager. Jangan unggah `.env` milik developer maupun file `.env.*` lainnya. `.env.production.example` berisi placeholder dan bukan konfigurasi siap pakai.
+- Atur `APP_ENV=production`, `APP_DEBUG=false`, dan `LOG_LEVEL=warning`. Gunakan akun database unik dengan hak akses minimum yang dibutuhkan aplikasi.
+- Deploy menggunakan artefak Git/CI yang sudah ditinjau atau daftar file yang diizinkan; jangan mengunggah seluruh direktori kerja. Kecualikan `.env*`, `.git/`, `scratch/`, `database/`, dan `public/fonts-manifest.dev.json`. `.gitignore` tidak melindungi unggahan FTP/SFTP manual.
+- Workflow GitHub Actions di `.github/workflows/ci.yml` menjalankan tes regresi keamanan terpilih dan build frontend pada push serta pull request. Tinjau hasil CI sebelum membuat artefak deployment.
+- Hapus `scratch/` beserta skrip ad-hoc dari server production. Salinan lokal boleh dipertahankan jika masih diperlukan, tetapi jangan diunggah.
+- Simpan direktori `storage/` milik Laravel di luar web root. Symlink `public/storage` memang dapat diakses publik untuk file unggahan; pastikan isinya hanya file yang memang boleh diakses publik.
+- Berkas identitas dan rekaman PPID baru disimpan pada disk privat. Setelah mencadangkan database dan berkas, tinjau rencana migrasi berkas lama dengan `php artisan ppid:secure-files`, lalu jalankan `php artisan ppid:secure-files --apply` untuk memindahkan berkas yang dirujuk database dan menghapus salinan publiknya.
+- Lampiran laporan gratifikasi UPG disimpan privat dan hanya dapat diunduh petugas berizin. Setelah backup database dan berkas, jalankan `php artisan upg:secure-files` untuk dry-run lalu `php artisan upg:secure-files --apply` untuk memindahkan lampiran lama dari disk publik.
+- Perubahan admin, unggahan, serta percobaan login dicatat pada tabel `admin_audit_logs` tanpa menyimpan isi request. Batasi akses database dan backup karena catatan mencakup identitas petugas, route, alamat IP, dan hasil tindakan.
+- Isi `TRUSTED_PROXIES` hanya dengan IP/CIDR reverse proxy atau load balancer yang benar-benar berada di depan aplikasi, pisahkan dengan koma, dan jangan gunakan `*`. Kosongkan bila tidak ada proxy tepercaya. Jalankan ulang `php artisan config:cache` setelah mengubah nilai.
+- Untuk sesi production, gunakan `SESSION_ENCRYPT=true`, `SESSION_SECURE_COOKIE=true`, `SESSION_SAME_SITE=strict`, dan masa berlaku singkat melalui `SESSION_LIFETIME` (template menetapkan 30 menit). Pastikan pengguna tidak bergantung pada alur lintas situs sebelum menerapkan `strict`.
+- Login administrator mewajibkan TOTP; akun lama akan diminta mendaftarkan aplikasi autentikator pada login berikutnya. Kode pemulihan hanya ditampilkan sekali. Setelah backup database, jalankan `php artisan migrate --force` saat deployment; pastikan `APP_KEY` production telah disetel karena secret TOTP dienkripsi, dan konfigurasikan SMTP untuk reset kata sandi. Formulir lupa kata sandi memberi respons generik untuk mencegah enumerasi alamat email.
+- `X-Frame-Options: DENY` dan `frame-ancestors 'none'` aktif. Kebijakan CSP lengkap masih dalam mode `Content-Security-Policy-Report-Only` karena halaman saat ini memiliki banyak skrip/handler inline dan sumber pihak ketiga. Tinjau pelanggaran pada browser, migrasikan skrip ke file/nonce, lalu aktifkan CSP secara bertahap; jangan menambahkan `unsafe-inline` sebagai solusi permanen.
+- Kontak pelaporan kerentanan tersedia pada `/.well-known/security.txt`. Pastikan mailbox yang tercantum dipantau oleh tim yang menangani keamanan dan perbarui `Expires` sebelum tanggal kedaluwarsa.
+- Batasi `LIBRARY_PDF_ALLOWED_HOSTS` ke host HTTPS resmi yang dipakai dokumen perpustakaan. Daftar ini hanya menerima host, tanpa skema atau path; setelah mengubahnya, jalankan ulang `php artisan config:cache`.
+- Tautan dokumen SI PUTRI hanya menerima HTTPS dan host dalam `SIPUTRI_PREVIEW_ALLOWED_HOSTS` (default: Google Drive/Docs). Tambahkan host hanya jika telah diverifikasi dan memang diperlukan.
+- Rotasi password database production sebelum deployment jika pernah tersimpan di `.env`, skrip `scratch`, backup yang terekspos, atau artefak deployment. Mengganti template yang terlacak Git tidak menghapus nilai lama dari riwayat Git. Perbarui secret di server, pastikan aplikasi berhasil terhubung, lalu cabut password lama. Rotasi `APP_KEY` hanya jika pernah terekspos karena sesi dan data yang dienkripsi dengan key lama akan tidak berlaku.
+- Pastikan server aktif hanya mengembalikan error—bukan isi file—untuk URL `/.env`, `/.git/config`, `/scratch/`, `/database/`, dan `/fonts-manifest.dev.json`. Pastikan unggahan publik tetap berfungsi.
+
+Contoh konfigurasi Apache (sesuaikan path direktori):
+
+```apache
+DocumentRoot /var/www/rstn_profile/public
+<Directory /var/www/rstn_profile>
+    Require all denied
+</Directory>
+<Directory /var/www/rstn_profile/public>
+    AllowOverride All
+    Require all granted
+</Directory>
+<Directory /var/www/rstn_profile/public>
+    <Files "fonts-manifest.dev.json">
+        Require all denied
+    </Files>
+</Directory>
+```
+
+Contoh direktif Nginx untuk blok `server` situs (sesuaikan path direktori):
+
+```nginx
+root /var/www/rstn_profile/public;
+location ~ /\.(?!well-known(?:/|$)) { deny all; }
+location ~* ^/(?:scratch|database)(?:/|$) { deny all; }
+location = /fonts-manifest.dev.json { deny all; }
+```
+
+Direktori `storage/` pada root proyek terlindungi karena berada di luar document root. Jangan blokir `/storage` di bawah `public/`, karena path tersebut merupakan symlink untuk file unggahan publik.
+
+### 8. Jalankan Server Pengembangan
 Buka 2 tab terminal:
 
 **Terminal 1 (Backend Laravel):**

@@ -8,7 +8,7 @@
                 <p class="text-xs text-slate-500 mt-0.5">Pantau keluhan, kritik, saran, serta apresiasi pelayanan dari
                     formulir aduan publik.</p>
             </div>
-            <a href="{{ route('aduan.pengaduan.online.pasien') }}" target="_blank"
+            <a href="{{ route('pages.show', ['slug' => 'pengaduan-online-pasien']) }}" target="_blank"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#007b83] font-bold text-xs border border-teal-200 shadow-2xs transition self-start sm:self-auto">
                 <span>Lihat Form Aduan Publik</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

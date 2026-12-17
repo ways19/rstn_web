@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\CmsHtmlSanitizer;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -28,6 +30,13 @@ class Referensi extends Model
         'order' => 'integer',
         'metadata' => 'array',
     ];
+
+    protected function konten(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => app(CmsHtmlSanitizer::class)->sanitize($value === null ? null : (string) $value),
+        );
+    }
 
     protected static function booted()
     {

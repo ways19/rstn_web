@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      APP_URL: http://localhost
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: curl, dom, fileinfo, gd, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Run test suite
+        run: >-
+          php artisan test
+          tests/Feature/AdminPasswordResetTest.php
+          tests/Feature/AdminRouteAccessTest.php
+          tests/Feature/AdminTwoFactorAuthenticationTest.php
+          tests/Feature/CaptchaServiceTest.php
+          tests/Feature/CmsHtmlSanitizationTest.php
+          tests/Feature/ComplaintTrackingPrivacyTest.php
+          tests/Feature/DiklatRegistrationPrivacyTest.php
+          tests/Feature/GratificationAttachmentPrivacyTest.php
+          tests/Feature/LibraryPdfProxySecurityTest.php
+          tests/Feature/LocalLibraryPdfTraversalTest.php
+          tests/Feature/MediumSecurityHardeningTest.php
+          tests/Feature/ProfileUploadSecurityTest.php
+          tests/Feature/PpidPrivateUploadsTest.php
+          tests/Feature/RateLimitSecurityTest.php
+          tests/Feature/SecurePpidFilesCommandTest.php
+          tests/Feature/SiPutriPreviewAllowlistTest.php
+          tests/Feature/UserRoleEscalationTest.php
+
+      - name: Build frontend assets
+        run: npm run build

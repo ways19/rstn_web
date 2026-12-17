@@ -32,6 +32,18 @@ class DiklatRegistrationController extends Controller
             ->first();
     }
 
+    private function findRegistrationByAccessToken(string $token): DiklatRegistration
+    {
+        abort_unless(
+            preg_match('/\A[a-zA-Z0-9]{64}\z/', $token) === 1,
+            404
+        );
+
+        return DiklatRegistration::with('program')
+            ->where('access_token', $token)
+            ->firstOrFail();
+    }
+
     /**
      * Menampilkan formulir pendaftaran.
      */
@@ -248,7 +260,7 @@ class DiklatRegistrationController extends Controller
         if ($activeRegistration) {
             return redirect()->route(
                 'information.diklat.registration.success',
-                ['registrationNumber' => $activeRegistration->registration_number]
+                ['token' => $activeRegistration->access_token]
             )->with(
                 'info',
                 'Kamu sudah memiliki pendaftaran aktif untuk program ini. Berikut tanda terima bukti pengajuan Anda.'
@@ -418,34 +430,30 @@ class DiklatRegistrationController extends Controller
 
         return redirect()->route(
             'information.diklat.registration.success',
-            ['registrationNumber' => $registration->registration_number]
+            ['token' => $registration->access_token]
         )->with('success', 'Pendaftaran program Diklat berhasil dikirim!');
     }
 
     /**
      * Halaman konfirmasi pengajuan berhasil (Tanda Terima & Unduh Bukti PDF).
      */
-    public function success(string $registrationNumber)
+    public function success(string $token)
     {
-        $registration = DiklatRegistration::with('program')
-            ->where('registration_number', $registrationNumber)
-            ->firstOrFail();
+        $registration = $this->findRegistrationByAccessToken($token);
 
-        return view(
+        return response()->view(
             'public.information.diklat-registration-success',
             compact('registration')
-        );
+        )->header('Cache-Control', 'private, no-store')
+            ->header('Referrer-Policy', 'no-referrer');
     }
 
     /**
      * Unduh / cetak lembar bukti pendaftaran resmi berformat PDF.
      */
-    public function downloadProof(string $registrationNumber, DiklatRegistrationPdfService $pdfService)
+    public function downloadProof(string $token, DiklatRegistrationPdfService $pdfService)
     {
-        $registration = DiklatRegistration::with('program')
-            ->where('registration_number', $registrationNumber)
-            ->orWhere('access_token', $registrationNumber)
-            ->firstOrFail();
+        $registration = $this->findRegistrationByAccessToken($token);
 
         $pdfContent = $pdfService->generate($registration);
         $filename = 'Bukti-Pendaftaran-' . $registration->registration_number . '.pdf';
@@ -454,6 +462,9 @@ class DiklatRegistrationController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
             'Content-Length' => strlen($pdfContent),
+            'Cache-Control' => 'private, no-store',
+            'Referrer-Policy' => 'no-referrer',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
@@ -462,22 +473,32 @@ class DiklatRegistrationController extends Controller
      */
     public function track(Request $request)
     {
-        $ticketNumber = trim($request->input('nomor', $request->input('ticket_number', '')));
+        $ticketNumber = '';
         $registration = null;
         $searched = false;
 
-        if (!empty($ticketNumber)) {
+        if ($request->isMethod('post')) {
+            $validated = $request->validate([
+                'token' => [
+                    'required',
+                    'string',
+                    'size:64',
+                    'regex:/\A[a-zA-Z0-9]{64}\z/',
+                ],
+            ]);
+
+            $ticketNumber = $validated['token'];
             $searched = true;
             $registration = DiklatRegistration::with('program')
-                ->where('registration_number', $ticketNumber)
-                ->orWhere('access_token', $ticketNumber)
+                ->where('access_token', $ticketNumber)
                 ->first();
         }
 
-        return view(
+        return response()->view(
             'public.information.diklat-track',
             compact('ticketNumber', 'registration', 'searched')
-        );
+        )->header('Cache-Control', 'private, no-store')
+            ->header('Referrer-Policy', 'no-referrer');
     }
 
     /**
@@ -485,13 +506,24 @@ class DiklatRegistrationController extends Controller
      */
     public function statusByToken(string $token)
     {
-        $registration = DiklatRegistration::where('access_token', $token)->first();
+        abort_unless(
+            preg_match('/\A[a-zA-Z0-9]{64}\z/', $token) === 1,
+            404
+        );
+
+        $registration = $this->findRegistrationByAccessToken($token);
         if ($registration) {
-            return redirect()->route('information.diklat.registration.success', [
-                'registrationNumber' => $registration->registration_number
-            ]);
+            return redirect()
+                ->route('information.diklat.registration.success', [
+                    'token' => $token,
+                ])
+                ->header('Cache-Control', 'private, no-store')
+                ->header('Referrer-Policy', 'no-referrer');
         }
-        return redirect()->route('information.diklat.track', ['nomor' => $token]);
+
+        return redirect()
+            ->route('information.diklat.track')
+            ->withErrors(['token' => 'Token akses tidak valid atau sudah tidak tersedia.']);
     }
 
     /**
@@ -499,15 +531,15 @@ class DiklatRegistrationController extends Controller
      */
     public function confirmCompletion(string $token)
     {
-        $registration = DiklatRegistration::where('access_token', $token)
-            ->firstOrFail();
+        $registration = $this->findRegistrationByAccessToken($token);
 
         // Konfirmasi hanya tersedia jika admin sudah menyatakan selesai.
         if ($registration->status !== 'selesai') {
             return back()->with(
                 'error',
                 'Pendaftaran belum dinyatakan selesai oleh admin.'
-            );
+            )->header('Cache-Control', 'private, no-store')
+                ->header('Referrer-Policy', 'no-referrer');
         }
 
         // Jangan menimpa tanggal konfirmasi yang sudah tersimpan.
@@ -523,7 +555,9 @@ class DiklatRegistrationController extends Controller
             ->with(
                 'success',
                 'Penyelesaian program berhasil dikonfirmasi. Silakan mengisi formulir pendaftaran kembali.'
-            );
+            )
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Referrer-Policy', 'no-referrer');
     }
     
     /**
@@ -542,7 +576,12 @@ class DiklatRegistrationController extends Controller
     {
         $validated = $request->validate([
             'tokens' => ['required', 'array', 'max:100'],
-            'tokens.*' => ['required', 'string', 'size:64'],
+            'tokens.*' => [
+                'required',
+                'string',
+                'size:64',
+                'regex:/\A[a-zA-Z0-9]{64}\z/',
+            ],
         ]);
 
         $registrations = DiklatRegistration::with('program')
@@ -571,6 +610,7 @@ class DiklatRegistrationController extends Controller
 
         return response()->json([
             'registrations' => $registrations,
-        ]);
+        ])->header('Cache-Control', 'private, no-store')
+            ->header('Referrer-Policy', 'no-referrer');
     }
 }

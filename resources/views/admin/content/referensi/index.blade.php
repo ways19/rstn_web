@@ -229,7 +229,7 @@
                                     </span>
                                 </div>
                                 <div class="prose max-w-none text-xs text-slate-600 dark:text-slate-300 line-clamp-4 overflow-hidden max-h-32">
-                                    {!! strip_tags($currentTab->page->content, '<p><b><strong><ul><li>') !!}
+                                    @cmsHtml($currentTab->page->content)
                                 </div>
                             </div>
                         @endif

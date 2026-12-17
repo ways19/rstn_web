@@ -14,6 +14,12 @@
                 <img src="{{ asset('logo.png') }}" alt="Logo RSUD" class="h-20 mx-auto object-contain drop-shadow-md transition-transform hover:scale-105" onerror="this.src='https://ui-avatars.com/api/?name=RSTN&background=3b7ddd&color=fff'">
             </div>
 
+            @if(session('status'))
+                <div class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    {{ session('status') }}
+                </div>
+            @endif
+
             @if($errors->any())
                 <div class="bg-[#f8d7da] dark:bg-rose-950/40 border border-[#f5c2c7] dark:border-rose-800 text-[#842029] dark:text-rose-200 px-4 py-3 rounded-md text-xs sm:text-sm">
                     {{ $errors->first() }}
@@ -24,7 +30,7 @@
                 @csrf
                 <div>
                     <label class="block font-semibold text-[#212529] dark:text-slate-200 mb-1">Email</label>
-                    <input type="email" name="email" value="{{ old('email', 'admin@rstjokronegoro.id') }}" required autofocus
+                    <input type="email" name="email" value="{{ old('email') }}" required autofocus
                            placeholder="Enter your email"
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#3b7ddd]/40 focus:border-[#3b7ddd]">
                 </div>
@@ -32,9 +38,8 @@
                 <div>
                     <div class="flex items-center justify-between mb-1">
                         <label class="font-semibold text-[#212529] dark:text-slate-200">Password</label>
-                        <span class="text-xs text-[#6c757d] dark:text-slate-400">Default: <code>password</code></span>
                     </div>
-                    <input type="password" name="password" value="password" required
+                    <input type="password" name="password" required autocomplete="current-password"
                            placeholder="Enter your password"
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#3b7ddd]/40 focus:border-[#3b7ddd]">
                 </div>
@@ -91,13 +96,17 @@
                         <input type="checkbox" name="remember" class="rounded text-[#3b7ddd] focus:ring-[#3b7ddd]">
                         <span class="text-[#6c757d] dark:text-slate-400">Ingat saya</span>
                     </label>
-                    <a href="{{ route('home') }}" class="text-[#3b7ddd] hover:underline">Ke Web Publik &rarr;</a>
+                    <a href="{{ route('admin.password.request') }}" class="text-[#3b7ddd] hover:underline">Lupa kata sandi?</a>
                 </div>
 
                 <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-[#3b7ddd] hover:bg-[#326abc] shadow-sm transition">
                     Sign in
                 </button>
             </form>
+
+            <div class="text-center">
+                <a href="{{ route('home') }}" class="text-xs text-[#3b7ddd] hover:underline">Ke Web Publik &rarr;</a>
+            </div>
         </div>
 
         <!-- Footer Notice -->

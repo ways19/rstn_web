@@ -157,7 +157,7 @@ class PublicHomeController extends Controller
         $doctorCount = $this->doctorService->countActive() ?: $doctors->count();
 
         $poliCount = \App\Models\Service::where('slug', 'like', 'poli-%')
-            ->orWhere('type', 'poliklinik')
+            // ->orWhere('type', 'poliklinik')
             ->count();
         if ($poliCount <= 0) {
             $rawatJalan = \App\Models\Service::where('slug', 'rawat-jalan')->first();

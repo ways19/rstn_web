@@ -70,7 +70,7 @@
                 ================================================== --}}
                 <div class="p-6 sm:p-8">
 
-                    {!! $page->content !!}
+                    @cmsHtml($page->content)
 
                 </div>
 

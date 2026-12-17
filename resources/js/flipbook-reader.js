@@ -1,8 +1,8 @@
 import { PageFlip } from 'page-flip';
 import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
-// Use .js extension (not .mjs) so PHP's built-in server serves it with text/javascript MIME type
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 function normalizePdfUrl(url) {
     if (!url) return url;

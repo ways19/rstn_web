@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
 
 class WhistleblowingReport extends Model
 {
@@ -72,17 +71,6 @@ class WhistleblowingReport extends Model
             'ditolak' => 'bg-slate-100 text-slate-700 border-slate-200',
             default => 'bg-slate-50 text-slate-600 border-slate-200',
         };
-    }
-
-    /**
-     * URL lampiran
-     */
-    public function getAttachmentUrlAttribute(): ?string
-    {
-        if (!$this->attachment_path) {
-            return null;
-        }
-        return Storage::disk('public')->url($this->attachment_path);
     }
 
     /**

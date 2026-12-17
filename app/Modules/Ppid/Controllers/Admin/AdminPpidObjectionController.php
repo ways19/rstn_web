@@ -5,6 +5,7 @@ namespace App\Modules\Ppid\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PpidObjection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class AdminPpidObjectionController extends Controller
 {
@@ -26,6 +27,35 @@ class AdminPpidObjectionController extends Controller
                 'objection' => $ppidObjection,
             ]
         );
+    }
+
+    public function voiceRecording(PpidObjection $ppidObjection)
+    {
+        $path = $ppidObjection->voice_recording;
+        $disk = Storage::disk('local');
+
+        abort_if(!$path || !$disk->exists($path), 404, 'Rekaman suara tidak ditemukan.');
+
+        $mimeType = $disk->mimeType($path);
+        abort_unless(
+            in_array($mimeType, [
+                'audio/mpeg',
+                'audio/wav',
+                'audio/x-wav',
+                'audio/mp4',
+                'audio/ogg',
+                'audio/webm',
+            ], true),
+            415,
+            'Format rekaman suara tidak didukung.'
+        );
+
+        return response()->file($disk->path($path), [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="rekaman-keberatan"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function update(

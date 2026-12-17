@@ -46,7 +46,7 @@
                                         <span x-show="copied" class="text-emerald-600 font-bold">Tersalin ✓</span>
                                     </button>
                                 </div>
-                                <a href="{{ route('aduan.lacak', ['ticket' => session('ticket_number')]) }}"
+                                <a href="{{ route('aduan.lacak') }}"
                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#007b83] hover:bg-[#00656c] text-white text-xs font-bold transition shadow-xs">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                                     <span>Lacak Status Tiket Ini</span>
@@ -192,13 +192,16 @@
                         <p class="text-xs text-slate-500">
                             Pantau perkembangan investigasi laporan WBS Anda secara transparan kapan saja.
                         </p>
-                        <form action="{{ route('aduan.lacak') }}" method="GET" class="flex items-center gap-2">
+                        <form action="{{ route('aduan.lacak.search') }}" method="POST" class="flex flex-col gap-2">
+                            @csrf
                             <input type="text" 
                                    name="ticket" 
-                                   placeholder="Contoh: WBS-20261125-ABCD" 
+                                   placeholder="Contoh: WBS-20261210-..."
                                    required
-                                   class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83]">
-                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#007b83] hover:bg-[#00656c] text-white text-xs font-bold transition shadow-xs">
+                                   class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83]">
+                            <input type="text" name="contact" placeholder="Nomor WhatsApp / email pelapor" required
+                                   class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#007b83]">
+                            <button type="submit" class="w-full px-4 py-2 rounded-xl bg-[#007b83] hover:bg-[#00656c] text-white text-xs font-bold transition shadow-xs">
                                 Lacak
                             </button>
                         </form>

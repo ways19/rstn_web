@@ -66,7 +66,7 @@
             ================================================== --}}
             @if (filled(trim(strip_tags($page->content ?? ''))))
                 <div class="mb-6">
-                    {!! $page->content !!}
+                    @cmsHtml($page->content)
                 </div>
             @endif
 
@@ -297,13 +297,9 @@
 
                                     @if ($ticket->voice_recording)
                                         <div class="sm:col-span-2">
-                                            <p class="text-sm text-slate-500">Rekaman Suara Permohonan</p>
-                                            <div class="mt-2 rounded-xl border border-slate-200 bg-white p-4">
-                                                <audio controls preload="metadata" class="w-full">
-                                                    <source src="{{ asset('storage/' . $ticket->voice_recording) }}">
-                                                    Browser Anda tidak mendukung pemutaran audio.
-                                                </audio>
-                                            </div>
+                                            <p class="text-sm text-slate-500">
+                                                Rekaman suara tersimpan secara privat dan hanya dapat diakses petugas berwenang.
+                                            </p>
                                         </div>
                                     @endif
 
@@ -464,13 +460,9 @@
 
                                     @if ($objection->voice_recording)
                                         <div class="sm:col-span-2">
-                                            <p class="text-sm text-slate-500">Rekaman Suara Keberatan</p>
-                                            <div class="mt-2 rounded-xl border border-slate-200 bg-white p-4">
-                                                <audio controls preload="metadata" class="w-full">
-                                                    <source src="{{ asset('storage/' . $objection->voice_recording) }}">
-                                                    Browser Anda tidak mendukung pemutaran audio.
-                                                </audio>
-                                            </div>
+                                            <p class="text-sm text-slate-500">
+                                                Rekaman suara tersimpan secara privat dan hanya dapat diakses petugas berwenang.
+                                            </p>
                                         </div>
                                     @endif
 

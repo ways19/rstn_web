@@ -12,38 +12,6 @@ class Complaint extends Model
     ];
 
     /**
-     * URL publik untuk berkas lampiran pendukung.
-     */
-    public function getAttachmentUrlAttribute(): ?string
-    {
-        if (empty($this->attachment_path)) {
-            return null;
-        }
-
-        if (str_starts_with($this->attachment_path, 'http://') || str_starts_with($this->attachment_path, 'https://')) {
-            return $this->attachment_path;
-        }
-
-        $clean = ltrim($this->attachment_path, '/');
-        if (str_starts_with($clean, 'storage/')) {
-            return asset($clean);
-        }
-
-        return asset('storage/' . $clean);
-    }
-
-    /**
-     * Nama file lampiran.
-     */
-    public function getAttachmentFilenameAttribute(): ?string
-    {
-        if (empty($this->attachment_path)) {
-            return null;
-        }
-        return basename($this->attachment_path);
-    }
-
-    /**
      * Apakah berkas berupa gambar/foto.
      */
     public function isAttachmentImage(): bool

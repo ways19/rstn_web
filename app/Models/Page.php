@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\CmsHtmlSanitizer;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Page extends Model
 {
@@ -20,6 +21,13 @@ class Page extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    protected function content(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => app(CmsHtmlSanitizer::class)->sanitize($value === null ? null : (string) $value),
+        );
+    }
 
     protected static function booted()
     {

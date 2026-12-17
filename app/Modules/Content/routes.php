@@ -39,6 +39,28 @@ use Illuminate\Support\Facades\Route;
 Route::get('/halaman/{slug}', [PublicInformationController::class, 'showPage'])
     ->name('pages.show');
 
+Route::get('/lapor-benturan-kepentingan', [PublicInformationController::class, 'conflictOfInterest'])
+    ->name('aduan.lapor.benturan.kepentingan');
+
+Route::post('/lapor-benturan-kepentingan', [PublicInformationController::class, 'storeConflictOfInterest'])
+    ->middleware('throttle:public-uploads')
+    ->name('aduan.lapor.benturan.kepentingan.store');
+
+Route::get('/whistle-blowing-system', [PublicInformationController::class, 'whistleblowing'])
+    ->name('aduan.whistle.blowing.system');
+
+Route::post('/whistle-blowing-system', [PublicInformationController::class, 'storeWhistleblowing'])
+    ->middleware('throttle:public-uploads')
+    ->name('aduan.whistle.blowing.system.store');
+
+Route::get('/aduan/lacak', [PublicInformationController::class, 'trackComplaint'])
+    ->middleware('throttle:public-lookups')
+    ->name('aduan.lacak');
+
+Route::post('/aduan/lacak', [PublicInformationController::class, 'trackComplaint'])
+    ->middleware('throttle:public-lookups')
+    ->name('aduan.lacak.search');
+
 // Penawaran & Brosur Promo
 Route::get('/penawaran', [PublicOfferController::class, 'index'])
     ->name('offers.index');
@@ -69,6 +91,7 @@ Route::get('/media/perpustakaan', [PublicMediaController::class, 'library'])
     ->name('media.library');
 
 Route::get('/media/perpustakaan/baca/{index}', [PublicMediaController::class, 'libraryPdfProxy'])
+    ->middleware('throttle:public-lookups')
     ->whereNumber('index')
     ->name('media.library.pdf');
 
@@ -146,7 +169,8 @@ Route::get(
 Route::post(
     '/diklat/absensi/{program}',
     [DiklatAttendanceController::class, 'store']
-)->name('information.diklat.attendance.store');
+)->middleware('throttle:public-forms')
+    ->name('information.diklat.attendance.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -164,30 +188,35 @@ Route::get(
 Route::post(
     '/diklat/pendaftaran/{program}',
     [DiklatRegistrationController::class, 'store']
-)->name('information.diklat.registration.store');
+)->middleware('throttle:public-uploads')
+    ->name('information.diklat.registration.store');
 
 // Halaman Sukses Pendaftaran (Tanda Terima & Unduh Bukti PDF)
 Route::get(
-    '/diklat/pendaftaran/sukses/{registrationNumber}',
+    '/diklat/pendaftaran/sukses/{token}',
     [DiklatRegistrationController::class, 'success']
-)->name('information.diklat.registration.success');
+)->middleware('throttle:public-lookups')
+    ->name('information.diklat.registration.success');
 
 // Unduh Bukti Lembar Registrasi Diklat (PDF)
 Route::get(
-    '/diklat/pendaftaran/bukti/{registrationNumber}',
+    '/diklat/pendaftaran/bukti/{token}',
     [DiklatRegistrationController::class, 'downloadProof']
-)->name('information.diklat.registration.proof');
+)->middleware('throttle:public-lookups')
+    ->name('information.diklat.registration.proof');
 
 // Lacak Pendaftaran Diklat (Pelacakan Tiket & Timeline Status)
 Route::get(
     '/informasi/diklat/lacak',
     [DiklatRegistrationController::class, 'track']
-)->name('information.diklat.track');
+)->middleware('throttle:public-lookups')
+    ->name('information.diklat.track');
 
 Route::post(
     '/informasi/diklat/lacak',
     [DiklatRegistrationController::class, 'track']
-)->name('information.diklat.track.search');
+)->middleware('throttle:public-lookups')
+    ->name('information.diklat.track.search');
 
 Route::get('/diklat/lacak', fn() => redirect()->route('information.diklat.track'));
 
@@ -195,13 +224,15 @@ Route::get('/diklat/lacak', fn() => redirect()->route('information.diklat.track'
 Route::get(
     '/diklat/pendaftaran/status/{token}',
     [DiklatRegistrationController::class, 'statusByToken']
-)->name('information.diklat.registration.status');
+)->middleware('throttle:public-lookups')
+    ->name('information.diklat.registration.status');
 
 // Konfirmasi penyelesaian program
 Route::post(
     '/diklat/pendaftaran/status/{token}/konfirmasi-selesai',
     [DiklatRegistrationController::class, 'confirmCompletion']
-)->name('information.diklat.registration.confirm-completion');
+)->middleware('throttle:public-lookups')
+    ->name('information.diklat.registration.confirm-completion');
 
 // Pengalihan permanen /informasi-publik ke /tentang-kami
 Route::redirect('/informasi-publik', '/tentang-kami', 301)->name('information.public');
@@ -222,7 +253,8 @@ Route::get(
 Route::post(
     '/diklat/riwayat/cari',
     [DiklatRegistrationController::class, 'historyLookup']
-)->name('information.diklat.registration.history.lookup');
+)->middleware('throttle:public-lookups')
+    ->name('information.diklat.registration.history.lookup');
 
 /*
 |--------------------------------------------------------------------------
@@ -244,5 +276,284 @@ Route::prefix('admin')
         // Hero Slider Banners Beranda
         Route::middleware('can:manage_banners')->group(function () {
             Route::resource('banners', AdminBannerController::class);
+            Route::resource('offers', AdminOfferController::class)->except(['show']);
+        });
+
+        Route::get('pages', [AdminPageController::class, 'index'])
+            ->middleware('can:access_page_index')
+            ->name('pages.index');
+
+        Route::middleware('can:manage_pages')->group(function () {
+            Route::resource('pages', AdminPageController::class)->except(['show', 'index']);
+            Route::resource('page-sections', AdminPageSectionController::class)->except(['show']);
+
+            Route::post('pages/{page}/sections', [AdminPageController::class, 'storeSection'])
+                ->name('pages.sections.store');
+            Route::post('pages/{page}/information', [AdminPageController::class, 'storeInformation'])
+                ->name('pages.information.store');
+
+            Route::post('page-sections/reorder', [AdminPageSectionController::class, 'reorder'])
+                ->name('page-sections.reorder');
+            Route::post(
+                'page-sections/{pageSection}/documents/reorder',
+                [AdminPageSectionController::class, 'reorderDocuments']
+            )->name('page-sections.documents.reorder');
+
+            Route::post(
+                'pages/{page}/accreditation-certificates',
+                [AdminPageController::class, 'storeAccreditationCertificate']
+            )->name('pages.accreditation-certificates.store');
+            Route::put(
+                'pages/{page}/accreditation-certificates/{certificate}',
+                [AdminPageController::class, 'updateAccreditationCertificate']
+            )->name('pages.accreditation-certificates.update');
+            Route::delete(
+                'pages/{page}/accreditation-certificates/{certificate}',
+                [AdminPageController::class, 'destroyAccreditationCertificate']
+            )->name('pages.accreditation-certificates.destroy');
+
+            Route::post(
+                'pages/{page}/diklat-guidelines',
+                [AdminPageController::class, 'storeDiklatGuideline']
+            )->name('pages.diklat-guidelines.store');
+            Route::put(
+                'pages/{page}/diklat-guidelines/{guideline}',
+                [AdminPageController::class, 'updateDiklatGuideline']
+            )->name('pages.diklat-guidelines.update');
+            Route::delete(
+                'pages/{page}/diklat-guidelines/{guideline}',
+                [AdminPageController::class, 'destroyDiklatGuideline']
+            )->name('pages.diklat-guidelines.destroy');
+
+            Route::post(
+                'pages/{page}/diklat-documentations',
+                [AdminDiklatDocumentationController::class, 'store']
+            )->middleware('can:manage_diklat_training')
+                ->name('pages.diklat-documentations.store');
+            Route::get(
+                'pages/{page}/diklat-documentations/{documentation}/edit',
+                [AdminDiklatDocumentationController::class, 'edit']
+            )->middleware('can:manage_diklat_training')
+                ->name('pages.diklat-documentations.edit');
+            Route::put(
+                'pages/{page}/diklat-documentations/{documentation}',
+                [AdminDiklatDocumentationController::class, 'update']
+            )->middleware('can:manage_diklat_training')
+                ->name('pages.diklat-documentations.update');
+            Route::delete(
+                'pages/{page}/diklat-documentations/{documentation}',
+                [AdminDiklatDocumentationController::class, 'destroy']
+            )->middleware('can:manage_diklat_training')
+                ->name('pages.diklat-documentations.destroy');
+
+            Route::post(
+                'pages/{page}/diklat-programs',
+                [AdminDiklatProgramController::class, 'store']
+            )->middleware('can:manage_diklat_programs')
+                ->name('pages.diklat-programs.store');
+            Route::get(
+                'pages/{page}/diklat-programs/{program}/edit',
+                [AdminDiklatProgramController::class, 'edit']
+            )->middleware('can:manage_diklat_programs')
+                ->name('pages.diklat-programs.edit');
+            Route::put(
+                'pages/{page}/diklat-programs/{program}',
+                [AdminDiklatProgramController::class, 'update']
+            )->middleware('can:manage_diklat_programs')
+                ->name('pages.diklat-programs.update');
+            Route::delete(
+                'pages/{page}/diklat-programs/{program}',
+                [AdminDiklatProgramController::class, 'destroy']
+            )->middleware('can:manage_diklat_programs')
+                ->name('pages.diklat-programs.destroy');
+
+            Route::post('pages/{page}/facilities', [AdminFacilityController::class, 'store'])
+                ->middleware('can:manage_services')
+                ->name('pages.facilities.store');
+            Route::get(
+                'pages/{page}/facilities/{facility}/edit',
+                [AdminFacilityController::class, 'edit']
+            )->middleware('can:manage_services')
+                ->name('pages.facilities.edit');
+            Route::put(
+                'pages/{page}/facilities/{facility}',
+                [AdminFacilityController::class, 'update']
+            )->middleware('can:manage_services')
+                ->name('pages.facilities.update');
+            Route::delete(
+                'pages/{page}/facilities/{facility}',
+                [AdminFacilityController::class, 'destroy']
+            )->middleware('can:manage_services')
+                ->name('pages.facilities.destroy');
+
+            Route::post('pages/{page}/upg-documents', [AdminUpgDocumentController::class, 'store'])
+                ->middleware('can:manage_gratification')
+                ->name('pages.upg-documents.store');
+            Route::put(
+                'pages/{page}/upg-documents/{document}',
+                [AdminUpgDocumentController::class, 'update']
+            )->middleware('can:manage_gratification')
+                ->name('pages.upg-documents.update');
+            Route::delete(
+                'pages/{page}/upg-documents/{document}',
+                [AdminUpgDocumentController::class, 'destroy']
+            )->middleware('can:manage_gratification')
+                ->name('pages.upg-documents.destroy');
+
+            Route::post(
+                'media/education',
+                [AdminMediaController::class, 'updateEducation']
+            )->name('media.education.update');
+            Route::get('media/education', [AdminMediaController::class, 'education'])
+                ->name('media.education');
+
+            Route::get('media/gallery', [AdminMediaController::class, 'gallery'])
+                ->name('media.gallery');
+            Route::post('media/gallery', [AdminMediaController::class, 'updateGallery'])
+                ->name('media.gallery.update');
+            Route::get(
+                'media/gallery/youtube-info',
+                [AdminMediaController::class, 'youtubeInfo']
+            )->name('media.gallery.youtube-info');
+            Route::post('media/gallery/photos', [AdminMediaController::class, 'storePhoto'])
+                ->name('media.gallery.photo.store');
+            Route::put(
+                'media/gallery/photos/{index}',
+                [AdminMediaController::class, 'updatePhoto']
+            )->name('media.gallery.photo.update');
+            Route::delete(
+                'media/gallery/photos/{index}',
+                [AdminMediaController::class, 'deletePhoto']
+            )->name('media.gallery.photo.destroy');
+            Route::post('media/gallery/videos', [AdminMediaController::class, 'storeVideo'])
+                ->name('media.gallery.video.store');
+            Route::put(
+                'media/gallery/videos/{index}',
+                [AdminMediaController::class, 'updateVideo']
+            )->name('media.gallery.video.update');
+            Route::delete(
+                'media/gallery/videos/{index}',
+                [AdminMediaController::class, 'deleteVideo']
+            )->name('media.gallery.video.destroy');
+
+            Route::get('media/library', [AdminMediaController::class, 'library'])
+                ->name('media.library');
+            Route::post('media/library', [AdminMediaController::class, 'updateLibrary'])
+                ->name('media.library.update');
+            Route::post('media/library/books', [AdminMediaController::class, 'storeBook'])
+                ->name('media.library.book.store');
+            Route::put(
+                'media/library/books/{index}',
+                [AdminMediaController::class, 'updateBook']
+            )->name('media.library.book.update');
+            Route::delete(
+                'media/library/books/{index}',
+                [AdminMediaController::class, 'deleteBook']
+            )->name('media.library.book.destroy');
+
+        });
+
+        Route::middleware('can:manage_ppid_public_info')->group(function () {
+            Route::resource('ppid-documents', AdminPpidDocumentController::class)
+                ->except(['show']);
+        });
+
+        Route::middleware('can:manage_inpatient_tariff')->group(function () {
+            Route::get(
+                'inpatient-tariff',
+                [AdminPageController::class, 'editInpatientTariff']
+            )->name('inpatient-tariff.index');
+            Route::put(
+                'inpatient-tariff',
+                [AdminPageController::class, 'updateInpatientTariff']
+            )->name('inpatient-tariff.update');
+        });
+
+        Route::middleware('can:manage_diklat_education')->group(function () {
+            Route::get(
+                'diklat/registrations/education',
+                [AdminDiklatRegistrationController::class, 'index']
+            )->name('diklat.registrations.education.index');
+            Route::get(
+                'diklat/registrations/education/{registration}',
+                [AdminDiklatRegistrationController::class, 'show']
+            )->name('diklat.registrations.education.show');
+            Route::put(
+                'diklat/registrations/education/{registration}',
+                [AdminDiklatRegistrationController::class, 'update']
+            )->name('diklat.registrations.education.update');
+            Route::get(
+                'diklat/registrations/{registration}/application-letter',
+                [AdminDiklatRegistrationController::class, 'previewApplicationLetter']
+            )->name('diklat.registrations.application-letter');
+        });
+
+        Route::middleware('can:manage_diklat_training')->group(function () {
+            Route::get(
+                'diklat/registrations/training',
+                [AdminDiklatRegistrationController::class, 'trainingIndex']
+            )->name('diklat.registrations.training.index');
+            Route::get(
+                'diklat/registrations/training/{registration}',
+                [AdminDiklatRegistrationController::class, 'trainingShow']
+            )->name('diklat.registrations.training.show');
+            Route::put(
+                'diklat/registrations/training/{registration}',
+                [AdminDiklatRegistrationController::class, 'trainingUpdate']
+            )->name('diklat.registrations.training.update');
+            Route::get(
+                'diklat/registrations/{registration}/payment-proof',
+                [AdminDiklatRegistrationController::class, 'previewPaymentProof']
+            )->name('diklat.registrations.training.payment-proof');
+        });
+
+        Route::middleware('can:manage_diklat_programs')->group(function () {
+            Route::get(
+                'diklat/registrations/{registration}/documents/{type}/{index?}',
+                [AdminDiklatRegistrationController::class, 'previewDocument']
+            )->name('diklat.registrations.document');
+        });
+
+        Route::middleware('can:manage_diklat_attendance')->group(function () {
+            Route::get(
+                'diklat/attendances',
+                [AdminDiklatAttendanceController::class, 'index']
+            )->name('diklat.attendances.index');
+            Route::get(
+                'diklat/attendances/{program}',
+                [AdminDiklatAttendanceController::class, 'show']
+            )->name('diklat.attendances.show');
+        });
+
+        Route::middleware('can:manage_siputri')->group(function () {
+            Route::get('siputri', [AdminSiPutriController::class, 'index'])
+                ->name('siputri.index');
+            Route::get('siputri/create', [AdminSiPutriController::class, 'create'])
+                ->name('siputri.create');
+            Route::post('siputri', [AdminSiPutriController::class, 'store'])
+                ->name('siputri.store');
+            Route::get('siputri/{archive}/edit', [AdminSiPutriController::class, 'edit'])
+                ->name('siputri.edit');
+            Route::put('siputri/{archive}', [AdminSiPutriController::class, 'update'])
+                ->name('siputri.update');
+            Route::delete('siputri/{archive}', [AdminSiPutriController::class, 'destroy'])
+                ->name('siputri.destroy');
+            Route::post('siputri/settings', [AdminSiPutriController::class, 'updateSettings'])
+                ->name('siputri.settings.update');
+            Route::delete(
+                'siputri/surveys/{survey}',
+                [AdminSiPutriController::class, 'destroySurvey']
+            )->name('siputri.surveys.destroy');
+        });
+
+        Route::middleware('can:manage_settings')->group(function () {
+            Route::get(
+                'zona-integritas',
+                [AdminZonaIntegritasController::class, 'edit']
+            )->name('zona-integritas.edit');
+            Route::put(
+                'zona-integritas',
+                [AdminZonaIntegritasController::class, 'update']
+            )->name('zona-integritas.update');
         });
     });

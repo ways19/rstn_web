@@ -64,7 +64,7 @@
 
                 <div class="p-5 sm:p-8">
 
-                    {!! $page->content !!}
+                    @cmsHtml($page->content)
 
                 </div>
 

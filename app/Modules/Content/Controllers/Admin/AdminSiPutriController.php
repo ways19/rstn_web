@@ -257,13 +257,22 @@ class AdminSiPutriController extends Controller
             'published_date' => ['nullable', 'date'],
             'description' => ['nullable', 'string', 'max:2000'],
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx', 'max:5120'],
-            'external_url' => ['nullable', 'url', 'max:1000'],
+            'external_url' => [
+                'nullable',
+                'url',
+                'max:1000',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== null && ! SiPutriArchive::isAllowedExternalDocumentUrl((string) $value)) {
+                        $fail('Host tautan eksternal tidak termasuk dalam allowlist SI PUTRI.');
+                    }
+                },
+            ],
         ], [
             'title.required' => 'Judul dokumen arsip wajib diisi.',
             'category.required' => 'Kategori arsip wajib dipilih atau diisi.',
             'file.mimes' => 'Format file harus PDF, DOC, DOCX, XLS, atau XLSX.',
             'file.max' => 'Ukuran file maksimal 5 MB.',
-            'external_url.url' => 'Link dokumen harus berupa URL yang valid (diawali https://).',
+            'external_url.url' => 'Link dokumen harus berupa URL yang valid.',
         ]);
     }
 }

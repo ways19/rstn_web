@@ -18,6 +18,15 @@ class AdminDiklatProgramController extends Controller
         abort_unless($page->slug === 'pendidikan-pelatihan', 404);
     }
 
+    private function authorizeProgramCategory(string $category): void
+    {
+        $permission = strtolower(trim($category)) === 'pelatihan'
+            ? 'manage_diklat_training'
+            : 'manage_diklat_education';
+
+        abort_unless(auth()->user()?->can($permission), 403);
+    }
+
     /**
      * Simpan gambar yang diunggah dan konversi otomatis ke format WebP
      * dengan lebar maksimal proporsional agar hemat ruang penyimpanan hosting.
@@ -189,6 +198,8 @@ class AdminDiklatProgramController extends Controller
             'image.mimes' => 'Format gambar / banner kartu program harus berupa JPG, JPEG, PNG, atau WEBP.',
         ]);
 
+        $this->authorizeProgramCategory($data['category']);
+
         // Sasaran diselaraskan dari Deskripsi Sasaran
         if (!empty($data['target_description'])) {
             $data['target'] = $data['target_description'];
@@ -291,6 +302,7 @@ class AdminDiklatProgramController extends Controller
     public function edit(Page $page, DiklatProgram $program)
     {
         $this->authorizePage($page);
+        $this->authorizeProgramCategory($program->category);
 
         return redirect()->to(
             route('admin.pages.edit', $page)
@@ -306,6 +318,7 @@ class AdminDiklatProgramController extends Controller
         DiklatProgram $program
     ) {
         $this->authorizePage($page);
+        $this->authorizeProgramCategory($program->category);
         $this->sanitizeProgramInputs($request);
 
         // Kuota hanya diperlukan untuk Pelatihan yang memerlukan pendaftaran.
@@ -394,6 +407,8 @@ class AdminDiklatProgramController extends Controller
             'image.max' => 'Ukuran gambar / banner kartu program maksimal 5 MB.',
             'image.mimes' => 'Format gambar / banner kartu program harus berupa JPG, JPEG, PNG, atau WEBP.',
         ]);
+
+        $this->authorizeProgramCategory($data['category']);
 
         // Sasaran diselaraskan dari Deskripsi Sasaran
         if (!empty($data['target_description'])) {
@@ -533,6 +548,7 @@ class AdminDiklatProgramController extends Controller
     public function destroy(Page $page, DiklatProgram $program)
     {
         $this->authorizePage($page);
+        $this->authorizeProgramCategory($program->category);
 
         $jumlahPendaftar = $program->registrations()->count();
         $jumlahAbsensi = $program->attendances()->count();

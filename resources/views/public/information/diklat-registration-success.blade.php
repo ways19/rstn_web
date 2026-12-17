@@ -132,14 +132,33 @@
                     </button>
                 </div>
                 <p class="text-xs text-slate-600 mt-2">
-                    Simpan nomor pendaftaran ini. Anda dapat menggunakannya kapan saja untuk melacak verifikasi berkas pada menu <strong>Lacak Pendaftaran</strong>.
+                    Simpan nomor ini sebagai referensi. Untuk melihat data dan status pendaftaran, gunakan token akses rahasia di bawah.
+                </p>
+            </div>
+
+            <div class="my-6 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-900">
+                    Token Akses Rahasia
+                </span>
+                <code id="access-token" class="my-3 block break-all rounded-xl border border-amber-200 bg-white px-4 py-3 font-mono text-sm text-slate-900">
+                    {{ $registration->access_token }}
+                </code>
+                <button
+                    type="button"
+                    id="btn-copy-access-token"
+                    class="rounded-xl bg-amber-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-amber-800"
+                >
+                    Salin Token Akses
+                </button>
+                <p class="mt-2 text-xs text-amber-900">
+                    Jangan bagikan token ini. Siapa pun yang memilikinya dapat melihat data pendaftaran Anda.
                 </p>
             </div>
 
             {{-- TOMBOL BESAR BUAT UNDUH BUKTI PENDAFTARAN PDF --}}
             <div class="text-center my-8">
                 <a
-                    href="{{ route('information.diklat.registration.proof', $registration->registration_number) }}"
+                    href="{{ route('information.diklat.registration.proof', $registration->access_token) }}"
                     download="Bukti-Pendaftaran-{{ $registration->registration_number }}.pdf"
                     class="inline-flex w-full sm:w-auto items-center justify-center gap-3 rounded-2xl bg-[#007b83] px-8 py-4.5 text-base sm:text-lg font-bold text-white shadow-xl shadow-teal-700/25 transition hover:bg-[#005b64] hover:shadow-2xl active:scale-98"
                 >
@@ -203,7 +222,7 @@
             {{-- TOMBOL AKSI BAWAH: ARAHKAN KE MENU LACAK & DAFTAR KEMBALI --}}
             <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 border-t border-slate-200">
                 <a
-                    href="{{ route('information.diklat.track', ['nomor' => $registration->registration_number]) }}"
+                    href="{{ route('information.diklat.track') }}"
                     class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow transition"
                 >
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -237,11 +256,11 @@
 
         // Simpan tiket ke riwayat pendaftaran lokal jika ada
         try {
-            const ticketNumber = @json($registration->registration_number);
-            const historyKey = 'diklat_registration_tickets';
+            const accessToken = @json($registration->access_token);
+            const historyKey = 'diklat_registration_tokens';
             let tickets = JSON.parse(localStorage.getItem(historyKey) || '[]');
-            if (Array.isArray(tickets) && !tickets.includes(ticketNumber)) {
-                tickets.unshift(ticketNumber);
+            if (Array.isArray(tickets) && !tickets.includes(accessToken)) {
+                tickets.unshift(accessToken);
                 if (tickets.length > 20) tickets = tickets.slice(0, 20);
                 localStorage.setItem(historyKey, JSON.stringify(tickets));
             }
@@ -267,6 +286,18 @@
                 }).catch(function () {
                     alert('Nomor pendaftaran: ' + text);
                 });
+            });
+        }
+
+        const accessTokenEl = document.getElementById('access-token');
+        const copyAccessTokenButton = document.getElementById('btn-copy-access-token');
+
+        if (copyAccessTokenButton && accessTokenEl) {
+            copyAccessTokenButton.addEventListener('click', function () {
+                navigator.clipboard.writeText(accessTokenEl.innerText.trim())
+                    .then(function () {
+                        copyAccessTokenButton.innerText = 'Token Tersalin';
+                    });
             });
         }
     });

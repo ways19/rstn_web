@@ -71,7 +71,7 @@ class AdminGratificationReportController extends Controller
     public function destroy(GratificationReport $gratificationReport)
     {
         if ($gratificationReport->attachment_path) {
-            Storage::disk('public')->delete($gratificationReport->attachment_path);
+            Storage::disk('local')->delete($gratificationReport->attachment_path);
         }
 
         $gratificationReport->delete();
@@ -84,7 +84,7 @@ class AdminGratificationReportController extends Controller
     public function previewAttachment(GratificationReport $gratificationReport)
     {
         abort_unless($gratificationReport->attachment_path, 404);
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('local');
         abort_unless($disk->exists($gratificationReport->attachment_path), 404);
 
         $fullPath = $disk->path($gratificationReport->attachment_path);
@@ -98,7 +98,7 @@ class AdminGratificationReportController extends Controller
     public function downloadAttachment(GratificationReport $gratificationReport)
     {
         abort_unless($gratificationReport->attachment_path, 404);
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('local');
         abort_unless($disk->exists($gratificationReport->attachment_path), 404);
 
         return $disk->download($gratificationReport->attachment_path);

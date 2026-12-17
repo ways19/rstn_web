@@ -32,7 +32,8 @@
 
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi (Password) <span class="text-rose-500">*</span></label>
-                <input type="password" name="password" required placeholder="Minimal 6 karakter"
+                <input type="password" name="password" required minlength="12" autocomplete="new-password"
+                       placeholder="Minimal 12 karakter, huruf besar/kecil, angka, dan simbol"
                        class="w-full px-4 py-2.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#3b7ddd]/20 focus:border-[#3b7ddd] transition">
                 @error('password') <span class="text-xs text-rose-500 mt-1 block">{{ $message }}</span> @enderror
             </div>

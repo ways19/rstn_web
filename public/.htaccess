@@ -5,6 +5,11 @@
 
     RewriteEngine On
 
+    RewriteRule ^fonts-manifest\.dev\.json$ - [F,L]
+
+    # Keep hidden files, including environment and VCS files, inaccessible.
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

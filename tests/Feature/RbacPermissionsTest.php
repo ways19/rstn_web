@@ -52,6 +52,7 @@ class RbacPermissionsTest extends TestCase
     {
         $publicInfoUser = $this->userWithPermissions(['manage_ppid_public_info']);
         $this->actingAs($publicInfoUser)->get(route('admin.pages.index', ['tab' => 'sections']))->assertOk();
+        $this->actingAs($publicInfoUser)->get(route('admin.pages.index'))->assertForbidden();
         $this->actingAs($publicInfoUser)->get(route('admin.ppid.information.index'))->assertForbidden();
         $this->actingAs($publicInfoUser)->get(route('admin.ppid.objections.index'))->assertForbidden();
 
@@ -90,8 +91,8 @@ class RbacPermissionsTest extends TestCase
         $this->actingAs($menusUser)
             ->get(route('admin.menus.index'))
             ->assertOk()
-            ->assertSee('Menu Navigasi Website Publik')
-            ->assertDontSee('Menu Sidebar Admin');
+            ->assertSee('Menu Web Publik')
+            ->assertSee('Menu Sidebar Admin');
         $this->actingAs($menusUser)->get(route('admin.settings.index'))->assertForbidden();
 
         $usersUser = $this->userWithPermissions(['manage_users']);

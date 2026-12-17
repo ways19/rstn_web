@@ -40,13 +40,13 @@ class AdminPpidRequestController extends Controller
         $path = $ppidInformationRequest->identity_file;
 
         abort_if(
-            !$path || !Storage::disk('public')->exists($path),
+            !$path || !Storage::disk('local')->exists($path),
             404,
             'Dokumen identitas tidak ditemukan.'
         );
 
-        $filePath = Storage::disk('public')->path($path);
-        $mimeType = Storage::disk('public')->mimeType($path);
+        $filePath = Storage::disk('local')->path($path);
+        $mimeType = Storage::disk('local')->mimeType($path);
 
         abort_unless(
             in_array($mimeType, [
@@ -63,6 +63,7 @@ class AdminPpidRequestController extends Controller
             return response()->file($filePath, [
                 'Content-Type' => 'application/pdf',
                 'Content-Disposition' => 'inline; filename="dokumen-identitas.pdf"',
+                'Cache-Control' => 'private, no-store',
                 'X-Content-Type-Options' => 'nosniff',
             ]);
         }
@@ -126,6 +127,36 @@ class AdminPpidRequestController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="dokumen-identitas.pdf"',
             'Content-Length' => strlen($pdfContent),
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function voiceRecording(PpidInformationRequest $ppidInformationRequest)
+    {
+        $path = $ppidInformationRequest->voice_recording;
+        $disk = Storage::disk('local');
+
+        abort_if(!$path || !$disk->exists($path), 404, 'Rekaman suara tidak ditemukan.');
+
+        $mimeType = $disk->mimeType($path);
+        abort_unless(
+            in_array($mimeType, [
+                'audio/mpeg',
+                'audio/wav',
+                'audio/x-wav',
+                'audio/mp4',
+                'audio/ogg',
+                'audio/webm',
+            ], true),
+            415,
+            'Format rekaman suara tidak didukung.'
+        );
+
+        return response()->file($disk->path($path), [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="rekaman-permohonan"',
+            'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

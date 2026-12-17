@@ -34,7 +34,7 @@
                             <span class="px-2 py-0.5 rounded-lg text-[10px] bg-slate-100 text-slate-600 border border-slate-200 font-semibold">Anonim</span>
                         @endif
                         @if($complaint->ticket_number)
-                            <a href="{{ route('aduan.lacak', ['ticket' => $complaint->ticket_number]) }}" target="_blank"
+                            <a href="{{ route('aduan.lacak') }}" target="_blank"
                                class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 hover:text-teal-900 hover:underline ml-1">
                                 <span>Lihat Lacak Publik ↗</span>
                             </a>

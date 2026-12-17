@@ -55,7 +55,7 @@
                     x-transition:enter-start="opacity-0 translate-y-2"
                     x-transition:enter-end="opacity-100 translate-y-0" style="display: none;">
                     <div class="prose max-w-none text-slate-700 dark:text-slate-200">
-                        {!! $tab->page?->content ?? $tab->konten !!}
+                        @cmsHtml($tab->page?->content ?? $tab->konten)
                     </div>
 
                     <!-- Kartu Telepon -->

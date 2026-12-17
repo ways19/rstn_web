@@ -6,11 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\Setting;
 use App\Modules\Content\Controllers\Admin\AdminMediaController;
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
 use Illuminate\Http\Request;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class PublicMediaController extends Controller
 {
+    private const MAX_LIBRARY_PDF_REDIRECTS = 3;
+
     /**
      * Halaman Edukasi Kesehatan PKRS
      * Khusus menampilkan artikel kesehatan, tips medis, dan penyuluhan edukatif
@@ -211,72 +218,256 @@ class PublicMediaController extends Controller
         $safeName = trim(preg_replace('/\s+/', ' ', $safeName)) . '.pdf';
         $disposition = $request->boolean('download') ? 'attachment' : 'inline';
 
-        // Konversi tautan Google Drive share ke tautan unduh langsung
-        if (preg_match('/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i', $url, $m)) {
-            $url = 'https://drive.google.com/uc?export=download&id=' . $m[1];
+        $parts = parse_url($url);
+        if (!is_array($parts)) {
+            abort(404, 'Tautan dokumen tidak valid.');
         }
 
-        if (!preg_match('/^https?:\/\//i', $url)) {
-            $localPath = public_path(ltrim($url, '/'));
-            if (!is_file($localPath)) {
-                abort(404, 'File lokal tidak ditemukan.');
+        if (isset($parts['scheme']) || isset($parts['host'])) {
+            abort_unless($this->isAllowedPdfUrl($url), 404, 'Host dokumen tidak diizinkan.');
+
+            if (
+                strtolower($parts['host']) === 'drive.google.com' &&
+                preg_match('#\A/file/d/([a-zA-Z0-9_-]+)#', $parts['path'] ?? '', $match)
+            ) {
+                $url = 'https://drive.google.com/uc?export=download&id=' . $match[1];
             }
 
-            return response()->file($localPath, [
-                'Content-Type' => 'application/pdf',
-                'Content-Disposition' => $disposition . '; filename="' . $safeName . '"',
-                'Cache-Control' => 'public, max-age=3600',
-            ]);
+            return $this->proxyRemotePdf($url, $safeName, $disposition);
         }
 
-        // Cek cache lokal agar pembukaan berikutnya super cepat
+        return $this->serveLocalPdf($url, $safeName, $disposition);
+    }
+
+    private function proxyRemotePdf(string $url, string $safeName, string $disposition)
+    {
+        $allowedHosts = config('services.library_pdf_proxy.allowed_hosts', []);
+        $maxBytes = (int) config('services.library_pdf_proxy.max_bytes', 25 * 1024 * 1024);
+        $referer = $this->pdfReferer($url);
         $cacheDir = storage_path('app/library-pdf-cache');
-        if (!is_dir($cacheDir)) {
-            @mkdir($cacheDir, 0755, true);
-        }
         $cacheFile = $cacheDir . DIRECTORY_SEPARATOR . md5($url) . '.pdf';
-        if (is_file($cacheFile) && (time() - filemtime($cacheFile)) < 86400 && filesize($cacheFile) > 100) {
-            return response()->file($cacheFile, [
-                'Content-Type' => 'application/pdf',
-                'Content-Disposition' => $disposition . '; filename="' . $safeName . '"',
-                'Cache-Control' => 'public, max-age=3600',
-            ]);
+
+        if (is_file($cacheFile) && (time() - filemtime($cacheFile)) < 86400) {
+            $cacheSize = filesize($cacheFile);
+            if ($cacheSize !== false && $cacheSize > 0 && $cacheSize <= $maxBytes) {
+                $cachedBody = file_get_contents($cacheFile);
+                if (is_string($cachedBody) && $this->isPdfContent($cachedBody)) {
+                    return response($cachedBody, 200, [
+                        'Content-Type' => 'application/pdf',
+                        'Content-Disposition' => $disposition . '; filename="' . $safeName . '"',
+                        'Content-Length' => strlen($cachedBody),
+                        'Cache-Control' => 'public, max-age=3600',
+                        'X-Content-Type-Options' => 'nosniff',
+                    ]);
+                }
+            }
         }
 
-        // Siapkan Referer sumber (diperlukan oleh endpoint /flipbook/pdf/{id} agar tidak 403)
-        $parts = parse_url($url);
-        $origin = ($parts['scheme'] ?? 'http') . '://' . ($parts['host'] ?? '');
-        $referer = $origin . '/';
-        if (preg_match('/\/flipbook\/pdf\/(\d+)/i', $url, $fm)) {
-            $referer = $origin . '/flipbook/baca/' . $fm[1];
+        for ($redirect = 0; $redirect <= self::MAX_LIBRARY_PDF_REDIRECTS; $redirect++) {
+            abort_unless($this->isAllowedPdfUrl($url), 404, 'Host dokumen tidak diizinkan.');
+
+            try {
+                $response = Http::connectTimeout(5)
+                    ->timeout(60)
+                    ->withOptions([
+                        'allow_redirects' => false,
+                        'stream' => true,
+                    ])
+                    ->withHeaders([
+                        'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                        'Referer' => $referer,
+                        'Accept' => 'application/pdf',
+                    ])
+                    ->get($url);
+            } catch (ConnectionException $exception) {
+                report($exception);
+                abort(502, 'Dokumen PDF tidak dapat dijangkau saat ini.');
+            }
+
+            if (!in_array($response->status(), [301, 302, 303, 307, 308], true)) {
+                break;
+            }
+
+            abort_if(
+                $redirect === self::MAX_LIBRARY_PDF_REDIRECTS,
+                502,
+                'Terlalu banyak pengalihan saat mengambil dokumen PDF.'
+            );
+
+            $location = $response->header('Location');
+            abort_unless(is_string($location) && $location !== '', 502, 'Pengalihan dokumen PDF tidak valid.');
+
+            $response->toPsrResponse()->getBody()->close();
+
+            try {
+                $url = (string) UriResolver::resolve(new Uri($url), new Uri($location));
+            } catch (\InvalidArgumentException $exception) {
+                abort(502, 'Pengalihan dokumen PDF tidak valid.');
+            }
+
+            abort_unless($this->isAllowedPdfUrl($url, $allowedHosts), 502, 'Pengalihan menuju host dokumen yang tidak diizinkan.');
         }
+
+        abort_unless($response->successful(), 502, 'Gagal mengambil dokumen PDF dari server sumber.');
+
+        $contentType = strtolower(trim(explode(';', (string) $response->header('Content-Type'))[0]));
+        abort_unless($contentType === 'application/pdf', 415, 'Server sumber tidak mengirim dokumen PDF.');
+
+        $contentLength = $response->header('Content-Length');
+        abort_if(
+            is_numeric($contentLength) && (int) $contentLength > $maxBytes,
+            413,
+            'Ukuran dokumen PDF melebihi batas.'
+        );
+
+        $stream = $response->toPsrResponse()->getBody();
+        $body = '';
+        $tooLarge = false;
 
         try {
-            $response = Http::timeout(60)
-                ->withoutVerifying()
-                ->withHeaders([
-                    'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-                    'Referer' => $referer,
-                    'Accept' => 'application/pdf,*/*;q=0.8',
-                ])
-                ->get($url);
+            if ($stream->getSize() !== null && $stream->getSize() > $maxBytes) {
+                $tooLarge = true;
+            } else {
+                while (!$stream->eof()) {
+                    $remaining = $maxBytes + 1 - strlen($body);
+                    $chunk = $stream->read(min(1024 * 1024, $remaining));
+                    if ($chunk === '') {
+                        break;
+                    }
 
-            if (!$response->successful()) {
-                abort(502, 'Gagal mengambil dokumen PDF dari server sumber (HTTP ' . $response->status() . ').');
+                    $body .= $chunk;
+                    if (strlen($body) > $maxBytes) {
+                        $tooLarge = true;
+                        break;
+                    }
+                }
             }
-
-            $body = $response->body();
-            if ($body !== '' && str_starts_with(ltrim($body), '%PDF')) {
-                @file_put_contents($cacheFile, $body);
-            }
-
-            return response($body, 200, [
-                'Content-Type' => 'application/pdf',
-                'Content-Disposition' => $disposition . '; filename="' . $safeName . '"',
-                'Cache-Control' => 'public, max-age=3600',
-            ]);
-        } catch (\Throwable $e) {
-            abort(502, 'Dokumen PDF tidak dapat dijangkau saat ini.');
+        } catch (\RuntimeException $exception) {
+            report($exception);
+            abort(502, 'Dokumen PDF tidak dapat dibaca.');
+        } finally {
+            $stream->close();
         }
+
+        abort_if($tooLarge, 413, 'Ukuran dokumen PDF melebihi batas.');
+        abort_unless($this->isPdfContent($body), 415, 'Server sumber mengirim konten yang bukan PDF.');
+
+        if (!is_dir($cacheDir) && !mkdir($cacheDir, 0755, true) && !is_dir($cacheDir)) {
+            Log::warning('Tidak dapat membuat direktori cache PDF perpustakaan.');
+        } else {
+            if (file_put_contents($cacheFile, $body, LOCK_EX) === false) {
+                Log::warning('Tidak dapat menyimpan cache PDF perpustakaan.');
+            }
+        }
+
+        return response($body, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => $disposition . '; filename="' . $safeName . '"',
+            'Content-Length' => strlen($body),
+            'Cache-Control' => 'public, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function serveLocalPdf(string $url, string $safeName, string $disposition)
+    {
+        if (
+            str_starts_with($url, '//') ||
+            str_contains($url, '\\') ||
+            str_contains($url, "\0") ||
+            in_array('..', explode('/', trim($url, '/')), true)
+        ) {
+            abort(404, 'Tautan dokumen lokal tidak valid.');
+        }
+
+        $relativePath = ltrim($url, '/');
+        if (str_starts_with($relativePath, 'storage/')) {
+            $relativePath = substr($relativePath, strlen('storage/'));
+            $path = Storage::disk('public')->path($relativePath);
+            $root = realpath(Storage::disk('public')->path(''));
+        } else {
+            $path = public_path($relativePath);
+            $root = realpath(public_path());
+        }
+
+        $resolvedPath = realpath($path);
+        abort_unless($resolvedPath && $root, 404, 'File lokal tidak ditemukan.');
+
+        $rootPrefix = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        abort_unless(str_starts_with($resolvedPath, $rootPrefix), 404, 'Tautan dokumen lokal tidak valid.');
+        abort_unless(is_file($resolvedPath), 404, 'File lokal tidak ditemukan.');
+
+        $size = filesize($resolvedPath);
+        abort_unless(
+            $size !== false && $size > 0 && $size <= (int) config('services.library_pdf_proxy.max_bytes'),
+            413,
+            'Ukuran dokumen PDF melebihi batas.'
+        );
+
+        $header = file_get_contents($resolvedPath, false, null, 0, 1024);
+        abort_unless(
+            mime_content_type($resolvedPath) === 'application/pdf' &&
+            is_string($header) &&
+            $this->isPdfContent($header),
+            415,
+            'File lokal bukan dokumen PDF.'
+        );
+
+        return response()->file($resolvedPath, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => $disposition . '; filename="' . $safeName . '"',
+            'Cache-Control' => 'public, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function isAllowedPdfUrl(string $url, ?array $allowedHosts = null): bool
+    {
+        $parts = parse_url($url);
+        if (
+            !is_array($parts) ||
+            strtolower($parts['scheme'] ?? '') !== 'https' ||
+            empty($parts['host']) ||
+            isset($parts['user']) ||
+            isset($parts['pass']) ||
+            (isset($parts['port']) && (int) $parts['port'] !== 443)
+        ) {
+            return false;
+        }
+
+        $host = strtolower(rtrim($parts['host'], '.'));
+        foreach ($allowedHosts ?? config('services.library_pdf_proxy.allowed_hosts', []) as $allowedHost) {
+            $allowedHost = strtolower(trim((string) $allowedHost));
+            if ($allowedHost === '') {
+                continue;
+            }
+
+            if ($allowedHost[0] === '.') {
+                $suffix = substr($allowedHost, 1);
+                if ($host !== $suffix && str_ends_with($host, $allowedHost)) {
+                    return true;
+                }
+            } elseif ($host === $allowedHost) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function pdfReferer(string $url): string
+    {
+        $parts = parse_url($url);
+        $origin = 'https://' . ($parts['host'] ?? '');
+        if (preg_match('#/flipbook/pdf/(\d+)#i', $parts['path'] ?? '', $match)) {
+            return $origin . '/flipbook/baca/' . $match[1];
+        }
+
+        return $origin . '/';
+    }
+
+    private function isPdfContent(string $body): bool
+    {
+        return str_starts_with(ltrim(substr($body, 0, 1024)), '%PDF-');
     }
 }

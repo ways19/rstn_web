@@ -410,12 +410,14 @@
                             <span>Halaman & Dokumen (Pages)</span>
                         </a>
 
-                        <!-- LEVEL 2 ITEM D: Tab & Referensi Dinamis (Menu & Link) -->
-                        <a href="{{ route('admin.referensi.index') }}"
-                            class="flex items-center space-x-2.5 px-3.5 py-2.5 text-sm hover:text-white transition {{ request()->routeIs('admin.referensi*') ? 'text-white font-bold bg-slate-800/40 rounded-lg' : 'text-[#adb5bd]' }}">
-                            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
-                            <span>Tab & Referensi Menu</span>
-                        </a>
+                        @if (Route::has('admin.referensi.index'))
+                            <!-- LEVEL 2 ITEM D: Tab & Referensi Dinamis (Menu & Link) -->
+                            <a href="{{ route('admin.referensi.index') }}"
+                                class="flex items-center space-x-2.5 px-3.5 py-2.5 text-sm hover:text-white transition {{ request()->routeIs('admin.referensi*') ? 'text-white font-bold bg-slate-800/40 rounded-lg' : 'text-[#adb5bd]' }}">
+                                <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+                                <span>Tab & Referensi Menu</span>
+                            </a>
+                        @endif
 
                     </div>
                 </div>

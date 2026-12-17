@@ -54,7 +54,7 @@
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
 
                 {{-- Banner / konten dari Summernote --}}
-                {!! $page->content !!}
+                @cmsHtml($page->content)
 
                 {{-- Gambar Maklumat --}}
                 @if ($imageUrl)

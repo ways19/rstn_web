@@ -38,14 +38,15 @@
                         Pelacakan Status Pengajuan Diklat
                     </span>
                     <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                        Masukkan Nomor Pendaftaran Diklat
+                        Masukkan Token Akses Pendaftaran
                     </h2>
                     <p class="mt-1.5 text-xs sm:text-sm text-slate-500 leading-relaxed">
-                        Pantau progres verifikasi berkas administrasi dan konfirmasi penerimaan peserta secara real-time.
+                        Gunakan token rahasia yang diberikan setelah pendaftaran. Jangan bagikan token tersebut kepada orang lain.
                     </p>
                 </div>
 
-                <form method="GET" action="{{ route('information.diklat.track') }}" class="mt-6">
+                <form method="POST" action="{{ route('information.diklat.track.search') }}" class="mt-6">
+                    @csrf
                     <div class="flex flex-col sm:flex-row gap-3">
                         <div class="relative flex-1">
                             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
@@ -55,11 +56,14 @@
                             </div>
                             <input
                                 type="text"
-                                name="nomor"
-                                value="{{ request('nomor', $ticketNumber ?? '') }}"
-                                placeholder="Contoh: DKL-20261111-2ISPBQ"
+                                name="token"
+                                value="{{ old('token', $ticketNumber ?? '') }}"
+                                placeholder="Token akses 64 karakter"
                                 required
-                                class="w-full rounded-2xl border border-slate-300 bg-white pl-11 pr-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-4 focus:ring-teal-600/10 uppercase"
+                                minlength="64"
+                                maxlength="64"
+                                pattern="[A-Za-z0-9]{64}"
+                                class="w-full rounded-2xl border border-slate-300 bg-white pl-11 pr-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#007b83] focus:ring-4 focus:ring-teal-600/10"
                             >
                         </div>
                         <button
@@ -321,7 +325,7 @@
                         {{-- TOMBOL AKSI: UNDUH BUKTI PENDAFTARAN (PDF) --}}
                         <div class="p-6 sm:p-8 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
                             <a
-                                href="{{ route('information.diklat.registration.proof', $registration->registration_number) }}"
+                                href="{{ route('information.diklat.registration.proof', $registration->access_token) }}"
                                 download="Bukti-Pendaftaran-{{ $registration->registration_number }}.pdf"
                                 class="inline-flex w-full sm:w-auto items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#007b83] hover:bg-[#005b64] text-white text-xs sm:text-sm font-bold shadow transition active:scale-98"
                             >
@@ -353,7 +357,7 @@
                         <div>
                             <h3 class="text-lg font-black text-slate-900">Nomor Pendaftaran Tidak Ditemukan</h3>
                             <p class="mt-1 text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
-                                Kami tidak dapat menemukan data dengan nomor <strong>"{{ $ticketNumber }}"</strong>. Pastikan Anda memasukkan kode pendaftaran lengkap seperti pada lembar bukti tanda terima (contoh: <code>DKL-20261111-XXXXXX</code>).
+                                Kami tidak dapat menemukan data dengan token akses yang dimasukkan. Periksa kembali token rahasia Anda.
                             </p>
                         </div>
                         <div class="pt-2">
@@ -376,7 +380,7 @@
                             </div>
                             <h4 class="font-bold text-slate-900">Periksa Nomor Registrasi</h4>
                             <p class="text-slate-500 leading-relaxed">
-                                Dapatkan nomor pendaftaran Anda dari lembar bukti tanda terima pendaftaran (diawali kode <code>DKL-</code>) yang telah Anda unduh saat selesai mengisi formulir.
+                                Token akses diberikan setelah pendaftaran berhasil. Nomor registrasi saja tidak dapat digunakan untuk melihat data.
                             </p>
                         </div>
 
@@ -386,7 +390,7 @@
                             </div>
                             <h4 class="font-bold text-slate-900">Ketikkan di Kolom Pelacakan</h4>
                             <p class="text-slate-500 leading-relaxed">
-                                Masukkan nomor pendaftaran ke kolom pencarian di atas, lalu klik <strong>Lacak Status</strong>.
+                                Masukkan token akses ke kolom pencarian di atas, lalu klik <strong>Lacak Status</strong>.
                             </p>
                         </div>
 

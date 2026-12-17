@@ -118,7 +118,7 @@
                                         <span x-text="copied ? 'Tersalin!' : 'Salin'">Salin</span>
                                     </button>
                                 </div>
-                                <a href="{{ route('aduan.lacak', ['ticket' => $upgTicket]) }}"
+                                <a href="{{ route('aduan.lacak') }}"
                                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#007b83] hover:bg-[#00555e] text-white text-xs font-bold shadow-2xs transition">
                                     <span>Lacak Status Tiket</span>
                                     <span>&rarr;</span>

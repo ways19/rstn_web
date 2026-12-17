@@ -100,7 +100,7 @@
                 ['@type' => 'ListItem', 'position' => 2, 'name' => 'Indikator Mutu', 'item' => route('information.quality-indicators')],
                 ['@type' => 'ListItem', 'position' => 3, 'name' => $item['title'], 'item' => url()->current()],
             ],
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
         </script>
     @endpush
 

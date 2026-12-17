@@ -39,4 +39,22 @@ return [
         'jadwal_url' => env('SIMRS_JADWAL_API_URL', 'https://apirstjokro.purworejokab.go.id/gos2_plus/web/rsudapi/daftar-umum/list-jadwal'),
     ],
 
+    'library_pdf_proxy' => [
+        'allowed_hosts' => array_values(array_filter(array_map(
+            static fn (string $host): string => strtolower(trim($host)),
+            explode(',', env(
+                'LIBRARY_PDF_ALLOWED_HOSTS',
+                'drive.google.com,drive.usercontent.google.com,.googleusercontent.com,apirstjokro.purworejokab.go.id'
+            ))
+        ))),
+        'max_bytes' => 25 * 1024 * 1024,
+    ],
+
+    'siputri' => [
+        'preview_allowed_hosts' => array_values(array_filter(array_map(
+            static fn (string $host): string => strtolower(trim($host)),
+            explode(',', env('SIPUTRI_PREVIEW_ALLOWED_HOSTS', 'drive.google.com,docs.google.com'))
+        ))),
+    ],
+
 ];

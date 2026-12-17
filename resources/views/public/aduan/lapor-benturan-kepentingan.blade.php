@@ -280,7 +280,7 @@
                                                     <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">
                                                         Status: Baru Masuk
                                                     </span>
-                                                    <a href="{{ route('aduan.lacak', ['ticket' => session('ticket_number')]) }}"
+                                                    <a href="{{ route('aduan.lacak') }}"
                                                        class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#007b83] hover:bg-[#00656c] text-white text-xs font-bold transition shadow-xs">
                                                         <span>🔍 Lacak Tiket</span>
                                                     </a>

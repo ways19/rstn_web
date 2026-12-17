@@ -80,7 +80,7 @@
                         class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">Isi
                         Konten Halaman (Editor Visual) *</label>
                     <div class="summernote-wrapper">
-                        <textarea id="summernote" name="content">{!! old('content', '<p>Tuliskan konten halaman di sini...</p>') !!}</textarea>
+                        <textarea id="summernote" name="content">{{ old('content', '<p>Tuliskan konten halaman di sini...</p>') }}</textarea>
                     </div>
                 </div>
 

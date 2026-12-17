@@ -63,7 +63,7 @@
             </div>
         @endif
 
-        {!! $page->content !!}
+        @cmsHtml($page->content)
 
     </main>
 

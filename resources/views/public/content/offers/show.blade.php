@@ -111,7 +111,7 @@
                             <span>Informasi &amp; Syarat Ketentuan Penawaran</span>
                         </h3>
                         <div class="prose prose-sm max-w-none text-slate-600 leading-relaxed space-y-3">
-                            {!! $offer->description !!}
+                            @cmsHtml($offer->description)
                         </div>
                     </div>
                 @endif

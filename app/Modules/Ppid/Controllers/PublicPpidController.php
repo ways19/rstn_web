@@ -8,6 +8,7 @@ use App\Models\PpidDocument;
 use App\Models\PpidInformationRequest;
 use App\Models\PpidObjection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PublicPpidController extends Controller
@@ -237,7 +238,12 @@ class PublicPpidController extends Controller
             'persetujuan' => ['required', 'accepted'],
 
             // Rekaman suara opsional
-            'voice_recording' => ['nullable', 'file', 'max:10240'],
+            'voice_recording' => [
+                'nullable',
+                'file',
+                'mimetypes:audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/ogg,audio/webm',
+                'max:10240',
+            ],
         ], [
             'kategori_pemohon.required' => 'Kategori pemohon wajib dipilih.',
             'nik.required' => 'NIK wajib diisi.',
@@ -262,37 +268,54 @@ class PublicPpidController extends Controller
             'persetujuan.accepted' => 'Anda harus menyetujui pernyataan sebelum mengirim permohonan.',
 
             'voice_recording.max' => 'Ukuran rekaman suara maksimal 10 MB.',
+            'voice_recording.mimetypes' => 'Rekaman harus berformat audio yang didukung.',
         ]);
 
-        $identityPath = $request->file('identity_file')
-            ->store('ppid/identity', 'public');
-
+        $identityPath = null;
         $voiceRecordingPath = null;
 
-        if ($request->hasFile('voice_recording')) {
-            $voiceRecordingPath = $request->file('voice_recording')
-                ->store('ppid/information', 'public');
+        try {
+            $identityPath = $request->file('identity_file')
+                ->store('ppid/identity', 'local');
+            if (!$identityPath) {
+                throw new \RuntimeException('Gagal menyimpan dokumen identitas PPID.');
+            }
+
+            if ($request->hasFile('voice_recording')) {
+                $voiceRecordingPath = $request->file('voice_recording')
+                    ->store('ppid/information', 'local');
+                if (!$voiceRecordingPath) {
+                    throw new \RuntimeException('Gagal menyimpan rekaman permohonan PPID.');
+                }
+            }
+
+            $ticketNumber = 'PPID-' . now()->format('Ymd') . '-'
+                . strtoupper(Str::random(6));
+
+            $informationRequest = PpidInformationRequest::create([
+                'ticket_number' => $ticketNumber,
+                'applicant_category' => $validated['kategori_pemohon'],
+                'nik' => $validated['nik'],
+                'name' => $validated['applicant_name'],
+                'phone' => $validated['applicant_phone'],
+                'email' => $validated['email'],
+                'address' => $validated['applicant_address'],
+                'information_detail' => $validated['rincian_informasi'] ?? null,
+                'purpose' => $validated['tujuan'] ?? null,
+                'obtaining_method' => $validated['cara_memperoleh'] ?? null,
+                'delivery_method' => $validated['cara_pengiriman'],
+                'identity_file' => $identityPath,
+                'voice_recording' => $voiceRecordingPath,
+                'status' => 'diajukan',
+            ]);
+        } catch (\Throwable $exception) {
+            Storage::disk('local')->delete(array_filter([
+                $identityPath,
+                $voiceRecordingPath,
+            ]));
+
+            throw $exception;
         }
-
-        $ticketNumber = 'PPID-' . now()->format('Ymd') . '-'
-            . strtoupper(Str::random(6));
-
-        $informationRequest = PpidInformationRequest::create([
-            'ticket_number' => $ticketNumber,
-            'applicant_category' => $validated['kategori_pemohon'],
-            'nik' => $validated['nik'],
-            'name' => $validated['applicant_name'],
-            'phone' => $validated['applicant_phone'],
-            'email' => $validated['email'],
-            'address' => $validated['applicant_address'],
-            'information_detail' => $validated['rincian_informasi'] ?? null,
-            'purpose' => $validated['tujuan'] ?? null,
-            'obtaining_method' => $validated['cara_memperoleh'] ?? null,
-            'delivery_method' => $validated['cara_pengiriman'],
-            'identity_file' => $identityPath,
-            'voice_recording' => $voiceRecordingPath,
-            'status' => 'diajukan',
-        ]);
 
         return redirect()
             ->route('ppid.request.success', [
@@ -400,7 +423,12 @@ class PublicPpidController extends Controller
                 'string',
             ],
 
-            'voice_recording' => ['nullable', 'file', 'max:10240'],
+            'voice_recording' => [
+                'nullable',
+                'file',
+                'mimetypes:audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/ogg,audio/webm',
+                'max:10240',
+            ],
         ], [
             'ticket_number.required' => 'Nomor tiket permohonan informasi wajib diisi.',
             'ticket_number.exists' => 'Nomor tiket tidak ditemukan. Periksa kembali nomor tiket Anda.',
@@ -417,41 +445,52 @@ class PublicPpidController extends Controller
 
         $voiceRecordingPath = null;
 
-        if ($request->hasFile('voice_recording')) {
-            $voiceRecordingPath = $request->file('voice_recording')
-                ->store('ppid/objection', 'public');
+        try {
+            if ($request->hasFile('voice_recording')) {
+                $voiceRecordingPath = $request->file('voice_recording')
+                    ->store('ppid/objection', 'local');
+                if (!$voiceRecordingPath) {
+                    throw new \RuntimeException('Gagal menyimpan rekaman pengajuan keberatan PPID.');
+                }
+            }
+
+            $objectionReasons = null;
+
+            if (!empty($validated['objection_reasons'])) {
+                $objectionReasons = implode(
+                    ', ',
+                    $validated['objection_reasons']
+                );
+            }
+
+            PpidObjection::create([
+                // Nomor keberatan mengikuti nomor tiket permohonan informasi.
+                'objection_ticket_number' => $ticketNumber,
+                'ticket_number' => $ticketNumber,
+
+                'information_purpose' => $validated['information_purpose'] ?? null,
+
+                'applicant_name' => $validated['applicant_name'],
+                'applicant_phone' => $validated['applicant_phone'],
+                'applicant_address' => $validated['applicant_address'],
+
+                'representative_name' => $validated['representative_name'] ?? null,
+                'representative_phone' => $validated['representative_phone'] ?? null,
+                'representative_address' => $validated['representative_address'] ?? null,
+
+                'objection_reasons' => $objectionReasons,
+                'objection_chronology' => $validated['objection_chronology'] ?? null,
+
+                'voice_recording' => $voiceRecordingPath,
+                'status' => 'diajukan',
+            ]);
+        } catch (\Throwable $exception) {
+            if ($voiceRecordingPath) {
+                Storage::disk('local')->delete($voiceRecordingPath);
+            }
+
+            throw $exception;
         }
-
-        $objectionReasons = null;
-
-        if (!empty($validated['objection_reasons'])) {
-            $objectionReasons = implode(
-                ', ',
-                $validated['objection_reasons']
-            );
-        }
-
-        PpidObjection::create([
-            // Nomor keberatan mengikuti nomor tiket permohonan informasi.
-            'objection_ticket_number' => $ticketNumber,
-            'ticket_number' => $ticketNumber,
-
-            'information_purpose' => $validated['information_purpose'] ?? null,
-
-            'applicant_name' => $validated['applicant_name'],
-            'applicant_phone' => $validated['applicant_phone'],
-            'applicant_address' => $validated['applicant_address'],
-
-            'representative_name' => $validated['representative_name'] ?? null,
-            'representative_phone' => $validated['representative_phone'] ?? null,
-            'representative_address' => $validated['representative_address'] ?? null,
-
-            'objection_reasons' => $objectionReasons,
-            'objection_chronology' => $validated['objection_chronology'] ?? null,
-
-            'voice_recording' => $voiceRecordingPath,
-            'status' => 'diajukan',
-        ]);
 
         return redirect()
             ->route('ppid.request.objection')

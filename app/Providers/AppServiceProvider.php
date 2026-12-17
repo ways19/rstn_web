@@ -2,12 +2,17 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Auth\Notifications\ResetPassword;
 use App\Models\Permission;
 use App\Models\Setting;
 
@@ -20,6 +25,61 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        ResetPassword::createUrlUsing(static function ($user, string $token): string {
+            return route('admin.password.reset', [
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ]);
+        });
+
+        Blade::directive('cmsHtml', static function (string $expression): string {
+            return "<?php echo app(\\App\\Support\\CmsHtmlSanitizer::class)->sanitize({$expression}); ?>";
+        });
+
+        RateLimiter::for('admin-login', function (Request $request) {
+            $email = strtolower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perMinute(5)->by('admin-login-ip:' . $request->ip()),
+                Limit::perMinute(5)->by('admin-login-email:' . hash('sha256', $email)),
+            ];
+        });
+
+        RateLimiter::for('captcha-refresh', function (Request $request) {
+            return Limit::perMinute(30)->by($request->ip());
+        });
+
+        RateLimiter::for('admin-mfa', function (Request $request) {
+            $userId = (string) $request->session()->get('mfa.pending_user_id');
+
+            return [
+                Limit::perMinute(5)->by('admin-mfa-ip:'.$request->ip()),
+                Limit::perMinute(5)->by('admin-mfa-user:'.hash('sha256', $userId)),
+            ];
+        });
+
+        RateLimiter::for('password-reset', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip().':'.hash('sha256', strtolower(trim((string) $request->input('email')))));
+        });
+
+        RateLimiter::for('public-forms', function (Request $request) {
+            $route = $request->route()?->uri() ?? $request->path();
+
+            return Limit::perMinute(10)->by($request->ip() . ':' . $route);
+        });
+
+        RateLimiter::for('public-uploads', function (Request $request) {
+            $route = $request->route()?->uri() ?? $request->path();
+
+            return Limit::perMinute(5)->by($request->ip() . ':' . $route);
+        });
+
+        RateLimiter::for('public-lookups', function (Request $request) {
+            $route = $request->route()?->uri() ?? $request->path();
+
+            return Limit::perMinute(5)->by($request->ip() . ':' . $route);
+        });
+
         if (app()->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
@@ -30,6 +90,13 @@ class AppServiceProvider extends ServiceProvider
             if ($user->hasRole('superadmin')) {
                 return true;
             }
+        });
+        Gate::define('manage_diklat_programs', function ($user) {
+            return $user->can('manage_diklat_education')
+                || $user->can('manage_diklat_training');
+        });
+        Gate::define('access_page_index', function ($user) {
+            return $user->can('manage_pages') || $user->can('manage_ppid_public_info');
         });
 
         if (Schema::hasTable('permissions')) {

@@ -9,7 +9,7 @@ class PageRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('manage_pages') ?? false;
     }
 
     public function rules(): array
